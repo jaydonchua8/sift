@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sift</title>
-<meta name="claude:search" content="Landing page for Sift, the Chrome extension that gives your tabs purpose. A black seed drops and becomes the dot in a giant name while leaves blow around it. Scrolling glides through five pages as the background goes from orange to peach, blue, black and back, with one white card in the middle that keeps changing and a tree that grows and lights up.">
+<title>sift - home</title>
+<link rel="icon" href="icon.png">
+<meta name="description" content="say what you want to get done. sift breaks it into small steps, shows you one at a time, and clears away the tabs you don't need.">
+<meta property="og:title" content="sift">
+<meta property="og:description" content="the chrome extension that gives your tabs purpose.">
+<meta property="og:image" content="https://jaydonchua8.github.io/sift/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Home page of Sift, the Chrome extension that gives your tabs purpose. A black seed drops and becomes the dot in a giant name while leaves blow around it. Scrolling glides through five pages, from orange to peach, blue and black. A tree with three branches, homework, cooking and job search, grows in a white card, an instagram tab gets put away for later, and on the last page the whole tree lights up orange on black.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:light;--ink:#141210;--hot:#ff6a26;--f:"Host Grotesk",-apple-system,"Helvetica Neue","Segoe UI",sans-serif}
@@ -18,78 +24,81 @@ nav{position:fixed;z-index:30;top:20px;left:24px;right:24px;display:flex;align-i
 #seed{position:fixed;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;background:var(--ink);z-index:9;will-change:transform}
 #card{position:fixed;left:0;top:0;z-index:5;background:#fff;overflow:hidden;will-change:transform}
 .in{position:absolute;color:var(--ink);opacity:0;pointer-events:none}.in.on{pointer-events:auto}
-#tree{position:fixed;left:0;top:0;width:1px;height:1px;overflow:visible;z-index:7;transition:color .5s;pointer-events:none}#tree path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-dasharray:1 1.2}
+#tree{position:fixed;left:0;top:0;width:1px;height:1px;overflow:visible;z-index:7;transition:color .5s;pointer-events:none}#tree path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-dasharray:1 1.2}#tree .lit{stroke:var(--hot)}#tree text{fill:currentColor;font:700 27px var(--f);letter-spacing:-.03em}
 .leaf{position:fixed;left:0;top:0;width:0;height:0;z-index:8;will-change:transform;pointer-events:none}.leaf svg{display:block;width:1px;height:1px;overflow:visible}.leaf path{stroke-width:4;stroke-linejoin:round;transition:fill .45s,stroke .45s}
 .t{position:fixed;z-index:12;opacity:0;visibility:hidden}
-h1,h2{font-weight:500;font-size:clamp(34px,3.7vw,60px);line-height:1.02;letter-spacing:-.045em}
-.r{font-size:clamp(17px,1.35vw,21px);line-height:1.35}
-.t .pill{margin-top:20px}.lead{margin-top:14px;max-width:33em;font-size:clamp(17px,1.45vw,22px);line-height:1.35}#hint{position:fixed;right:24px;bottom:50px;z-index:12;display:flex;align-items:center;gap:10px;font-size:16px;pointer-events:none}#hint i{font-style:normal;animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(6px)}}.swipe{display:none}@media(hover:none){.keys{display:none}.swipe{display:inline}}@media(prefers-reduced-motion:reduce){#hint i{animation:none}}.note{margin-top:12px;font-size:15px;min-height:1.4em}
-#c1 p,.why{font-size:15px;color:#77716b}#c1 b{display:block;font-weight:500;font-size:20px;line-height:1.4;letter-spacing:-.025em}
+h1,h2{text-wrap:balance;font-weight:500;font-size:clamp(34px,3.7vw,60px);line-height:1.02;letter-spacing:-.045em}
+.r{text-wrap:pretty;font-size:clamp(17px,1.35vw,21px);line-height:1.35}#add2{background:var(--hot);color:var(--ink)}
+.t .pill{margin-top:20px}.lead{text-wrap:pretty;margin-top:14px;max-width:33em;font-size:clamp(17px,1.45vw,22px);line-height:1.35}#hint{position:fixed;right:24px;bottom:50px;z-index:12;display:flex;align-items:center;gap:10px;font-size:16px;pointer-events:none}#hint i{display:inline-block;margin-left:6px;font-style:normal;animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(6px)}}.swipe{display:none}@media(hover:none){.keys{display:none}.swipe{display:inline}}@media(prefers-reduced-motion:reduce){#hint i{animation:none}}.note{margin-top:12px;font-size:15px;min-height:1.4em}
+#c1 p,.why{font-size:15px;color:#77716b}#ask{text-wrap:balance}#c1 b{display:block;font-weight:500;font-size:18px;line-height:1.5;letter-spacing:-.025em}
 .step{font-size:28px;font-weight:700;letter-spacing:-.04em;line-height:1.1;margin:4px 0 14px;min-height:1.1em}
 .line{height:6px;border-radius:9px;background:#ebe7e2;overflow:hidden;margin-bottom:16px}.line i{display:block;height:100%;border-radius:9px;background:var(--hot);transition:width .6s cubic-bezier(.5,0,.2,1)}
 .two{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.two span{font-size:15px;color:#77716b}
 .tab{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:12px;background:#efece8;font-size:16px;margin-bottom:16px;transition:transform .6s cubic-bezier(.6,-.3,.4,1),opacity .5s}.tab svg{flex:none;width:18px;height:18px}
 .tab.keep{transform:translateY(-10px) scale(.94)}.tab.later{transform:translate(140%,40px) rotate(24deg);opacity:0}
-#c3 .step{font-size:25px;margin-bottom:18px}#c3 .tab{margin-top:8px}
+#c3 .step{font-size:25px;margin-bottom:18px}#c3 .tab{margin-top:8px}#c3 .two{gap:10px}#c3 .pill{padding:0 20px}
 #pages{position:fixed;left:24px;right:24px;bottom:8px;z-index:30;display:flex;gap:6px;transition:opacity .5s}#pages button{flex:1;height:28px;padding:0}
 #pages span{display:block;height:5px;border-radius:9px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;transition:scale .2s}#pages button:hover span{scale:1 1.6}#pages i{display:block;height:100%;border-radius:9px;background:currentColor;transform-origin:0 50%}
-@media(max-width:899px){nav{top:14px;left:18px;right:18px}#logo svg{width:40px;height:40px}nav .pill{min-height:42px;padding:0 18px}#pages{left:18px;right:18px}h1,h2{font-size:clamp(32px,6.6vw,48px)}.r{font-size:17px}}
+@media(max-width:899px){.r .w{display:none}nav{top:14px;left:18px;right:18px}#logo svg{width:40px;height:40px}nav .pill{min-height:42px;padding:0 18px}#pages{left:18px;right:18px}h1,h2{font-size:clamp(27px,8.1vw,48px)}.r{font-size:17px}}
 </style></head><body>
 <div id="bg"></div><div id="dots" aria-hidden="true"></div>
-<nav><button id="logo" type="button" title="home" aria-label="sift, back to the start"><svg viewBox="0 0 92 92"><rect width="92" height="92" rx="24" fill="#141210"/><path d="M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z" fill="#fff"/><g id="eyes"><ellipse cx="38" cy="48" rx="4.8" ry="7.6" fill="#141210"/><ellipse cx="55" cy="48" rx="4.8" ry="7.6" fill="#141210"/></g></svg></button><button class="pill" id="add" type="button">add to chrome</button></nav>
+<nav><button id="logo" type="button" title="home" aria-label="sift, back to the start"><svg viewBox="0 0 92 92"><rect width="92" height="92" rx="24" fill="#141210"/><path d="M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z" fill="#fff"/><rect id="rim" x="1.5" y="1.5" width="89" height="89" rx="22.5" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3" opacity="0"/><g id="eyes"><ellipse cx="38" cy="48" rx="4.8" ry="7.6" fill="#141210"/><ellipse cx="55" cy="48" rx="4.8" ry="7.6" fill="#141210"/></g></svg></button><button class="pill" id="add" type="button">add to chrome</button></nav>
 <svg id="tree" aria-hidden="true"></svg><div id="seed" aria-hidden="true"></div>
 <div id="card">
- <div class="in" id="c1"><p>what do you want to get done?</p><b>plan a trip<br>clean my place</b></div>
+ <div class="in" id="c1"><p>what do you want to get done?</p><b>math hw due friday<br>cook something besides ramen<br>find a summer job</b></div>
  <div class="in" id="c2"><p class="why" id="why"></p><p class="step" id="step" role="status"></p><div class="line"><i></i></div><div class="two"><button class="pill" id="done" type="button">done</button><span id="then"></span></div></div>
- <div class="in" id="c3"><p class="why">your step: <span id="mine"></span></p><p class="why">you just opened:</p><div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect y="3" width="24" height="18" rx="5" fill="#ff6a26"/><path d="M9.5 8v8l7-4z" fill="#fff"/></svg>funny cat videos</div><p class="step" id="ask" role="status">part of this, or later?</p><div class="two"><button class="pill" id="keep" type="button">part of this</button><button class="pill soft" id="later" type="button">later</button></div></div>
+ <div class="in" id="c3"><p class="why">your step: <span id="mine"></span></p><p class="why">you just opened:</p><div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="1" width="15" height="22" rx="4.5" fill="#141210"/><path d="M9.5 8v8l6.5-4z" fill="#fff"/></svg>instagram</div><p class="step" id="ask" role="status">do you need this right now?</p><div class="two"><button class="pill" id="later" type="button">no, save it for later</button><button class="pill soft" id="keep" type="button">yes</button></div></div>
 </div>
 <div class="t" data-p="0" data-s="r"><h1>the chrome extension that gives your tabs purpose.</h1><p class="lead">say what you want to get done. sift breaks it into small steps, shows you one at a time, and clears away the tabs you don't need.</p><a class="pill" href="tour.html">see how it works</a></div>
-<p id="hint"><span class="keys">scroll, or use the ↑ ↓ keys</span><span class="swipe">swipe up</span><i aria-hidden="true">↓</i></p>
-<h2 class="t" data-p="1" data-s="l">say what you want done.</h2><div class="t r" data-p="1" data-s="r">claude breaks it into steps and grows your tree. you keep the ones you like.</div>
-<h2 class="t" data-p="2" data-s="l">do one step at a time.</h2><div class="t r" data-p="2" data-s="r">your step stays beside every page you open, with the reason you're doing it on top.</div>
-<h2 class="t" data-p="3" data-s="l">clutter gets put away.</h2><div class="t r" data-p="3" data-s="r">say you open cat videos in the middle of a step. sift asks: part of this, or later? later saves the tab and closes it.</div>
-<h2 class="t" data-p="4" data-s="l">finish every step and the whole tree lights up.</h2><div class="t r" data-p="4" data-s="r">it's free, and out of the box nothing leaves your computer.<br><button class="pill" id="add2" type="button">add to chrome</button><p class="note"><a href="tour.html">see how it works</a> · <a href="privacy.html">privacy</a></p></div>
+<p id="hint"><span class="keys">scroll, or use your arrow keys <i aria-hidden="true">↓</i></span><span class="swipe">swipe up <i aria-hidden="true">↑</i></span></p>
+<h2 class="t" data-p="1" data-s="l">say what you need to do.</h2><div class="t r" data-p="1" data-s="r">sift asks claude, an ai, to break it into small steps. nothing counts until you say so.</div>
+<h2 class="t" data-p="2" data-s="l">do one step at a time.</h2><div class="t r" data-p="2" data-s="r">your step stays next to every page you open, so you don't lose track. finish it and its leaf lights up.</div>
+<h2 class="t" data-p="3" data-s="l">clutter gets put away.</h2><div class="t r" data-p="3" data-s="r">say you open instagram during homework. sift asks if you need it right now. if not, the tab gets saved for later and closed.<span class="w"> when you finish a step, its tabs close too.</span></div>
+<h2 class="t" data-p="4" data-s="l">finish every step and the whole tree lights up.</h2><div class="t r" data-p="4" data-s="r">it's free. connect your claude and it plans the steps for you. no claude? it still works.<br><button class="pill" id="add2" type="button">add to chrome</button><p class="note"><a href="tour.html">see how it works</a> · <a href="privacy.html">privacy</a></p></div>
 <div id="pages"></div>
 <script>{
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],L=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t),spring=t=>1+2.7*(t-1)**3+1.7*(t-1)**2,rnd=i=>{const x=Math.sin(i*127.1+3.3)*43758.5453;return x-Math.floor(x)};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,make=(c,h='')=>{const e=document.createElement('div');e.className=c;e.innerHTML=h;e.setAttribute('aria-hidden','true');document.body.append(e);return e};
-const HOT=[255,106,38],BG=[HOT,[255,223,203],[169,212,245],[15,14,13],HOT],INK=[[20,18,16],[20,18,16],[20,18,16],[255,255,255],[20,18,16]];
+const HOT=[255,106,38],BG=[HOT,[255,223,203],[169,212,245],[15,14,13],[15,14,13]],INK=[[20,18,16],[20,18,16],[20,18,16],[255,255,255],[255,255,255]];
 // ---- the tree ----
-const JOIN=[300,400],LIMB=[[135,292],[242,214],[364,212],[470,288]],SPOT=[[[22,338,-84],[14,250,-60],[52,176,-38],[128,150,-10]],[[172,112,-32],[204,44,-16],[266,22,2],[284,136,8]],[[330,122,-4],[338,30,-2],[402,42,12],[432,112,30]],[[486,152,10],[548,180,34],[590,244,60],[584,336,84]]].flat();
+const JOIN=[300,400],LIMB=[[138,290],[300,214],[462,290]],SPOT=[[[22,336,-84],[12,244,-62],[50,166,-38],[126,134,-10]],[[196,90,-30],[258,32,-11],[342,32,11],[404,90,30]],[[474,134,10],[550,166,38],[588,244,62],[578,336,84]]].flat(),NAMES=[['homework',36,369,'start'],['cooking',313,304,'start'],['job search',564,369,'end']];
 const bend=([a,b],[x,y])=>`M${a} ${b}C${a+(x-a)*.12} ${b+(y-b)*.6} ${x-(x-a)*.2} ${y+(b-y)*.42} ${x} ${y}`;
 const WOOD=[[`M300 560C303 505 296 455 ${JOIN}`,19,0,.34],...LIMB.map((l,i)=>[bend(JOIN,l),11,.31,.62]),...SPOT.map((s,i)=>[bend(LIMB[i>>2],s),5,.6+i%4*.02,.92+i%4*.02])];
-$('#tree').innerHTML='<g>'+WOOD.map(w=>`<path d="${w[0]}" stroke-width="${w[1]}" pathLength="1"/>`).join('')+'</g>';const wood=all('#tree path'),bough=$('#tree g');
-const TINT=['#141210','#fff','#ffc4a0'],leaves=[...Array(34)].map((_,i)=>({i,e:make('leaf','<svg><path d="M0 4C-29 -12 -28 -48 0 -70C28 -48 29 -12 0 4Z"/></svg>'),at:SPOT[i],x:rnd(i+1),y:rnd(i+50),sp:.5+rnd(i+90)*.8,k:.42+rnd(i+20)*.34,ox:0,oy:0,vx:0,vy:0}));
+$('#tree').innerHTML='<g>'+WOOD.map(w=>`<path d="${w[0]}" stroke-width="${w[1]}" pathLength="1"/>`).join('')+WOOD.map(w=>`<path class="lit" d="${w[0]}" stroke-width="${w[1]}" pathLength="1"/>`).join('')+NAMES.map(([n,x,y,a])=>`<text x="${x}" y="${y}" text-anchor="${a}">${n}</text>`).join('')+'</g>';const wood=all('#tree path:not(.lit)'),sap=all('#tree .lit'),names=all('#tree text'),bough=$('#tree g');
+const TINT=['#141210','#fff','#ffc4a0'],leaves=[...Array(34)].map((_,i)=>({i,e:make('leaf','<svg><path d="M0 -1C-29 -17 -28 -53 0 -75C28 -53 29 -17 0 -1Z"/></svg>'),at:SPOT[i],x:rnd(i+1),y:rnd(i+50),sp:.5+rnd(i+90)*.8,k:.42+rnd(i+20)*.34,ox:0,oy:0,vx:0,vy:0}));
 for(const l of leaves)l.path=l.e.querySelector('path');
 // ---- the giant name. the dot on the i is the seed ----
 const word=['s','ı','f','t'].map(c=>{const e=make('word');e.textContent=c;return e});
 // ---- example steps ----
-const STEPS=[['plan a trip','find a cheap flight'],['plan a trip','book a place to stay'],['plan a trip','list what to see'],['plan a trip','pack'],['clean my place','take out the trash']];let at=0,auto=false;
+const STEPS=[['homework','watch the lecture'],['homework','do problems 1 to 5'],['homework','check my answers'],['homework','turn it in'],['cooking','pick a recipe']];let at=0,auto=false;
 function showStep(){const [w,s]=STEPS[at];$('#why').textContent=w;$('#step').textContent=$('#mine').textContent=s;$('.line i').style.width=(at>=4?100:at*25)+'%';$('#then').textContent=at<STEPS.length-1?'then: '+STEPS[at+1][1]:'';$('#done').textContent=at===STEPS.length-1?'start over':'done'}
 const doStep=()=>{at=(at+1)%STEPS.length;showStep();dirty=true};$('#done').onclick=()=>{auto=true;doStep()};
-const tab=$('.tab');let ans=0;const answer=k=>{clearTimeout(ans);tab.className='tab '+k;$('#ask').textContent=k==='keep'?'ok, it goes with your step.':'saved. back to work.';ans=setTimeout(()=>{tab.className='tab';$('#ask').textContent='part of this, or later?'},2200)};$('#keep').onclick=()=>answer('keep');$('#later').onclick=()=>answer('later');
+const tab=$('.tab');let ans=0;const answer=k=>{clearTimeout(ans);tab.className='tab '+k;$('#ask').textContent=k==='keep'?'ok, it stays open.':'saved for later. back to work.';ans=setTimeout(()=>{tab.className='tab';$('#ask').textContent='do you need this right now?'},2200)};$('#keep').onclick=()=>answer('keep');$('#later').onclick=()=>answer('later');
 // ---- layout ----
 const T=all('.t').map(e=>({e,p:+e.dataset.p,s:e.dataset.s})),C=[];let W,H,nar,D={},tr=[],dirty=true;
 function layout(){W=innerWidth;H=innerHeight;nar=W<900;const pad=nar?18:24,g=document.createElement('canvas').getContext('2d');
   const face='800 100px '+getComputedStyle(document.body).fontFamily;g.font=face;const m=c=>g.measureText(c),JOINED=3,at0={s:0,'ı':m('s').width-4},up=m('f').actualBoundingBoxAscent,x=m('ı').actualBoundingBoxAscent,tall=m('i').actualBoundingBoxAscent;
   edge=c=>{g.canvas.width=300;g.canvas.height=2;g.font=face;g.fillText(c,100,x*.93);const d=g.getImageData(0,0,300,1).data;let a=-1,b=0;for(let i=0;i<300;i++)if(d[i*4+3]>128){if(a<0)a=i;b=i+1}return[a-100,b-100]};
   at0.f=at0['ı']+edge('ı')[1]-JOINED-edge('f')[0];at0.t=at0.f+edge('f')[1]-JOINED-edge('t')[0]; // measured along the crossbar. i, f and t overlap a little there, so no gap shows
-  const wide=at0.t+m('t').width,f=Math.min((W-pad*2)/wide,(H*(nar?.36:.5))/up),base=H-(nar?H*.13:52);const X=nar?(W-wide*f)/2:pad;
+  const head=T[0].e.style,hw=nar?W-36:Math.min(690,W*.5);head.width=hw+'px';head.left=(nar?18:W-pad-hw)+'px';head.top=(nar?84:88)+'px';const under=T[0].e.offsetTop+T[0].e.offsetHeight+22;
+  const wide=at0.t+m('t').width,base=H-(nar?H*.13:52),most=Math.min((W-pad*2)/wide,(H*(nar?.36:.5))/up),f=nar||pad+wide*most>W-pad-hw-24?Math.min(most,Math.max((base-under)/up,nar?0:(W-pad*2-hw-24)/wide)):most;const X=nar?(W-wide*f)/2:pad;
   word.forEach((e,i)=>{const c='sıft'[i];e.style.fontSize=f*100+'px';const a=m(c);D[c]={x:X+at0[c]*f,w:a.width*f}});
   const asc=(()=>{word[0].style.transform='none';const r=document.createRange();const s=document.createElement('span');s.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';word[0].append(s);const y=s.getBoundingClientRect().bottom-word[0].getBoundingClientRect().top;s.remove();return y})();
   D.y=base-asc;const r=(tall-x)*f*.4;D.dot={x:D['ı'].x+D['ı'].w/2,y:base-x*f-(tall-x)*f*.53,r};
   // the card in the middle, page by page
   const mid=W/2,cw=nar?Math.min(W-36,430):Math.min(430,W*.33),top=nar?Math.max(...T.filter(t=>t.s==='l').map(t=>{t.e.style.width=W-36+'px';return t.e.offsetHeight}))+Math.max(...T.filter(t=>t.s==='r'&&t.p).map(t=>{t.e.style.width=W-36+'px';return t.p<4?t.e.offsetHeight:0}))+96:0;
   const room=nar?H-top-46:H*.8,cy=nar?top+room/2:H/2+4,h1=Math.min(room,nar?620:640);
-  C[1]={x:mid,y:cy,w:cw,h:h1,r:40};C[2]={x:mid,y:cy,w:cw,h:Math.min(room,nar?560:600),r:40};const h3=258;C[3]={x:mid,y:nar?H-46-h3/2:H*.7,w:cw,h:h3,r:34};C[4]={x:mid,y:H/2,w:W*1.12,h:H*1.12,r:0};C[0]={x:mid,y:H+h1*.62,w:cw,h:h1,r:40};
+  C[1]={x:mid,y:cy,w:cw,h:h1,r:40};C[2]={x:mid,y:cy,w:cw,h:Math.min(room,nar?560:600),r:40};$('#c3').style.width=cw-48+'px';const h3=$('#c3').offsetHeight+48;C[3]={x:mid,y:nar?H-46-h3/2:H*.7,w:cw,h:h3,r:34};C[4]={x:mid,y:H+h3*.7,w:cw,h:h3,r:34};C[0]={x:mid,y:H+h1*.62,w:cw,h:h1,r:40};
   const fit=(w,h)=>Math.min(w/700,h/575),c1=C[1],c2=C[2],c3=C[3],up3=c3.y-h3/2-(nar?top:80);
   tr[1]={x:mid,y:c1.y+c1.h/2-26,s:fit(cw-20,c1.h-172)};tr[2]={x:mid,y:c2.y+c2.h/2-214,s:fit(cw-70,c2.h-244)};tr[3]={x:mid,y:c3.y-h3/2+2,s:fit(Math.min(cw*1.1,W-30),up3)};
-  tr[4]=nar?{x:mid,y:H-44,s:fit(W-24,H-T.filter(t=>t.p===4).reduce((a,t)=>a+t.e.offsetHeight,0)-160)}:{x:mid,y:H-46,s:fit(W*.42,H-110)};tr[0]={...tr[1],y:tr[1].y};
+  tr[4]=nar?{x:mid,y:H-44,s:fit(W-40,H-T.filter(t=>t.p===4).reduce((a,t)=>a+t.e.offsetHeight,0)-160)}:{x:mid,y:H-46,s:1};tr[0]={...tr[1],y:tr[1].y};
   const pin=(e,w,pd)=>{const q=$(e).style;q.left=pd+'px';q.width=cw-pd*2+'px'};pin('#c1',0,28);pin('#c2',0,28);pin('#c3',0,24);$('#c1').style.top='26px';$('#c2').style.bottom='26px';$('#c3').style.top='22px';
   const side=nar?W-36:Math.min(330,(W-cw)/2-pad-40);
-  for(const t of T){const s=t.e.style;if(t.p===0){s.width=(nar?W-36:Math.min(690,W*.5))+'px';s.left=nar?'18px':W-pad-Math.min(690,W*.5)+'px';s.top=(nar?84:88)+'px';continue}
+  for(const t of T){const s=t.e.style;if(t.p===0)continue;
     s.width=(t.p===4&&!nar?Math.min(side+20,(W-W*.42)/2-14):side)+'px';if(nar){s.left='18px';s.top=t.s==='l'?'80px':80+T.find(q=>q.p===t.p&&q.s==='l').e.offsetHeight+10+'px'}else{const w=parseFloat(s.width);s.left=(t.s==='l'?pad:W-pad-w)+'px';s.top=(H-t.e.offsetHeight)/2+'px'}}
-  {const h=T[0].e.getBoundingClientRect();D.head={l:h.left,r:h.right,t:T[0].e.offsetTop,b:T[0].e.offsetTop+T[0].e.offsetHeight}}dirty=true}
+  {const h=T[0].e.getBoundingClientRect();D.head={l:h.left,r:h.right,t:T[0].e.offsetTop,b:T[0].e.offsetTop+T[0].e.offsetHeight}}
+  if(!nar){const edge=(e,side)=>{const q=document.createRange();q.selectNodeContents(e);return q.getBoundingClientRect()[side]},[a,b]=['l','r'].map(q=>T.find(t=>t.p===4&&t.s===q).e),half=Math.min(mid-edge(a,'right'),b.offsetLeft-mid)-26;tr[4].s=Math.min(half/355,(H-120)/600)}
+  {const h=$('#hint').getBoundingClientRect();D.hint={l:h.left,r:h.right,t:h.top,b:h.bottom}}dirty=true}
 // ---- pages: a small scroll only leans, a bigger one glides ----
 const LAST=4,TIME=[1700,1300,1300,1500],INTRO=2300;let cur=0,page=0,glide=null,pull=0,locked=false,rush=false,lastWheel=0,lastSize=0,calm=0,turned=0,opening=still?INTRO:0;
 const smooth=t=>t<.5?4*t**3:1-(2-2*t)**3/2,target=()=>glide?L(glide.from,page,smooth(cl(glide.t/glide.time))):page+pull;
@@ -109,34 +118,37 @@ const mouse={x:-1e4,y:-1e4};addEventListener('pointermove',e=>{mouse.x=e.clientX
 // ---- draw ----
 const mix=(a,b,t)=>{const o={};for(const k in a)o[k]=L(a[k],b[k],t);return o},rgb=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(L(v,b[i],t))).join()})`,near=(p,i,w=.34)=>cl((.5-Math.abs(p-i))/w);
 function draw(p,time,dt){const i=Math.min(LAST-1,Math.floor(p)),k=p-i,q=ease(k),O=opening;
-  $('#bg').style.background=rgb(BG[i],BG[i+1],i===3?0:ease(cl(k*1.25)));const tone=i===3?ease(cl((k-.45)/.3)):q,col=rgb(INK[i],INK[i+1],tone);document.body.style.color=col;$('#add').style.background=col;$('#add').style.color=rgb([255,255,255],[20,18,16],i===2?tone:i===3?1-tone:0);
+  $('#bg').style.background=rgb(BG[i],BG[i+1],ease(cl(k*1.25)));const tone=q,col=rgb(INK[i],INK[i+1],tone);document.body.style.color=col;$('#add').style.background=col;$('#add').style.color=rgb([255,255,255],[20,18,16],i===2?tone:i===3?1:0);
   // the name falls away letter by letter
   word.forEach((e,j)=>{const c='sıft'[j],rise=O>=INTRO?1:spring(cl((O-520-j*90)/620)),off=ease(cl((p-j*.05)/.42));e.style.visibility=p>.65||O<500?'hidden':'visible';e.style.transform=`translate(${D[c].x.toFixed(1)}px,${(D.y+(1-rise)*H*.95+off*H*1.05).toFixed(1)}px) rotate(${(off*(j%2?14:-12)).toFixed(1)}deg)`});
   // seed: drops in, sits on the i, then falls into the card and grows
   const fall=O>=INTRO?1:cl(O/420),hit=O>=INTRO?0:Math.sin(cl((O-420)/170)*Math.PI),hop=O>=INTRO?0:Math.sin(cl((O-600)/520)*Math.PI)*H*.14,s1=ease(cl(p/.62)),gy=L(D.dot.y-hop,tr[1].y,s1*s1),land=H-60;let sy=O<420?L(-80,D.dot.y,fall*fall):gy;const sr=L(D.dot.r,9,s1),sd=$('#seed').style;sd.visibility=p>.72?'hidden':'visible';sd.transform=`translate(${L(D.dot.x,tr[1].x,s1).toFixed(1)}px,${sy.toFixed(1)}px) scale(${(sr/50*(1+hit*.3)).toFixed(4)},${(sr/50*(1-hit*.3)).toFixed(4)})`;
   // card
-  const c=mix(C[i],C[i+1],i===3?ease(cl(k*1.15)):q),ce=$('#card').style;ce.visibility=p<.04?'hidden':'visible';ce.width=c.w+'px';ce.height=c.h+'px';ce.borderRadius=c.r+'px';ce.background=rgb([255,255,255],HOT,i===3?ease(cl(k*1.6)):0);ce.transform=`translate(${(c.x-c.w/2).toFixed(1)}px,${(c.y-c.h/2).toFixed(1)}px)`;
+  const c=mix(C[i],C[i+1],q),ce=$('#card').style;ce.visibility=p<.04?'hidden':'visible';ce.width=c.w+'px';ce.height=c.h+'px';ce.borderRadius=c.r+'px';ce.transform=`translate(${(c.x-c.w/2).toFixed(1)}px,${(c.y-c.h/2).toFixed(1)}px)`;
   [[1,'#c1'],[2,'#c2'],[3,'#c3']].forEach(([n,s])=>{const e=$(s),o=near(p,n,.22);e.style.opacity=o;e.style.visibility=o?'visible':'hidden';e.classList.toggle('on',o>.8)});
   // tree
-  const g=ease(cl((p-.6)/.4)),t=mix(tr[i],tr[i+1],i===3?ease(cl((k-.1)/.9)):q);bough.setAttribute('transform',`translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) scale(${t.s.toFixed(4)}) translate(-300 -560)`);
-  wood.forEach((w,j)=>{const[,,a,z]=WOOD[j],v=ease(cl((g-a)/(z-a)));w.style.strokeDashoffset=(1-v).toFixed(4);w.style.opacity=v<.004?0:1});$('#tree').style.color=p>2.6&&p<3.55?'#fff':'#141210';
-  const lit=p>3.55?16:p>1.5?Math.min(at,4):0;
+  const g=ease(cl((p-.6)/.4)),t=mix(tr[i],tr[i+1],q);const room=cl((t.s-.1)/.05);bough.style.opacity=room;bough.setAttribute('transform',`translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) scale(${t.s.toFixed(4)}) translate(-300 -560)`);
+  wood.forEach((w,j)=>{const[,,a,z]=WOOD[j],v=ease(cl((g-a)/(z-a)));w.style.strokeDashoffset=(1-v).toFixed(4);w.style.opacity=v<.004?0:1});$('#tree').style.color=p>2.6?'#fff':'#141210';$('#rim').style.opacity=cl((p-2.5)/.4);const size=Math.max(27,Math.min(33,12.5/t.s)).toFixed(1)+'px';names.forEach(e=>{e.style.opacity=cl((p-.92)/.08)*cl((t.s-.25)/.05);e.style.fontSize=size});
+  // the last page: orange runs up the trunk, out along every branch, and the leaves pop on one after the other
+  sap.forEach((w,j)=>{const[a,z]=j===0?[0,.3]:j<4?[.24+j*.02,.52+j*.02]:[.48+(j-4)*.012,.7+(j-4)*.012],v=ease(cl((glow-a)/(z-a)));w.style.strokeDashoffset=(1-v).toFixed(4);w.style.opacity=v<.004?0:1;if(v>.999)wood[j].style.opacity=0});
+  const on=n=>glow>LIT(n)||p>1.5&&n<Math.min(at,4);
   for(const l of leaves){const e=l.e.style,n=l.i,slow=time/1000*l.sp,gone=ease(cl((p-.04-rnd(n+7)*.12)/(l.at?.72:.45)));
     // blowing across the cover
     let x=((l.x+slow*.028)%1.16-.08)*W,y=((l.y+slow*.017)%1.16-.08)*H+Math.sin(slow*1.3+n)*16,r=slow*38+n*70,s=l.k*(nar?.62:1);
     if(dt&&p<.3){const dx=x+l.ox-mouse.x,dy=y+l.oy-mouse.y,d=Math.hypot(dx,dy)||1,f=d<150?(1-d/150)*90:0,h=Math.min(dt,33)/1000;l.vx+=((dx/d*f-l.ox)*40-l.vx*7)*h;l.vy+=((dy/d*f-l.oy)*40-l.vy*7)*h;l.ox+=l.vx*h;l.oy+=l.vy*h}
     x+=l.ox*(1-gone);y+=l.oy*(1-gone);const pop=O>=INTRO?1:spring(cl((O-1150-n*22)/420));let vis=pop>0&&O>=1150+n*22||O>=INTRO;
-    if(p<.3){const q=D.head,far=Math.hypot(Math.max(q.l-x,0,x-q.r),Math.max(q.t-y,0,y-q.b));s*=L(cl((far-14)/50),1,cl(p/.3))} // no leaves on top of the sentence
-    if(l.at){const[a,b,q0]=l.at,X=t.x+(a-300)*t.s,Y=t.y+(b-560)*t.s,sway=still?0:Math.sin(time/1100+n*1.7)*2.4;const turn=((r%360)+540)%360-180;x=L(x,X,gone);y=L(y,Y,gone)-Math.sin(gone*Math.PI)*40;r=L(turn,q0+sway,gone);s=L(s,t.s,gone)}
+    if(p<.3){const off=q=>Math.hypot(Math.max(q.l-x,0,x-q.r),Math.max(q.t-y,0,y-q.b)),far=Math.min(off(D.head),off(D.hint)+10);s*=L(cl((far-14)/50),1,cl(p/.3))} // no leaves on top of the sentence
+    if(l.at){const[a,b,q0]=l.at,X=t.x+(a-300)*t.s,Y=t.y+(b-560)*t.s,sway=still?0:Math.sin(time/1100+n*1.7)*2.4;const turn=((r%360)+540)%360-180;x=L(x,X,gone);y=L(y,Y,gone)-Math.sin(gone*Math.PI)*40;r=L(turn,q0+sway,gone);s=L(s,t.s,gone)*(1+.22*Math.sin(cl((glow-LIT(n))/.12)*Math.PI))}
     else{y+=gone*H*1.2;if(gone>.98)vis=false}
-    e.visibility=vis?'visible':'hidden';if(!vis)continue;e.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg) scale(${(s*Math.max(.001,pop)).toFixed(3)})`;
-    const free=p<.5||!l.at,on=n<lit,ink=p>2.6&&p<3.55?'#fff':'#141210',fill=free?TINT[n%3]:on?p>3.55?'#141210':'#ff6a26':'transparent',edge=free?'transparent':on?fill:ink;if(l.f!==fill+edge){l.f=fill+edge;l.path.style.fill=fill;l.path.style.stroke=edge}}
+    if(l.at&&p>.9)e.opacity=room;else e.opacity=1;e.visibility=vis?'visible':'hidden';if(!vis)continue;e.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg) scale(${(s*Math.max(.001,pop)).toFixed(3)})`;
+    const free=p<.5||!l.at,yes=on(n),ink=p>2.6?'#fff':'#141210',fill=free?TINT[n%3]:yes?'#ff6a26':'transparent',edge=free?'transparent':yes?fill:ink;if(l.f!==fill+edge){l.f=fill+edge;l.path.style.fill=fill;l.path.style.stroke=edge}}
   // words
   for(const w of T){const d=p-w.p,o=(w.p===0?cl((.22-p)/.16)*(O>=INTRO?1:cl((O-1300)/400)):near(p,w.p,.2)),s=w.e.style,live=o>.6;s.opacity=o.toFixed(3);s.visibility=o?'visible':'hidden';s.transform=`translateY(${(-Math.sign(d)*(1-o)*-28*-1).toFixed(1)}px)`;s.pointerEvents=live?'auto':'none'}
   marks.forEach((b,j)=>{b.firstChild.firstChild.style.transform=`scaleX(${cl(cur+1-j).toFixed(3)})`;j===page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});$('#pages').style.opacity=O>1700?1:0;$('#hint').style.opacity=O>1700?.6*cl((.2-p)/.15):0}
-let last=performance.now(),wait=0;
+let last=performance.now(),wait=0,glow=0;const LIT=n=>.7+n*.014;
 function tick(now){const dt=cl(now-last,0,50);last=now;if(opening<INTRO)opening=Math.min(INTRO,opening+dt*(rush?4:1));if(glide)glide.t+=dt;const w=target();cur=still||glide?w:Math.abs(w-cur)<.0004?w:L(cur,w,1-Math.exp(-dt/130));if(glide&&glide.t>=glide.time)glide=null;
   if(cur>1.98&&cur<2.02&&!auto&&!still){wait+=dt;if(wait>900){auto=true;doStep()}}
+  {const to=cur>3.9?1:0,was=glow;glow=still?to:to?Math.min(1,glow+dt/2000):cur<3.5?0:Math.max(0,glow-dt/300);if(glow!==was)dirty=true}
   if(!still||dirty||cur!==tick.was){dirty=false;tick.was=cur;draw(cur,now,dt)}requestAnimationFrame(tick)}
-showStep();layout();addEventListener('resize',layout);document.fonts?.ready.then(layout);requestAnimationFrame(tick);window.__s={get page(){return page},get cur(){return cur},go,set t(v){opening=v}};
+showStep();layout();addEventListener('resize',layout);document.fonts?.ready.then(layout);requestAnimationFrame(tick);window.__s={get page(){return page},get cur(){return cur},go,get glow(){return glow},set t(v){opening=v}};
 }</script></body></html>

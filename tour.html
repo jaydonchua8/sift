@@ -3,15 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How Sift works</title>
-<meta name="claude:search" content="Interactive demo of Sift, a Chrome extension that turns goals into a tree. A mascot says hey, then an arrow walks through one story: picking a goal like planning a trip, growing a tree, doing the first step, getting distracted by cat videos and saving them for later. It plays by itself if nobody clicks.">
+<title>sift - demo</title>
+<meta name="description" content="see how sift gives your tabs purpose, in about a minute.">
+<meta property="og:title" content="sift - demo">
+<meta property="og:description" content="the chrome extension that gives your tabs purpose.">
+<meta property="og:image" content="https://jaydonchua8.github.io/sift/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Interactive demo of Sift, the Chrome extension that gives your tabs purpose. A mascot says hey, then an arrow walks through one story: picking homework, cooking or a job search, growing a tree with three branches, doing the first step, getting distracted by instagram and saving it for later. It plays by itself if nobody clicks.">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="welcome.css">
 </head>
 <body>
 <div id="dots" aria-hidden="true"></div>
-<a id="home" href="index.html" title="home" aria-label="sift, home" hidden><img src="icon.png" alt=""></a>
+<a id="home" href="index.html" title="home" aria-label="sift, home" hidden><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cpath d='M0 62V24A24 24 0 0 1 24 0H68A24 24 0 0 1 92 24V62Z' fill='%23141210'/%3E%3Cpath d='M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z' fill='%23fff'/%3E%3Cellipse cx='38' cy='48' rx='4.8' ry='7.6' fill='%23141210'/%3E%3Cellipse cx='55' cy='48' rx='4.8' ry='7.6' fill='%23141210'/%3E%3C/svg%3E" alt=""></a>
 <button id="skip" type="button" hidden>skip the tour</button>
 <main>
   <div id="talk">
@@ -20,10 +25,10 @@
   </div>
   <div id="go"><button class="pill" id="show" type="button">show me around</button><button class="text" id="nah" type="button">i'll figure it out</button></div>
   <div id="win" hidden>
-    <div id="strip" aria-hidden="true"><i></i><i></i><i></i><span class="tb me cur">sift</span><span class="tb" id="work" hidden></span><span class="tb" id="stray" hidden>funny cat videos</span></div>
+    <div id="strip" aria-hidden="true"><i></i><i></i><i></i><span class="tb me cur">sift</span><span class="tb" id="work" hidden></span><span class="tb" id="stray" hidden>instagram</span></div>
     <div id="view">
       <div id="side"></div>
-      <svg id="tree" viewBox="0 0 620 590" aria-hidden="true"></svg>
+      <svg id="tree" viewBox="-44 4 708 590" aria-hidden="true"></svg>
       <div id="site" aria-hidden="true" hidden></div>
     </div>
   </div>
