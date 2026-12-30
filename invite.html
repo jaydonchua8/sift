@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sift - you're invited</title>
+<link rel="icon" href="icon.png">
+<meta name="description" content="a friend saved you a spot. sift is the chrome extension that gives your tabs purpose.">
+<meta property="og:title" content="you got invited to sift">
+<meta property="og:description" content="a friend saved you a spot. it's the chrome extension that gives your tabs purpose.">
+<meta property="og:image" content="https://jaydonchua8.github.io/sift/invite.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#141210;--hot:#ff6a26}*{box-sizing:border-box;margin:0}
+body{min-height:100svh;display:grid;place-items:center;padding:96px 24px 48px;background:var(--hot);color:var(--ink);font:500 18px/1.4 "Host Grotesk",-apple-system,"Helvetica Neue","Segoe UI",sans-serif;letter-spacing:-.015em;text-transform:lowercase;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(currentColor 1px,transparent 1.5px) 0 0/36px 36px;opacity:.16;pointer-events:none}
+main{position:relative;width:min(100%,640px)}#face{width:92px;height:92px;margin-bottom:26px;animation:drop .8s cubic-bezier(.3,1.6,.5,1) both}#face svg{display:block;width:100%}
+h1{font-weight:500;font-size:clamp(38px,6.4vw,68px);line-height:1;letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere}
+.lead{margin:18px 0 28px;max-width:28em;font-size:clamp(18px,2vw,22px);line-height:1.35;text-wrap:pretty}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}.pill{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:99px;background:var(--ink);color:#fff;font-size:18px;text-decoration:none;transition:scale .35s cubic-bezier(.3,2,.5,1)}.pill:hover{scale:1.05}.pill:active{scale:.94}
+a{color:inherit;text-underline-offset:4px}:focus-visible{outline:3px solid currentColor;outline-offset:3px}#code{margin-top:26px;font-size:16px}#code[hidden]{display:none}#code b{font-weight:700}
+#leaves{position:fixed;inset:0;pointer-events:none}#leaves svg{position:absolute;width:44px;animation:sway 5s ease-in-out infinite alternate}
+@keyframes drop{from{transform:translateY(-60vh)}}@keyframes sway{to{transform:translateY(16px) rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div id="leaves" aria-hidden="true"></div>
+<main><div id="face"><svg viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" rx="24" fill="#141210"/><path d="M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z" fill="#fff"/><g id="eyes"><ellipse cx="38" cy="48" rx="4.8" ry="7.6" fill="#141210"/><ellipse cx="55" cy="48" rx="4.8" ry="7.6" fill="#141210"/></g></svg></div>
+<h1 id="hi">you got invited to sift.</h1>
+<p class="lead">it's the chrome extension that gives your tabs purpose. say what you want to get done, do one step at a time, and let the clutter put itself away.</p>
+<div class="row"><a class="pill" id="get" href="install.html">claim my spot</a><a href="tour.html">see how it works first</a></div>
+<p id="code" hidden>your invite code is <b></b>. sift fills it in for you.</p></main>
+<script>{
+// invite.html?from=jaydon&to=stefan#sift-abc123-abc123. both names are optional. only letters get through, so nobody can write their own message on this page
+const q=new URLSearchParams(location.search),name=k=>(q.get(k)||'').replace(/[^\p{L}\p{M} '-]/gu,'').replace(/\s+/g,' ').trim().slice(0,20),from=name('from'),to=name('to'),$=s=>document.querySelector(s);
+$('#hi').textContent=(to?to+', ':'')+(from?from+' invited you to sift.':'you got invited to sift.');if(from)document.title='sift - '+from+' invited you';
+const m=location.hash.match(/^#sift-[a-z0-9]{6}-[a-z0-9]{6}$/);if(m){try{localStorage.invite=m[0]}catch{}$('#get').href='install.html'+m[0];$('#code b').textContent=m[0].slice(1);$('#code').hidden=false}
+for(const [x,y,r,c] of [[8,16,30,'#fff'],[84,12,-20,'#141210'],[92,46,60,'#ffc4a6'],[78,80,15,'#fff'],[5,74,-40,'#141210'],[62,7,80,'#ffc4a6']]){const d=document.createElement('div');d.innerHTML='<svg viewBox="0 0 60 82"><path d="M30 81C-2 63 0 25 30 1C60 25 62 63 30 81Z" fill="'+c+'"/></svg>';const s=d.firstChild;s.style.cssText='left:'+x+'%;top:'+y+'%;rotate:'+r+'deg;animation-delay:-'+(x%5)+'s';$('#leaves').append(s)}
+addEventListener('pointermove',e=>{const b=$('#face').getBoundingClientRect(),a=Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2);$('#eyes').setAttribute('transform','translate('+(Math.cos(a)*6).toFixed(1)+' '+(Math.sin(a)*5).toFixed(1)+')')});
+}</script></body></html>
