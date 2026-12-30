@@ -1,0 +1,12 @@
+{
+  "name": "sift",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node tests/tree.test.mjs && node tests/tree.e2e.mjs && node tests/tour.e2e.mjs && node tests/update.e2e.mjs && node tests/site.e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

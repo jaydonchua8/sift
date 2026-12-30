@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>new tab</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="newtab.css">
+<link rel="stylesheet" href="tree.css">
+</head>
+<body hidden>
+<header>
+  <h1><span id="day"></span> <span id="date"></span></h1>
+  <form id="search" role="search">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6"/><path d="m12.8 12.8 4.4 4.4"/></svg>
+    <input id="q" type="text" placeholder="search or type an address" aria-label="search or type an address" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <nav id="sites" aria-label="sites you open a lot"></nav>
+  </form>
+  <div id="views" role="group" aria-label="what to show"><button type="button" data-view="tree">tree</button><button type="button" data-view="tabs">tabs</button></div>
+</header>
+<div id="treeview" hidden>
+  <div class="left">
+    <section id="now" aria-live="polite"></section>
+    <div id="maybe" hidden><h2>here's your plan</h2><p></p><button class="btn main" id="yes" type="button">add them all</button><button class="link" id="no" type="button">throw them out</button></div>
+    <button class="link" id="all" type="button" aria-expanded="false" aria-controls="outline"></button>
+    <div id="outline"><ul id="branches" aria-label="your tree"></ul>
+    <form id="goal"><input type="text" maxlength="120" placeholder="add a goal" aria-label="add a goal" autocomplete="off"></form>
+    <button class="link" id="planner" type="button" aria-expanded="false" aria-controls="plan">plan something with claude</button>
+    <div id="plan" hidden>
+      <label for="wants">what do you want to get done?</label>
+      <textarea id="wants" rows="4" maxlength="4000" placeholder="math hw due friday&#10;cook something besides ramen&#10;find a summer job"></textarea>
+      <div class="bar"><button class="btn main" id="askClaude" type="button">plan it with claude</button><button class="link" id="fill" type="button">just add it</button><button class="link" id="fromTabs" type="button">use my open tabs</button></div>
+      <div id="hook" hidden>
+        <p><b>connect claude once</b></p>
+        <label id="codeBox">invite code <input id="code" type="text" maxlength="60" placeholder="sift-xxxxxx-xxxxxx" autocomplete="off" spellcheck="false"></label>
+        <button class="btn" id="hookGo" type="button">connect claude</button>
+        <p class="then">claude will see your goals, to-dos, group names and tab titles, through sift's server. never page text or addresses.</p>
+      </div>
+      <p class="say" role="status"></p>
+    </div></div>
+    <p class="say" id="treeNote" role="status"></p>
+  </div>
+  <figure id="picture"></figure>
+</div>
+<main>
+  <section class="col" data-col="todo" aria-labelledby="hTodo">
+    <h2 id="hTodo">to do <span class="n"></span><span class="hint"></span></h2>
+    <form id="add"><i class="dot" aria-hidden="true"></i><input id="new" type="text" maxlength="300" placeholder="add something to do" aria-label="add something to do" autocomplete="off"></form>
+    <ul id="todo"></ul>
+    <p class="empty" id="todoEmpty"><span class="on">type something above and press enter. groups you put away for later wait here too.</span></p>
+  </section>
+  <section class="col" data-col="doing" aria-labelledby="hDoing">
+    <h2 id="hDoing">doing <span class="n"></span><span class="hint"></span></h2>
+    <div class="tool" id="loose"><p><span class="on" id="looseText"></span></p><button class="btn" id="sort" type="button">group my tabs</button><button class="link" id="stop" type="button" hidden>stop</button><button class="link" id="back" type="button" hidden>put them back</button></div>
+    <ul id="doing"></ul>
+    <div class="empty" id="ask" hidden><p><span class="on">once you let sift read your tabs, they show up here in groups.</span></p><button class="btn" id="open" type="button">open sift</button></div>
+    <p class="empty" id="doingWrap"><span class="on" id="doingEmpty"></span></p>
+  </section>
+  <div class="side">
+  <section class="col" data-col="done" aria-labelledby="hDone">
+    <h2 id="hDone">done <span class="n"></span><span class="hint"></span></h2>
+    <div class="tool" id="trash">
+      <div id="can">
+        <svg viewBox="0 0 100 104" aria-hidden="true"><ellipse cx="50" cy="14" rx="44" ry="9"/></svg>
+        <span id="balls" aria-hidden="true"></span>
+        <svg viewBox="0 0 100 104" aria-hidden="true"><path class="w" d="M21 21 29 99M36 22.6 40 100M50 23v77M64 22.6 60 100M79 21 71 99M9.4 40Q50 49 90.6 40M12.2 61Q50 70 87.8 61M15 82Q50 90 85 82"/><path d="M6 14 17 94q1 7 8 7h50q7 0 8-7L94 14"/><path d="M6 14a44 9 0 0 0 88 0"/></svg>
+      </div>
+      <p id="tally"><span class="on">finish something and it lands here</span></p><button class="link" id="days" type="button" aria-controls="old" aria-expanded="false" hidden></button>
+    </div>
+    <div class="scroll"><ul id="done"></ul><ul id="old" hidden aria-label="from other days"></ul></div>
+  </section>
+  <footer><p role="status"><span class="on" id="note"></span></p><button class="link" id="off" type="button"></button></footer>
+  </div>
+</main>
+<script type="module" src="newtab.js"></script>
+<script type="module" src="treeview.js"></script>
+</body>
+</html>

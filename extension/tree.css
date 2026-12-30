@@ -1,0 +1,59 @@
+/* the tree on the new tab page */
+header:has(#views){grid-template-columns:auto minmax(0,1fr) auto}
+#views{display:flex;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+#views button{height:36px;padding:0 14px;border-radius:9px;color:var(--mute);font-size:14px;font-weight:600}
+#views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#treeview{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:40px;min-height:0;padding-bottom:20px}
+.left{display:flex;flex-direction:column;min-height:0;gap:14px}
+#now{flex:none}#now>*{background:var(--bg)}
+.why{display:block;color:var(--mute);font-size:13px;line-height:20px;overflow-wrap:anywhere}
+#now h2,#maybe h2{height:auto;margin:4px 0 18px;font-size:36px;line-height:40px;letter-spacing:-.04em;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.then{margin-top:12px;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+#maybe{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:14px}#maybe h2,#maybe p{flex:1 0 100%;margin:0}#maybe p{margin-bottom:8px;color:var(--mute)}
+#outline{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin:0 -10px;padding:0 10px 12px}
+#outline ul ul{margin-left:11px;padding-left:13px;border-left:1px solid var(--line)}
+.n1{display:flex;align-items:flex-start;gap:8px;padding:4px 0;min-height:32px;border-radius:8px}
+.tick{flex:none;width:18px;height:18px;margin:3px 0;border:1.6px solid var(--mute);border-radius:50%;position:relative}
+.tick:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 25%,transparent)}
+.tick[aria-checked=true]{background:var(--c);border-color:var(--c)}
+.tick[aria-checked=true]::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 1.8px 1.8px 0;rotate:42deg}
+.open{flex:none;width:18px;height:24px;display:grid;place-items:center;color:var(--mute)}.open svg{width:12px;fill:none;stroke:currentcolor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:rotate .16s}.open[aria-expanded=false] svg{rotate:-90deg}
+.what{flex:1;line-height:24px;font-size:15px;overflow-wrap:anywhere;cursor:text}.top1>.n1 .what{font-weight:650}
+.isdone>.n1 .what{color:var(--mute);text-decoration:line-through}.isnow>.n1 .what{font-weight:650;text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:4px}
+.some{flex:none;color:var(--mute);font-size:13px;line-height:24px;font-variant-numeric:tabular-nums}
+.do{flex:none;display:flex;gap:10px;opacity:0;line-height:24px}.n1:hover .do,.n1:focus-within .do{opacity:1}.do .link{font-size:13px;line-height:24px}
+@media(hover:none){.do{opacity:1}}
+.guess>.n1 .what{color:var(--mute);font-style:italic}
+#outline input,#outline textarea{width:100%;border-bottom:1px solid var(--line);font:inherit;text-transform:none}#outline input{height:30px}#outline input:focus{border-color:var(--ink)}
+#goal{margin:8px 0 10px}
+#plan{display:grid;gap:8px;margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}#plan label{font-size:14px;font-weight:600}#plan label+textarea{margin-bottom:4px}
+#outline textarea{resize:vertical;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:14px;outline:0}#outline textarea:focus{border-color:var(--ink)}
+.say{color:var(--mute);font-size:14px}.say:empty{display:none}
+#picture{position:relative;margin:0;min-height:0;display:grid}
+#picture svg{width:100%;height:100%;min-height:0;overflow:visible}
+#picture .wood{fill:none;stroke:var(--spot);stroke-linecap:round}#picture .sap{fill:none;stroke:var(--c);stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.3,.7,.2,1)}
+#picture .sap.full{filter:drop-shadow(0 0 5px var(--c))}
+#picture .leaf{cursor:pointer}#picture .leaf path{fill:var(--bg);stroke:var(--mute);stroke-width:1.4;transition:fill .5s,stroke .5s}#picture .leaf.lit path{fill:var(--c);stroke:var(--c)}#picture .leaf.lit{filter:drop-shadow(0 0 4px var(--c))}
+#picture .leaf.at path{stroke:var(--c);stroke-width:2.4;animation:breathe 2.4s ease-in-out infinite}#picture .leaf.new path{stroke-dasharray:3 3;stroke-dashoffset:1.5}
+#picture .leaf:hover path,#picture .leaf:focus-visible path{stroke:var(--ink);stroke-width:2.4}#picture .leaf:focus{outline:0}
+@keyframes breathe{50%{fill:color-mix(in srgb,var(--c) 45%,var(--bg))}}
+#picture text{fill:var(--ink);font-size:13px;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;pointer-events:none}#picture text.why1{font-weight:650;font-size:14px}#picture text.dim{fill:var(--mute)}
+#tipbox{position:absolute;z-index:3;max-width:240px;padding:7px 11px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13px;pointer-events:none;translate:-50% calc(-100% - 14px)}
+#picture .blank{place-self:center;max-width:34ch;color:var(--mute);line-height:24px;text-align:center}
+@media(max-width:800px){#treeview{gap:24px;grid-template-columns:minmax(280px,1fr) minmax(0,1fr)}}
+@media(max-width:700px){#treeview{grid-template-columns:1fr}#picture{height:420px;order:-1}header:has(#views){grid-template-columns:1fr}#views{justify-self:start}}
+@media(prefers-reduced-motion:reduce){#picture *{animation:none!important;transition:none!important}}
+
+#hook{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px}#hook ol{margin:0;padding-left:20px;display:grid;gap:3px;line-height:22px}#plan .btn{justify-self:start}#plan #byHand{justify-self:start;font-size:13px}#hand{display:grid;gap:8px}
+
+#codeBox{display:block;margin:10px 0;font-size:13px;color:var(--mute)}#codeBox[hidden]{display:none}#code{display:block;width:100%;height:38px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+
+/* the page shows one thing: a question, a plan to look over, or the step you're on */
+body:has(#treeview:not([hidden]))>header{padding:28px 0 20px}body:has(#treeview:not([hidden])) h1{font-size:22px;line-height:32px;letter-spacing:-.03em}
+.left .btn.main{height:46px;padding:0 24px;border-radius:99px;font-size:16px}#all{align-self:flex-start}
+[data-mode=step] .left{justify-content:center}[data-mode=step] .left:has(#outline:not([hidden])){justify-content:flex-start}
+:is([data-mode=fresh],[data-mode=maybe]) :is(#now,#all,#goal,#planner){display:none}
+[data-mode=fresh]#treeview{grid-template-columns:minmax(0,560px);justify-content:center;align-content:center;padding-bottom:12vh}[data-mode=fresh] :is(#picture,#branches){display:none}[data-mode=fresh] #outline{overflow:visible}
+[data-mode=fresh] #plan{gap:14px;margin:0;padding:0;border:0}[data-mode=fresh] #plan label[for]{font-size:clamp(34px,4vw,46px);line-height:1.05;letter-spacing:-.045em;background:var(--bg)}[data-mode=fresh] #wants{padding:16px 18px;border-radius:16px;background:var(--bg);font-size:20px;line-height:1.45}

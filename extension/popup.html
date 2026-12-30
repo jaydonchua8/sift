@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popup</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header><h1 id="name"></h1><p id="count"></p></header>
+<section id="board"><button class="btn primary" id="openBoard" type="button">open my tree</button></section>
+<section id="hello" hidden>
+  <h2>before you start</h2>
+  <dl>
+    <div><dt>it reads</dt><dd>the title, address and text of your open tabs, and what you asked in ai chats, to work out what each one is for. for email, messages, banking, health, sign-in pages and your own network it only uses the title and the site's name.</dd></div>
+    <div><dt>it remembers</dt><dd>your to-do list, the groups you put away for later, and what you closed with it in the last 30 days, on this computer. it never saves the text of a page.</dd></div>
+    <div><dt>it replaces</dt><dd>your new tab page, with your tree and the sites you open most. you can switch that off in settings.</dd></div>
+    <div><dt>it sends</dt><dd>nothing, unless you add your own claude key or connect a chatbot. a key sends what it reads to anthropic to be sorted. a chatbot gets your to-dos, group names and tab titles.</dd></div>
+  </dl>
+  <button class="btn primary" id="agree" type="button">ok, sounds good</button>
+</section>
+<main hidden>
+  <button class="btn" id="go" type="button">group my tabs</button>
+  <div id="busy" hidden><p id="step" role="status"></p><progress id="bar" aria-label="sorting"></progress><button class="link" id="stop" type="button">stop</button></div>
+  <p class="note" id="note" role="status"></p>
+  <form id="preview" hidden>
+    <ul id="groups"></ul>
+    <div class="row"><button class="btn primary" id="apply">looks good</button><button class="btn" type="button" id="notnow">not now</button></div>
+  </form>
+  <div id="mine">
+    <ul id="open" aria-label="your groups"></ul>
+    <div id="trash" hidden>
+      <button id="can" type="button" aria-expanded="false" aria-controls="old" aria-label="show what's in the trash">
+        <svg viewBox="0 0 100 104" aria-hidden="true"><ellipse cx="50" cy="14" rx="44" ry="9"/></svg>
+        <span id="balls" aria-hidden="true"></span>
+        <svg viewBox="0 0 100 104" aria-hidden="true"><path class="w" d="M21 21 29 99M36 22.6 40 100M50 23v77M64 22.6 60 100M79 21 71 99M9.4 40Q50 49 90.6 40M12.2 61Q50 70 87.8 61M15 82Q50 90 85 82"/><path d="M6 14 17 94q1 7 8 7h50q7 0 8-7L94 14"/><path d="M6 14a44 9 0 0 0 88 0"/></svg>
+      </button>
+      <div><p id="tally" role="status"></p><button class="link" id="pull" type="button">pull it back out</button></div>
+    </div>
+    <div id="old" hidden><ul></ul><button class="link" id="empty" type="button">empty the trash</button></div>
+    <button class="link" id="undo" type="button" hidden></button>
+  </div>
+</main>
+<details id="chat" hidden>
+  <summary>connect your chatbot <span id="chatOnTag" hidden>on</span></summary>
+  <p class="note">let claude, chatgpt or gemini see your board, add to-dos and group your tabs. it already knows what you're working on.</p>
+  <div id="chatOffBox">
+    <p class="note">when it's on, your to-dos, group names and tab titles go through sift's server to the chatbot you connect. page text and addresses never do. email, bank and health tabs only show up as "private tab".</p>
+    <label for="chatCode">invite code</label>
+    <input id="chatCode" type="text" maxlength="60" placeholder="sift-xxxxxx-xxxxxx" autocomplete="off" spellcheck="false">
+    <button class="btn primary" id="chatTurnOn" type="button">turn it on</button>
+  </div>
+  <div id="chatOnBox" hidden>
+    <label for="chatLink">your link. keep it secret, anyone who has it can use your board</label>
+    <div class="row"><input id="chatLink" type="text" readonly spellcheck="false"><button class="mini" id="chatCopy" type="button">copy</button></div>
+    <div class="row" id="bots" role="group" aria-label="pick your chatbot"><button class="mini" type="button" data-bot="claude">claude</button><button class="mini" type="button" data-bot="chatgpt">chatgpt</button><button class="mini" type="button" data-bot="gemini">gemini</button></div>
+    <div id="how" hidden><ol></ol><button class="btn" id="chatOpen" type="button"></button></div>
+    <p class="note" id="chatUsed"></p>
+    <button class="link" id="chatTurnOff" type="button">turn it off and kill the link</button>
+  </div>
+  <p class="note" id="chatNote" role="status"></p>
+</details>
+<details id="settings" hidden>
+  <summary>settings</summary>
+  <button class="btn" id="openPanel" type="button">keep my step beside every page</button>
+  <label class="check"><input type="checkbox" id="newtab" checked> show my tree on every new tab</label>
+  <section id="ai" hidden>
+    <h2 id="aiHead"></h2>
+    <p class="note" id="aiText"></p>
+    <button class="btn" id="aiGo" type="button"></button>
+    <button class="link" id="useKey" type="button">or use a claude key</button>
+  </section>
+  <label>how to sort
+    <select id="provider">
+      <option value="auto">best available</option>
+      <option value="claude">claude, with my api key</option>
+      <option value="chrome">chrome's ai, on this computer</option>
+      <option value="rules">matching words, no ai</option>
+    </select>
+  </label>
+  <p class="note" id="provNote"></p>
+  <label for="apiKey">anthropic api key (optional)</label>
+  <p class="note" id="keyNote">with a key, claude does the sorting. each time you group, or a new tab gets sorted for you, the titles, addresses and start of the text of your tabs, what you asked in ai chats, and your group names are sent to anthropic. without a key, sorting happens on this computer.</p>
+  <input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off" aria-describedby="keyNote">
+  <label class="check"><input type="checkbox" id="auto"> put new tabs into their group automatically</label>
+  <label class="check"><input type="checkbox" id="collapseOthers"> when i open a group, collapse the others</label>
+  <label class="check"><input type="checkbox" id="ask" checked> show me the groups before moving anything</label>
+  <label class="check"><input type="checkbox" id="extras"> close extra tabs when i group my tabs</label>
+  <button class="btn" id="pages" type="button" hidden>let it read pages</button>
+  <p class="note">it reads the start of each page and never saves it. for email, messages, banking, health, sign-in pages and your own network it only uses the title and the site's name. it skips boxes you type in. before it closes an extra copy of a page it checks if you typed something there, and only finds out yes or no. anything after a "?" in an address is never sent. pinned and incognito tabs are left alone. groups you finish and extra tabs you close stay in the trash on this computer for 30 days.</p>
+  <button class="link" id="around" type="button">show me around again</button>
+  <button class="link" id="forget" type="button">forget everything it saved</button>
+</details>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "Sift: give your tabs purpose",
+  "short_name": "Sift",
+  "version": "0.12.2",
+  "minimum_chrome_version": "123",
+  "description": "Gives your tabs purpose. Say what you want to get done, do one step at a time, and clear away the tabs you don't need.",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Sift",
+    "default_popup": "popup.html"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "incognito": "not_allowed",
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://api.anthropic.com https://hzzvhjqxvmzicgxwquau.supabase.co wss://hzzvhjqxvmzicgxwquau.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "scripting",
+    "storage",
+    "favicon",
+    "search",
+    "topSites",
+    "sidePanel",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "commands": {
+    "group-now": {
+      "suggested_key": {
+        "default": "Alt+Shift+G"
+      },
+      "description": "Group all your tabs by task"
+    },
+    "ungroup": {
+      "suggested_key": {
+        "default": "Alt+Shift+U"
+      },
+      "description": "Put everything back"
+    },
+    "open-board": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Open your board"
+    }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt/g68HghU/p6Hhx1RihdB8o+NTQOs7o/Q8d5vgMOzVNM1Jq4bVHJzvhrEkIASIicshqgkZf6o/wWnEzrgqHc9MnWdkb6BQU6M+b8XsotaB3Z0AS5ZSP0ek/SHo+SVsMyEGFj9r9nhdva28Qft+K9vvzAgOoVT5Xc8DeXQPT9wd8zIfzCB9nij0ipmLn5yzJ+lJxdn1CFHRFbSa+ldghUFdiPhdMeaIkWkprCTYkdOi/LCNU72TcIqsnOkIX4fuY+6jtjzZhaxcgthSS6m6Y7hOJxH/jVMasBaN+0a9DZ6CUiXUsXVJi3kSPGTMqZYsyxdHmHqpOt6O2DV81mG0EfDQIDAQAB",
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}

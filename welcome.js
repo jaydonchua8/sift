@@ -140,4 +140,5 @@ async function last(end) {
 $('#skip').onclick = leave; $('#nah').onclick = leave; $('#show').onclick = () => { rest(); tour(); };
 $('#home').hidden = here;
 if (!here) $('#nah').textContent = 'just get sift';
-document.body.classList.add('hey'); talk('hey!', here ? "i'm sift. thanks for getting me." : "i'm sift. want to see how it works?"); wait(1500).then(() => { if ($('#go').hidden) return; fly(spot($('#show'))).then(() => tap()); });
+if (here && location.hash === '#connect') leave();   // straight to the part where claude fills in the tree
+else { document.body.classList.add('hey'); talk('hey!', here ? "i'm sift. thanks for getting me." : "i'm sift. want to see how it works?"); wait(1500).then(() => { if ($('#go').hidden) return; fly(spot($('#show'))).then(() => tap()); }); }
