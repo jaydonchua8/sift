@@ -23,30 +23,30 @@ nav{position:fixed;z-index:30;top:20px;left:24px;right:24px;display:flex;align-i
 .t{position:fixed;z-index:12;opacity:0;visibility:hidden}
 h1,h2{font-weight:500;font-size:clamp(34px,3.7vw,60px);line-height:1.02;letter-spacing:-.045em}
 .r{font-size:clamp(17px,1.35vw,21px);line-height:1.35}
-.t .pill{margin-top:20px}.note{margin-top:12px;font-size:15px;min-height:1.4em}
+.t .pill{margin-top:20px}.or{margin-left:16px;font-size:16px}.note{margin-top:12px;font-size:15px;min-height:1.4em}
 #c1 p,.why{font-size:15px;color:#77716b}#c1 b{display:block;font-weight:500;font-size:20px;line-height:1.4;letter-spacing:-.025em}
 .step{font-size:28px;font-weight:700;letter-spacing:-.04em;line-height:1.1;margin:4px 0 14px;min-height:1.1em}
 .line{height:6px;border-radius:9px;background:#ebe7e2;overflow:hidden;margin-bottom:16px}.line i{display:block;height:100%;border-radius:9px;background:var(--hot);transition:width .6s cubic-bezier(.5,0,.2,1)}
 .two{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.two span{font-size:15px;color:#77716b}
 .tab{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:12px;background:#efece8;font-size:16px;margin-bottom:16px;transition:transform .6s cubic-bezier(.6,-.3,.4,1),opacity .5s}.tab svg{flex:none;width:18px;height:18px}
 .tab.keep{transform:translateY(-10px) scale(.94)}.tab.later{transform:translate(140%,40px) rotate(24deg);opacity:0}
-#c3 .step{font-size:25px;margin-bottom:18px}
+#c3 .step{font-size:25px;margin-bottom:18px}#c3 .tab{margin-top:8px}
 #pages{position:fixed;left:24px;right:24px;bottom:8px;z-index:30;display:flex;gap:6px;transition:opacity .5s}#pages button{flex:1;height:28px;padding:0}
 #pages span{display:block;height:5px;border-radius:9px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;transition:scale .2s}#pages button:hover span{scale:1 1.6}#pages i{display:block;height:100%;border-radius:9px;background:currentColor;transform-origin:0 50%}
 @media(max-width:899px){nav{top:14px;left:18px;right:18px}#logo svg{width:40px;height:40px}nav .pill{min-height:42px;padding:0 18px}#pages{left:18px;right:18px}h1,h2{font-size:clamp(32px,6.6vw,48px)}.r{font-size:17px}}
 </style></head><body>
 <div id="bg"></div><div id="dots" aria-hidden="true"></div>
-<nav><button id="logo" type="button" aria-label="sift, back to the start"><svg viewBox="0 0 92 92"><rect width="92" height="92" rx="24" fill="#141210"/><path d="M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z" fill="#fff"/><g id="eyes"><ellipse cx="38" cy="48" rx="4.8" ry="7.6" fill="#141210"/><ellipse cx="55" cy="48" rx="4.8" ry="7.6" fill="#141210"/></g></svg></button><button class="pill" id="add" type="button">add to chrome</button></nav>
+<nav><button id="logo" type="button" title="home" aria-label="sift, back to the start"><svg viewBox="0 0 92 92"><rect width="92" height="92" rx="24" fill="#141210"/><path d="M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z" fill="#fff"/><g id="eyes"><ellipse cx="38" cy="48" rx="4.8" ry="7.6" fill="#141210"/><ellipse cx="55" cy="48" rx="4.8" ry="7.6" fill="#141210"/></g></svg></button><button class="pill" id="add" type="button">add to chrome</button></nav>
 <svg id="tree" aria-hidden="true"></svg><div id="seed" aria-hidden="true"></div>
 <div id="card">
- <div class="in" id="c1"><p>what do you want to get done?</p><b>ebay internship<br>10 campus jobs<br>win a hackathon</b></div>
+ <div class="in" id="c1"><p>what do you want to get done?</p><b>get a summer internship<br>pass calculus</b></div>
  <div class="in" id="c2"><p class="why" id="why"></p><p class="step" id="step" role="status"></p><div class="line"><i></i></div><div class="two"><button class="pill" id="done" type="button">done</button><span id="then"></span></div></div>
- <div class="in" id="c3"><div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20a10 10 0 0 1-20 0z" fill="#e03131"/><path d="M5 11c1-4 4-4 6-3 2-2 6-1 8 3z" fill="#ffd35c"/></svg>best ramen near campus</div><p class="step" id="ask" role="status">part of this, or later?</p><div class="two"><button class="pill" id="keep" type="button">part of this</button><button class="pill soft" id="later" type="button">later</button></div></div>
+ <div class="in" id="c3"><p class="why">your step: <span id="mine"></span></p><p class="why">you just opened:</p><div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20a10 10 0 0 1-20 0z" fill="#e03131"/><path d="M5 11c1-4 4-4 6-3 2-2 6-1 8 3z" fill="#ffd35c"/></svg>best ramen near campus</div><p class="step" id="ask" role="status">part of this, or later?</p><div class="two"><button class="pill" id="keep" type="button">part of this</button><button class="pill soft" id="later" type="button">later</button></div></div>
 </div>
-<div class="t" data-p="0" data-s="r"><h1>a chrome extension that turns your goals into a tree.</h1><a class="pill" href="tour.html">see how it works</a></div>
+<div class="t" data-p="0" data-s="r"><h1>a chrome extension that turns your goals into a tree.</h1><a class="pill" href="tour.html">see how it works</a><span class="or">or scroll down</span></div>
 <h2 class="t" data-p="1" data-s="l">say what you want done.</h2><div class="t r" data-p="1" data-s="r">claude breaks it into steps and grows your tree. you keep the ones you like.</div>
 <h2 class="t" data-p="2" data-s="l">do one step at a time.</h2><div class="t r" data-p="2" data-s="r">your step stays beside every page you open, with the reason you're doing it on top.</div>
-<h2 class="t" data-p="3" data-s="l">wander off and it asks.</h2><div class="t r" data-p="3" data-s="r">keep the tab with your step, or save it for later and get back to work.</div>
+<h2 class="t" data-p="3" data-s="l">distracted? sift catches it.</h2><div class="t r" data-p="3" data-s="r">say you open a ramen page in the middle of a step. sift asks if it's part of it. if not, it's saved for later.</div>
 <h2 class="t" data-p="4" data-s="l">finish every step and the whole tree lights up.</h2><div class="t r" data-p="4" data-s="r">it's free, and out of the box nothing leaves your computer.<br><button class="pill" id="add2" type="button">add to chrome</button><p class="note"><a href="tour.html">see how it works</a> · <a href="privacy.html">privacy</a></p></div>
 <div id="pages"></div>
 <script>{
@@ -63,8 +63,8 @@ for(const l of leaves)l.path=l.e.querySelector('path');
 // ---- the giant name. the dot on the i is the seed ----
 const word=['s','ı','f','t'].map(c=>{const e=make('word');e.textContent=c;return e});
 // ---- example steps ----
-const STEPS=[['make money › ebay internship','tailor resume'],['make money › ebay internship','fill out the form'],['make money › ebay internship','submit it'],['make money › ebay internship','message a recruiter'],['make money › campus jobs','ask at the library']];let at=0,auto=false;
-function showStep(){const [w,s]=STEPS[at];$('#why').textContent=w;$('#step').textContent=s;$('.line i').style.width=(at>=4?100:at*25)+'%';$('#then').textContent=at<STEPS.length-1?'then: '+STEPS[at+1][1]:'';$('#done').textContent=at===STEPS.length-1?'start over':'done'}
+const STEPS=[['get a summer internship','update my resume'],['get a summer internship','find 5 openings'],['get a summer internship','apply to all 5'],['get a summer internship','practice interviews'],['pass calculus','finish homework 4']];let at=0,auto=false;
+function showStep(){const [w,s]=STEPS[at];$('#why').textContent=w;$('#step').textContent=$('#mine').textContent=s;$('.line i').style.width=(at>=4?100:at*25)+'%';$('#then').textContent=at<STEPS.length-1?'then: '+STEPS[at+1][1]:'';$('#done').textContent=at===STEPS.length-1?'start over':'done'}
 const doStep=()=>{at=(at+1)%STEPS.length;showStep();dirty=true};$('#done').onclick=()=>{auto=true;doStep()};
 const tab=$('.tab');let ans=0;const answer=k=>{clearTimeout(ans);tab.className='tab '+k;$('#ask').textContent=k==='keep'?'ok, it goes with your step.':'saved. back to work.';ans=setTimeout(()=>{tab.className='tab';$('#ask').textContent='part of this, or later?'},2200)};$('#keep').onclick=()=>answer('keep');$('#later').onclick=()=>answer('later');
 // ---- layout ----
@@ -80,7 +80,7 @@ function layout(){W=innerWidth;H=innerHeight;nar=W<900;const pad=nar?18:24,g=doc
   // the card in the middle, page by page
   const mid=W/2,cw=nar?Math.min(W-36,430):Math.min(430,W*.33),top=nar?Math.max(...T.filter(t=>t.s==='l').map(t=>{t.e.style.width=W-36+'px';return t.e.offsetHeight}))+Math.max(...T.filter(t=>t.s==='r'&&t.p).map(t=>{t.e.style.width=W-36+'px';return t.p<4?t.e.offsetHeight:0}))+96:0;
   const room=nar?H-top-46:H*.8,cy=nar?top+room/2:H/2+4,h1=Math.min(room,nar?620:640);
-  C[1]={x:mid,y:cy,w:cw,h:h1,r:40};C[2]={x:mid,y:cy,w:cw,h:Math.min(room,nar?560:600),r:40};const h3=208;C[3]={x:mid,y:nar?H-46-h3/2:H*.7,w:cw,h:h3,r:34};C[4]={x:mid,y:H/2,w:W*1.12,h:H*1.12,r:0};C[0]={x:mid,y:H+h1*.62,w:cw,h:h1,r:40};
+  C[1]={x:mid,y:cy,w:cw,h:h1,r:40};C[2]={x:mid,y:cy,w:cw,h:Math.min(room,nar?560:600),r:40};const h3=258;C[3]={x:mid,y:nar?H-46-h3/2:H*.7,w:cw,h:h3,r:34};C[4]={x:mid,y:H/2,w:W*1.12,h:H*1.12,r:0};C[0]={x:mid,y:H+h1*.62,w:cw,h:h1,r:40};
   const fit=(w,h)=>Math.min(w/700,h/575),c1=C[1],c2=C[2],c3=C[3],up3=c3.y-h3/2-(nar?top:80);
   tr[1]={x:mid,y:c1.y+c1.h/2-26,s:fit(cw-20,c1.h-172)};tr[2]={x:mid,y:c2.y+c2.h/2-214,s:fit(cw-70,c2.h-244)};tr[3]={x:mid,y:c3.y-h3/2+2,s:fit(Math.min(cw*1.1,W-30),up3)};
   tr[4]=nar?{x:mid,y:H-44,s:fit(W-24,H-T.filter(t=>t.p===4).reduce((a,t)=>a+t.e.offsetHeight,0)-160)}:{x:mid,y:H-46,s:fit(W*.42,H-110)};tr[0]={...tr[1],y:tr[1].y};

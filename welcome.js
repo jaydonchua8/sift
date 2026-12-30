@@ -5,7 +5,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const pill = (text, cls = '') => { const b = el('button', 'pill ' + cls, text); b.type = 'button'; return b; };
 
 // ---- the tree. two goals, four steps each ----
-const PLAN = [['get an internship', ['tailor resume', 'apply to 5 places', 'message a recruiter', 'practice interviews']], ['do well in school', ['finish hw 4', 'go to office hours', 'review notes', 'study for the midterm']]], STEPS = PLAN.flatMap(([why, list]) => list.map(name => ({ why, name })));
+const PLAN = [['get a summer internship', ['update my resume', 'find 5 openings', 'apply to all 5', 'practice interviews']], ['pass calculus', ['finish homework 4', 'go to office hours', 'redo the practice test', 'take the midterm']]], STEPS = PLAN.flatMap(([why, list]) => list.map(name => ({ why, name })));
 const FORK = [310, 455], ARMS = [[200, 335], [415, 345]], TIPS = [[52, 322, -70], [66, 205, -42], [150, 118, -15], [250, 140, 14], [362, 132, -14], [462, 106, 12], [553, 196, 42], [572, 318, 70]];
 const bend = ([a, b], [x, y]) => `M${a} ${b}C${a + (x - a) * .15} ${b + (y - b) * .6} ${x - (x - a) * .2} ${y + (b - y) * .4} ${x} ${y}`, NS = 'http://www.w3.org/2000/svg', tree = $('#tree');
 const put = (into, tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); into.append(e); return e; };
@@ -26,7 +26,7 @@ function fly(to, ms = 950) {   // leaves from your own mouse, in a curve, slow a
 const middle = e => { const r = e.getBoundingClientRect(); return { x: r.left + Math.min(r.width * .6, r.width - 14), y: r.top + r.height * .58 }; };
 const tap = async () => { cursor.classList.remove('tap'); void cursor.offsetWidth; cursor.classList.add('tap'); await wait(170); cursor.classList.remove('tap'); };
 // waits for them to click it. if they'd rather watch, it clicks by itself after a while
-function point(target, watch = 4500) {
+function point(target, watch = 6000) {
   return new Promise(done => {
     let over = false, beat = 0; const timers = [], end = async byHand => { if (over) return; over = true; clearInterval(beat); timers.forEach(clearTimeout); removeEventListener('resize', move); target.removeEventListener('click', click); if (!byHand) { target.classList.add('tap'); await tap(); target.classList.remove('tap'); } done(); };
     const click = () => end(true), move = () => { Object.assign(at, middle(target)); set(); }; target.addEventListener('click', click); addEventListener('resize', move); target.focus({ preventScroll: true });
@@ -42,26 +42,40 @@ const side = (...x) => { $('#side').replaceChildren(...x); $('#side').classList.
 const list = maybe => { const u = el('ul', 'steps' + (maybe ? ' maybe' : '')); PLAN.forEach(([why, l]) => u.append(el('li', 't', why), ...l.slice(0, 2).map(n => el('li', '', n)), el('li', '', `and ${l.length - 2} more`))); return u; };
 const card = (n, ...x) => side(el('p', '', STEPS[n].why), el('b', 'big', STEPS[n].name), ...x);
 
+// the fake browser: the tree, the page you're working on, or the one that distracted you
+const line = (n, cls = '') => { const i = el('i', cls); if (n) i.style.width = n + '%'; return i; };
+function show(what) {
+  $('#work').hidden = false; if (what === 'stray') { $('#stray').hidden = false; void $('#stray').offsetWidth; $('#stray').classList.add('on'); }
+  for (const [n, e] of [['tree', $('.tb.me')], ['work', $('#work')], ['stray', $('#stray')]]) e.classList.toggle('cur', n === what);
+  const s = $('#site'); tree.style.display = what === 'tree' ? '' : 'none'; s.hidden = true; if (what === 'tree') return; void s.offsetWidth; s.hidden = false;
+  if (what === 'work') return s.replaceChildren(el('b', '', 'my resume'), line(62), line(48), line(0, 'h'), line(92), line(84), line(70), line(0, 'h'), line(88), line(76));
+  const bowl = put(s, 'svg', { viewBox: '0 0 120 84' }); put(bowl, 'path', { d: 'M22 40C26 16 48 12 60 18C76 8 96 18 98 40Z', fill: '#ffd35c' }); put(bowl, 'path', { d: 'M70 36L104 2M80 38L114 8', stroke: '#141210', 'stroke-width': 4, 'stroke-linecap': 'round' }); put(bowl, 'path', { d: 'M8 40H112A52 42 0 0 1 8 40Z', fill: '#ff6a26' }); s.replaceChildren(el('b', '', 'best ramen near campus'), bowl, line(90), line(72));
+}
+
 let gone = false; const leave = () => { gone = true; finish(); };
 async function tour() {
   $('#skip').hidden = $('#tip').hidden = bars.hidden = false; document.body.classList.remove('hey'); $('#go').hidden = true; $('#win').hidden = false;
   // 1. type it
   paint('#ffdfcb'); page(1); talk('type what you want to get done.', 'as messy as you want.');
   const box = el('button', 'idle', 'what do you want to get done?'), plan = pill('plan it with claude'); box.id = 'box'; box.type = 'button'; side(box, plan); plan.disabled = true;
-  await point(box); if (gone) return; rest(); box.classList.replace('idle', 'now'); const text = 'get an internship\ndo well in school'; if (still) box.textContent = text; else { box.textContent = ''; for (const c of text) { box.textContent += c; await wait(38); if (gone) return; } } box.classList.remove('now'); plan.disabled = false; await wait(250);
+  await point(box); if (gone) return; rest(); box.classList.replace('idle', 'now'); const text = 'get a summer internship\npass calculus'; if (still) box.textContent = text; else { box.textContent = ''; for (const c of text) { box.textContent += c; await wait(38); if (gone) return; } } box.classList.remove('now'); plan.disabled = false; await wait(250);
   await point(plan); if (gone) return; rest();
   // 2. it becomes a tree
   paint('#ffdfcb'); page(2); talk('claude breaks it into steps.', "they start out faded. keep the ones you like."); tree.classList.add('grown'); const all = pill('add them all'); side(list(true), all); await wait(2000); if (gone) return;
   await point(all); if (gone) return; rest(); tree.classList.add('sure');
   // 3. one step
-  paint('#a9d4f5'); page(3); talk('every leaf is one step.', 'you only do one at a time.'); const start = pill('start'); card(0, start); await wait(900); if (gone) return;
-  await point(start); if (gone) return; rest(); const done = pill('done'); card(0, row(done, el('p', '', 'then: ' + STEPS[1].name))); done.disabled = true; talk('it stays next to every page you open.', "so you don't lose track of what you were doing."); await wait(2600); if (gone) return;
-  // 4. wander off
-  paint('#141210', '#fff'); page(4); talk('open something random and it asks.', ''); $('#stray').classList.add('on'); await wait(700); const later = pill('later'), part = pill('part of this', 'soft'); side(el('p', '', 'best ramen near campus'), el('b', 'big', 'part of this, or later?'), row(later, part)); await wait(700); if (gone) return;
-  await Promise.race([point(later), new Promise(r => part.addEventListener('click', r))]); if (gone) return; rest(); $('#stray').classList.replace('on', 'bye'); talk('saved for later. back to work.', ''); await wait(1300); if (gone) return;
+  paint('#a9d4f5'); page(3); talk('every leaf is one step.', 'you only do one at a time.'); const start = pill('start'), next = () => el('p', '', 'then: ' + STEPS[1].name); card(0, start); await wait(1200); if (gone) return;
+  await point(start); if (gone) return; rest(); const done = pill('done'); done.disabled = true; card(0, row(done, next())); show('work'); talk("say you're updating your resume.", 'your step stays next to the page, so you remember what you came to do.'); await wait(4200); if (gone) return;
+  // 4. you get distracted. first what you did, then what sift does about it
+  show('stray'); talk('then you get hungry.', "so you open a ramen page. it has nothing to do with your resume."); await wait(3600); if (gone) return;
+  paint('#141210', '#fff'); page(4); talk('sift notices, and asks you about it.', "is the ramen page part of updating your resume? if not, pick later."); const later = pill('later'), part = pill('part of this', 'soft'); let kept = false; const picked = new Promise(r => { later.addEventListener('click', r); part.addEventListener('click', () => { kept = true; r(); }); }); side(el('p', '', 'your step: ' + STEPS[0].name), el('b', 'big', 'part of this, or later?'), row(later, part)); await Promise.race([picked, wait(1600)]); if (gone) return;
+  await Promise.race([picked, wait(0).then(() => part.isConnected && !kept && point(later))]); if (gone) return; rest(); const back = pill('done'); back.disabled = true;
+  if (kept) { card(0, row(back, next()), el('p', 'saved', 'with this step: best ramen near campus')); talk('ok, it stays with this step.', 'you decide what counts.'); }
+  else { $('#stray').classList.add('bye'); show('work'); card(0, row(back, next()), el('p', 'saved', 'saved for later: best ramen near campus')); talk("the ramen page is saved for later.", "and you're back on your resume."); }
+  await wait(3600); if (gone) return;
   // 5. finish it
-  paint('#a9d4f5'); page(5); talk('finish a step and its leaf lights up.', ''); const done2 = pill('done'); card(0, row(done2, el('p', '', 'then: ' + STEPS[1].name))); await wait(500); if (gone) return;
-  await point(done2); if (gone) return; rest(); light(1); card(1, row(pill('done'), el('p', '', 'then: ' + STEPS[2].name))); await wait(1300); if (gone) return;
+  paint('#a9d4f5'); page(5); show('tree'); talk('resume done? press done.', 'its leaf lights up on your tree.'); const done2 = pill('done'); card(0, row(done2, next())); await wait(1000); if (gone) return;
+  await point(done2); if (gone) return; rest(); light(1); card(1, row(pill('done'), el('p', '', 'then: ' + STEPS[2].name))); talk('one leaf lit. here comes the next step.', ''); await wait(2400); if (gone) return;
   talk('keep going until the whole tree is lit.', ''); for (let i = 2; i <= 8; i++) { light(i); if (i < 8) card(i, el('p', '', `${i} of 8 done`)); await wait(i === 4 ? 700 : 380); if (gone) return; } side(el('b', 'big', 'all done.'), el('p', '', '8 of 8 steps')); await wait(1900); if (gone) return;
   finish();
 }
@@ -85,5 +99,6 @@ async function last(end) {
 }
 
 $('#skip').onclick = leave; $('#nah').onclick = leave; $('#show').onclick = () => { rest(); tour(); };
+$('#home').hidden = here;
 if (!here) $('#nah').textContent = 'just get sift';
 document.body.classList.add('hey'); talk('hey!', here ? "i'm sift. thanks for getting me." : "i'm sift. want to see how it works?"); wait(1500).then(() => { if ($('#go').hidden) return; fly(middle($('#show'))).then(() => tap()); });
