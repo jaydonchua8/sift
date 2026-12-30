@@ -33,6 +33,8 @@
       <div class="bar"><button class="btn main" id="askClaude" type="button">plan it with claude</button><button class="link" id="fill" type="button">just add it</button><button class="link" id="fromTabs" type="button">use my open tabs</button></div>
       <div id="hook" hidden>
         <p><b>connect claude once</b></p>
+        <div class="bar" id="which" role="group" aria-label="pick your chatbot"><button class="link" type="button" data-bot="claude">claude</button><button class="link" type="button" data-bot="chatgpt">chatgpt</button><button class="link" type="button" data-bot="gemini">gemini</button></div>
+        <ol id="hookSteps" hidden></ol>
         <label id="codeBox">invite code <input id="code" type="text" maxlength="60" placeholder="sift-xxxxxx-xxxxxx" autocomplete="off" spellcheck="false"></label>
         <button class="btn" id="hookGo" type="button">connect claude</button>
         <p class="then">claude will see your goals, to-dos, group names and tab titles, through sift's server. never page text or addresses.</p>

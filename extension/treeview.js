@@ -5,7 +5,7 @@ import { getTree } from './focus-read.js';
 import { $, el, HEX, still } from './toss.js';
 import { chromeAIStatus } from './ai.js';
 import { load, save } from './vault.js';
-import { addToClaude, askClaude, PLAN, invite } from './link.js';
+import { BOTS, theBot, useBot, PLAN, invite } from './link.js';
 const send = m => chrome.runtime.sendMessage(m).catch(e => ({ error: e.message })), LIGHT = { ...HEX, green: '#2ea55a', blue: '#4a90f0', purple: '#a566e6', orange: '#e08328', pink: '#e2529d', cyan: '#1fa9b3', red: '#ea5a4f', yellow: '#cfa117', grey: '#8a8d92' };
 const mine = await chrome.tabs.getCurrent(), folded = new Set((await chrome.storage.local.get('folded')).folded || []); let t = { nodes: [], now: null, parked: [] }, last = null, typing = null;
 const note = text => { $('#treeNote').textContent = text || ''; clearTimeout(note.t); note.t = setTimeout(() => { $('#treeNote').textContent = ''; }, 12000); };
@@ -97,14 +97,16 @@ let waiting = 0;
 $('#askClaude').onclick = async () => {
   const w = wanted(); if (!w) return;
   const c = await send({ type: 'chatState' }); if (!c.used) { const has = $('#code').value || await invite(); $('#code').value = has; $('#hook').hidden = false; $('#codeBox').hidden = c.on || !!has; if (!c.on) return planSay(''); }
-  await save('wants', w.slice(0, 4000)); waiting = Date.now(); await navigator.clipboard.writeText(PLAN).catch(() => {}); planSay('press send in claude. the steps show up here by themselves.'); chrome.tabs.create({ url: askClaude(PLAN) });
+  await save('wants', w.slice(0, 4000)); waiting = Date.now(); await navigator.clipboard.writeText(PLAN).catch(() => {}); planSay(BOTS[bot].fills ? `press send in ${bot}. the steps show up here by themselves.` : `paste into ${bot} and press send. the words are copied, and the steps show up here by themselves.`); chrome.tabs.create({ url: BOTS[bot].ask(PLAN) });
 };
-$('#hookGo').onclick = async () => { const c = await send({ type: 'chatOn', code: $('#code').value }); if (c.error) { $('#codeBox').hidden = false; return planSay(c.error); } $('#codeBox').hidden = true; planSay('press continue, then add, in the claude tab. then come back and press plan it with claude.'); chrome.tabs.create({ url: addToClaude(c.link) }); };
+$('#hookGo').onclick = async () => { const c = await send({ type: 'chatOn', code: $('#code').value }); if (c.error) { $('#codeBox').hidden = false; return planSay(c.error); } $('#codeBox').hidden = true; await navigator.clipboard.writeText(c.link).catch(() => {}); planSay(''); $('#hookSteps').replaceChildren(...[...BOTS[bot].steps, `come back here and press plan it with ${bot}`].map(x => el('li', '', x))); $('#hookSteps').hidden = false; chrome.tabs.create({ url: BOTS[bot].add(c.link) }); };
+let bot = await theBot(); const nameBot = () => { $('#planner').textContent = `plan something with ${bot}`; $('#askClaude').textContent = `plan it with ${bot}`; $('#hook b').textContent = `connect ${bot} once`; $('#hookGo').textContent = `connect ${bot}`; $('#hook .then').textContent = `${bot} will see your goals, to-dos, group names and tab titles, through sift's server. never page text or addresses.`; $('#hookSteps').hidden = true; for (const b of document.querySelectorAll('#which button')) b.setAttribute('aria-pressed', b.dataset.bot === bot); };
+for (const b of document.querySelectorAll('#which button')) b.onclick = async () => { bot = b.dataset.bot; await useBot(bot); nameBot(); }; nameBot();
 // without claude: chrome's ai or their key fills in the steps if there is one. if not, every line goes in as it is
 const smart = async () => !!(await load('apiKey', '').catch(() => '')) || await chromeAIStatus() === 'available';
 $('#fill').onclick = async () => { const w = wanted(); if (!w) return; $('#fill').disabled = true; planSay('one second...'); let r = await smart() ? await act('plan', { text: w }) : { error: 'no ai' }; if (r?.error) r = await act('paste', { text: w }); $('#fill').disabled = false; planSay(r?.error || ''); if (!r?.error) { $('#wants').value = ''; planOpen(false); } };
 $('#fromTabs').onclick = async e => { const b = e.currentTarget; b.disabled = true; planSay('reading your tabs...'); const r = await send({ type: 'growTabs' }); b.disabled = false; planSay(r?.error || ''); if (!r?.error) planOpen(false); };
 function show(view) { for (const b of document.querySelectorAll('#views button')) b.setAttribute('aria-pressed', b.dataset.view === view); $('#treeview').hidden = view !== 'tree'; $('main').hidden = view === 'tree'; view === 'tree' ? draw() : dispatchEvent(new Event('resize')); }
 for (const b of document.querySelectorAll('#views button')) b.onclick = () => { chrome.storage.local.set({ view: b.dataset.view }); show(b.dataset.view); };
-let soon = 0; const later = () => { clearTimeout(soon); soon = setTimeout(draw, 60); }; chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.tree) later(); if (area === 'local' && c.wants && !c.wants.newValue && waiting) { waiting = 0; $('#wants').value = ''; planSay(''); planOpen(false); note('claude planned it. keep what you like.'); } }); addEventListener('resize', () => { if (!$('#treeview').hidden) later(); });
+let soon = 0; const later = () => { clearTimeout(soon); soon = setTimeout(draw, 60); }; chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.tree) later(); if (area === 'local' && c.wants && !c.wants.newValue && waiting) { waiting = 0; $('#wants').value = ''; planSay(''); planOpen(false); note(`${bot} planned it. keep what you like.`); } }); addEventListener('resize', () => { if (!$('#treeview').hidden) later(); });
 show((await chrome.storage.local.get('view')).view === 'tabs' ? 'tabs' : 'tree');

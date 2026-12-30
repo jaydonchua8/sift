@@ -1,5 +1,6 @@
 import './fresh.js';
 import { chromeAIStatus, downloadChromeAI } from './ai.js';
+import { BOTS, useBot } from './link.js';
 import { everyTab, extras, why, PAGES } from './tabs.js';
 import { toldExtras } from './extras.js';
 import * as vault from './vault.js';
@@ -67,11 +68,6 @@ $('#useKey').onclick = () => { $('#settings').open = true; $('#apiKey').focus();
 
 // ---- your own chatbot ----
 let linked = false, bot = null;
-const BOTS = {
-  claude: ['claude.ai/customize/connectors', ['press + add, then add custom connector', 'paste your link and press continue', 'for sign-in method pick no sign-in, then add', 'in a chat, ask it to "look at my sift board"']],
-  chatgpt: ['chatgpt.com/plugins', ['press +, then add custom mcp server. if it isn\'t there, turn on developer mode in settings', 'name it sift and paste your link as the server url', 'pick no authentication, then create it', 'install it, and pick sift in a chat']],
-  gemini: ['gemini.google.com/apps', ['under custom apps, press add a custom app', 'paste your link and press next', 'in a chat, ask it to "look at my sift board"']],
-};
 function showChat(r) {
   if (r.error) { $('#chatNote').textContent = r.error; return; }
   linked = r.on; $('#chatNote').textContent = ''; $('#chatOffBox').hidden = r.on; $('#chatOnBox').hidden = $('#chatOnTag').hidden = !r.on; $('#chatLink').value = r.link || '';
@@ -83,9 +79,9 @@ $('#chatTurnOn').onclick = flip('chatOn'); $('#chatTurnOff').onclick = flip('cha
 $('#chatCopy').onclick = async () => { await copyLink(); $('#chatCopy').textContent = 'copied'; setTimeout(() => { $('#chatCopy').textContent = 'copy'; }, 1500); };
 for (const b of document.querySelectorAll('#bots button')) b.onclick = () => {
   bot = b.dataset.bot; for (const x of document.querySelectorAll('#bots button')) x.setAttribute('aria-pressed', x === b);
-  $('#how').hidden = false; $('#how ol').replaceChildren(...BOTS[bot][1].map(t => el('li', '', t))); $('#chatOpen').textContent = `copy my link and open ${bot}`;
+  $('#how').hidden = false; useBot(bot); $('#how ol').replaceChildren(...[...BOTS[bot].steps, 'in a chat, ask it to "look at my sift board"'].map(t => el('li', '', t))); $('#chatOpen').textContent = `copy my link and open ${bot}`;
 };
-$('#chatOpen').onclick = async () => { await copyLink(); chrome.tabs.create({ url: 'https://' + BOTS[bot][0] }); };
+$('#chatOpen').onclick = async () => { await copyLink(); chrome.tabs.create({ url: BOTS[bot].add($('#chatLink').value) }); };
 
 // ---- sorting ----
 const show = v => { view = v; $('#go').hidden = v !== 'home'; $('#busy').hidden = v !== 'busy'; $('#preview').hidden = v !== 'preview'; $('#mine').hidden = v === 'preview'; aiCard(); };
