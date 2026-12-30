@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Sift</title>
+<meta name="claude:search" content="Download and setup page for Sift, a Chrome extension that turns goals into a tree. One big download button, then three short steps shown one at a time on a white card, next to a tree whose leaves fill in as each step is done. Orange page with a little black and white mascot.">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#141210;--hot:#ff6a26}*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--hot) radial-gradient(rgb(20 18 16/.16) 1px,transparent 1.5px) 0 0/36px 36px;color:var(--ink);font:500 19px/1.45 "Host Grotesk",-apple-system,"Helvetica Neue","Segoe UI",sans-serif;letter-spacing:-.015em;text-transform:lowercase}
+button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer}a{color:inherit;text-underline-offset:4px}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+nav{position:absolute;top:20px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;font-size:16px}nav img{display:block;width:46px;height:46px}
+main{min-height:100vh;max-width:1180px;margin:auto;padding:96px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center}
+#tree{width:100%;max-height:70vh;overflow:visible}.w{fill:none;stroke:var(--ink);stroke-linecap:round}.lf path{fill:transparent;stroke:var(--ink);stroke-width:4;stroke-linejoin:round;transition:fill .4s}.lf.on path{fill:var(--ink)}.lf{transition:scale .4s cubic-bezier(.3,2,.5,1);transform-box:fill-box;transform-origin:50% 90%}.lf.now{scale:1.14}
+#card{background:#fff;border-radius:34px;padding:clamp(26px,3.4vw,44px);min-height:430px;display:grid;align-items:center}
+.s{display:none}.s.at{display:block;animation:in .5s cubic-bezier(.2,.9,.3,1.2)}@keyframes in{from{opacity:0;transform:translateY(16px)}}
+h1{font-weight:500;font-size:clamp(36px,4.4vw,58px);line-height:1;letter-spacing:-.045em;margin-bottom:16px}p{margin-bottom:14px}.n{color:#6f6962;font-size:16.5px}
+code{font:600 .87em ui-monospace,Menlo,monospace;background:#efece8;border-radius:8px;padding:.15em .45em;overflow-wrap:anywhere}img.p{display:block;margin:4px 0 18px;border-radius:12px;max-width:100%;border:1px solid #e6e1db}
+.b{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border:0;border-radius:99px;background:var(--ink);color:#fff;font-size:18px;text-decoration:none;transition:scale .35s cubic-bezier(.3,2,.5,1)}.b:hover{scale:1.05}.b:active{scale:.93}.b.soft{background:#efece8;color:var(--ink)}.r{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#bars{display:flex;gap:6px;margin-top:26px}#bars button{flex:1;height:26px;border:0;padding:0;background:none}#bars i{display:block;height:5px;border-radius:9px;background:#e6e1db}#bars .on i{background:var(--ink)}
+#phone{display:none}@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding-top:84px;gap:20px;align-content:start}#tree{max-height:30vh}#card{min-height:0}}@media(hover:none) and (max-width:820px){#phone{display:block}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<nav><a href="index.html" aria-label="sift, home"><img src="icon.png" alt=""></a><a href="tour.html">see how it works</a></nav>
+<main><svg id="tree" viewBox="0 0 620 590" aria-hidden="true"></svg>
+<div id="card" aria-live="polite"><div>
+<section class="s"><h1>get sift</h1><p id="phone"><b>you're on a phone.</b> open this page in chrome on a computer.</p><p>it's free and takes about two minutes.</p><div class="r"><a class="b" id="get" href="sift.zip" download>download sift</a></div></section>
+<section class="s"><h1>unzip it</h1><p>open your downloads and double-click <code>sift.zip</code>. on windows, right-click it and pick extract all.</p><p class="n">keep the folder it makes. chrome runs sift from it.</p><div class="r"><button class="b" type="button">done</button></div></section>
+<section class="s"><h1>open chrome's extensions</h1><p>paste <code>chrome://extensions</code> in the address bar, then turn on developer mode in the top right.</p><img class="p" src="dev.webp" width="178" height="45" alt="the developer mode switch, turned on"><div class="r"><button class="b soft" id="copy" type="button">copy the address</button><button class="b" type="button">done</button></div></section>
+<section class="s"><h1>load it</h1><p>press <b>load unpacked</b> in the top left and pick the <code>sift</code> folder.</p><p>a tab opens and says hey. it takes it from there.</p><p class="n">if it says the manifest is missing, pick the folder that has manifest.json right inside it. already have sift? don't remove the old one first, because that erases your goals.</p><div class="r"><button class="b" type="button">it said hey</button></div></section>
+<section class="s"><h1>that's it</h1><p>the sift tab shows you the rest.</p><p class="n">something broken? email <a href="mailto:jaydonchua2026+sift@gmail.com">jaydonchua2026+sift@gmail.com</a>.</p></section>
+<div id="bars"></div></div></div></main>
+<script>{
+const $=s=>document.querySelector(s),all=[...document.querySelectorAll('.s')],L=[200,335],R=[415,345],F=[310,455],T=[[52,322,-70],[66,205,-42],[150,118,-15],[250,140,14],[362,132,-14],[462,106,12],[553,196,42],[572,318,70]],c=([a,b],[x,y])=>`M${a} ${b}C${a+(x-a)*.15} ${b+(y-b)*.6} ${x-(x-a)*.2} ${y+(b-y)*.4} ${x} ${y}`,w=(d,n)=>`<path class="w" d="${d}" stroke-width="${n}"/>`;
+$('#tree').innerHTML=w(`M310 580C312 530 306 500 ${F}`,22)+w(c(F,L),14)+w(c(F,R),14)+T.map((p,i)=>w(c(i<4?L:R,p),7)).join('')+T.map(([x,y,r])=>`<g transform="translate(${x} ${y+6}) rotate(${r})"><g class="lf"><path d="M0 4C-36 -16 -34 -58 0 -84C34 -58 36 -16 0 4Z"/></g></g>`).join('');
+$('#bars').innerHTML='<button type="button"><i></i></button>'.repeat(4);const bars=[...document.querySelectorAll('#bars button')],lf=[...document.querySelectorAll('.lf')];let at=0,far=0;
+const go=n=>{at=n;far=Math.max(far,n);all.forEach((e,i)=>e.classList.toggle('at',i===at));bars.forEach((b,i)=>{b.classList.toggle('on',i<=at);b.setAttribute('aria-label',`step ${i+1}`)});lf.forEach((e,i)=>{e.classList.toggle('on',(i>>1)<far);e.classList.toggle('now',(i>>1)===at)})};
+bars.forEach((b,i)=>b.onclick=()=>go(i));$('#get').addEventListener('click',()=>setTimeout(()=>go(1),700));all.forEach((e,i)=>{const b=e.querySelector('.b:not(.soft):not(#get)');if(b)b.onclick=()=>go(i+1)});
+$('#copy').onclick=e=>{const b=e.currentTarget;navigator.clipboard.writeText('chrome://extensions').then(()=>b.textContent='copied',()=>b.textContent='select it and copy').finally(()=>setTimeout(()=>b.textContent='copy the address',1800))};go(0);
+}</script></body></html>

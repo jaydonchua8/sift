@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Sift works</title>
+<meta name="claude:search" content="Interactive demo of Sift, a Chrome extension that turns goals into a tree. A mascot says hey, then an arrow guides the visitor through typing goals, growing a tree, doing one step and handling a distracting tab. It plays by itself if nobody clicks.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+<div id="dots" aria-hidden="true"></div>
+<button id="skip" type="button" hidden>skip the tour</button>
+<main>
+  <div id="talk">
+    <svg id="face" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" rx="24" fill="#141210"/><path d="M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z" fill="#fff"/><g id="eyes"><ellipse class="eye" cx="38" cy="48" rx="4.8" ry="7.6" fill="#141210"/><ellipse class="eye" cx="55" cy="48" rx="4.8" ry="7.6" fill="#141210"/></g></svg>
+    <div aria-live="polite"><h1 id="say"></h1><p id="sub"></p></div>
+  </div>
+  <div id="go"><button class="pill" id="show" type="button">show me around</button><button class="text" id="nah" type="button">i'll figure it out</button></div>
+  <div id="win" hidden>
+    <div id="strip" aria-hidden="true"><i></i><i></i><i></i><span class="tb me">sift</span><span class="tb" id="stray">best ramen near campus</span></div>
+    <div id="view">
+      <div id="side"></div>
+      <svg id="tree" viewBox="0 0 620 590" aria-hidden="true"></svg>
+    </div>
+  </div>
+  <div id="end" hidden></div>
+</main>
+<p id="tip" hidden>click where the arrow is, or just watch</p>
+<div id="bars" aria-hidden="true" hidden></div>
+<div id="cursor" aria-hidden="true"><span></span><svg viewBox="0 0 24 24"><path d="M4 2.5v17l4.6-4.1 3 6.4 3-1.4-3-6.3 6.2-.5z" fill="#141210" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
+<script defer src="welcome.js"></script>
+</body>
+</html>
