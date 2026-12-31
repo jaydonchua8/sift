@@ -42,4 +42,11 @@ for a, b in [
     assert a in page, a
     page = page.replace(a, b)
 open(HERE + '/tour.html', 'w').write(page)
+# play.html runs the real extension on a pretend chrome (play.js). its two pages are the extension's own, plus the lines that hand them that chrome
+os.makedirs(HERE + '/play', exist_ok=True)
+for name, who in (('newtab', 'page'), ('sidepanel', 'panel')):
+    page = open(f'{EXT}/{name}.html').read(); mark = '<meta charset="utf-8">'; assert mark in page
+    open(f'{HERE}/play/{name}.html', 'w').write(page.replace(mark, f'''{mark}
+<base href="../extension/"><meta name="robots" content="noindex">
+<script>if(parent===self)location.replace('../play.html');else{{window.chrome=parent.chromes.{who};const real=fetch;window.fetch=(u,o)=>real(u==='/manifest.json'?new URL('manifest.json',document.baseURI):u,o)}}</script>'''))
 print('made sift.zip,', json.load(open(EXT + '/manifest.json'))['version'])

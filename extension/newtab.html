@@ -17,7 +17,7 @@
     <input id="q" type="text" placeholder="search or type an address" aria-label="search or type an address" autocomplete="off" autocapitalize="off" spellcheck="false">
     <nav id="sites" aria-label="sites you open a lot"></nav>
   </form>
-  <div id="views" role="group" aria-label="what to show"><button type="button" data-view="tree">tree</button><button type="button" data-view="tabs">tabs</button></div>
+  <div id="views" role="group" aria-label="what to show"><button type="button" data-view="tree">tree</button><button type="button" data-view="tabs">tabs</button><button type="button" data-view="forest" hidden>forest</button></div>
 </header>
 <div id="treeview" hidden>
   <div class="left">
@@ -43,8 +43,9 @@
     </div></div>
     <p class="say" id="treeNote" role="status"></p>
   </div>
-  <figure id="picture"></figure>
+  <figure id="picture" class="tree"></figure>
 </div>
+<section id="forest" hidden aria-labelledby="hForest"><div class="top"><h2 id="hForest">your forest</h2><p></p></div><ul id="row"></ul></section>
 <main>
   <section class="col" data-col="todo" aria-labelledby="hTodo">
     <h2 id="hTodo">to do <span class="n"></span><span class="hint"></span></h2>

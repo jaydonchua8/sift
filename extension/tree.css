@@ -33,33 +33,49 @@ header:has(#views){grid-template-columns:auto minmax(0,1fr) auto}
 .say{color:var(--mute);font-size:14px}.say:empty{display:none}
 #picture{position:relative;margin:0;min-height:0;display:grid}
 #picture svg{width:100%;height:100%;min-height:0;overflow:visible}
-#picture .wood{fill:none;stroke:var(--spot);stroke-linecap:round}#picture .sap{fill:none;stroke:var(--c);stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.3,.7,.2,1)}
-#picture .sap.full{filter:drop-shadow(0 0 5px var(--c))}
-#picture .leaf{cursor:pointer}#picture .leaf path{fill:var(--bg);stroke:var(--mute);stroke-width:1.4;transition:fill .5s,stroke .5s}#picture .leaf.lit path{fill:var(--c);stroke:var(--c)}#picture .leaf.lit{filter:drop-shadow(0 0 4px var(--c))}
-#picture .leaf.at path{stroke:var(--c);stroke-width:2.4;animation:breathe 2.4s ease-in-out infinite}#picture .leaf.new path{stroke-dasharray:3 3;stroke-dashoffset:1.5}
-#picture .leaf:hover path,#picture .leaf:focus-visible path{stroke:var(--ink);stroke-width:2.4}#picture .leaf:focus{outline:0}
-@keyframes breathe{50%{fill:color-mix(in srgb,var(--c) 45%,var(--bg))}}
-#picture text{fill:var(--ink);font-size:13px;text-anchor:middle;pointer-events:none}#picture text.why1{font-weight:650;font-size:14px}#picture text.dim{fill:var(--mute)}
-#picture .tag{fill:var(--bg);stroke:var(--line)}
+.tree .wood{fill:none;stroke:var(--spot);stroke-linecap:round}.tree .sap{fill:none;stroke:var(--c);stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.3,.7,.2,1)}
+.tree .sap.full{filter:drop-shadow(0 0 5px var(--c))}
+.tree .leaf{cursor:pointer}.tree .leaf path{fill:var(--bg);stroke:var(--mute);stroke-width:1.4;transition:fill .5s,stroke .5s}.tree .leaf.lit path{fill:var(--c);stroke:var(--c)}.tree .leaf.lit{filter:drop-shadow(0 0 4px var(--c))}
+.tree .leaf.at path{fill:var(--c);fill-opacity:0;stroke:var(--c);stroke-width:2.4;animation:breathe 2.4s ease-in-out infinite}.tree .leaf.new path{stroke-dasharray:3 3;stroke-dashoffset:1.5}
+.tree .leaf:hover path,.tree .leaf:focus-visible path{stroke:var(--ink);stroke-width:2.4}.tree .leaf:focus{outline:0}
+/* only how see-through it is changes. chrome gets light-dark() colors wrong inside keyframes, and pulsed it to black in the light theme */
+@keyframes breathe{50%{fill-opacity:.45}}
+.tree text{fill:var(--ink);font-size:13px;text-anchor:middle;pointer-events:none}.tree text.why1{font-weight:650;font-size:14px}.tree text.dim{fill:var(--mute)}
+.tree .tag{fill:var(--bg);stroke:var(--line)}
 /* a touch of grace. see bloom.js */
-#picture .bed{pointer-events:none}#picture .bk,#picture .gr{fill:none;stroke-linecap:round}#picture .bk{stroke:#9a5f3e;stroke-dasharray:1 1.2}#picture .gr{stroke:#74432a}#picture .wooden .leaf path,#picture .wooden .sap{display:none}#picture .wooden .leaf{cursor:default}#picture .leaf circle{fill:transparent}#picture .leaf:focus-visible circle{stroke:var(--ink);stroke-width:1.2}
+.tree .bed{pointer-events:none}.tree .bk,.tree .gr{fill:none;stroke-linecap:round}.tree .bk{stroke:#9a5f3e;stroke-dasharray:1 1.2}.tree .gr{stroke:#74432a}.tree .wooden .leaf path,.tree .wooden .sap{display:none}.tree .wooden .leaf{cursor:default}.tree .leaf circle{fill:transparent}.tree .leaf:focus-visible circle{stroke:var(--ink);stroke-width:1.2}
 /* the first time: the colors hold for a moment, wood climbs up from the ground, and each leaf turns into its flower as it gets there */
-#picture .opening .sap{display:inline;animation:gone .5s 2.6s both}#picture .opening .leaf path{display:inline;animation:wilt .3s ease-in calc(1s + var(--late)) both}#picture .opening .bk{animation:grow .5s cubic-bezier(.35,.05,.6,.95) calc(1.1s + var(--late)) both}#picture .opening .gr{animation:show .5s calc(1.45s + var(--late)) both}#picture .opening .fl{animation:open .8s cubic-bezier(.3,1.55,.5,1) calc(1.15s + var(--late)) both}
+.tree .opening .sap{display:inline;animation:gone .5s calc(var(--from,0s) + 2.6s) both}.tree .opening .leaf path{display:inline;animation:wilt .3s ease-in calc(var(--from,0s) + 1s + var(--late)) both}.tree .opening .bk{animation:grow .5s cubic-bezier(.35,.05,.6,.95) calc(var(--from,0s) + 1.1s + var(--late)) both}.tree .opening .gr{animation:show .5s calc(var(--from,0s) + 1.45s + var(--late)) both}.tree .opening .fl{animation:open .8s cubic-bezier(.3,1.55,.5,1) calc(var(--from,0s) + 1.15s + var(--late)) both}
 @keyframes grow{0%{stroke-dashoffset:1.05;opacity:0}5%{opacity:1}100%{stroke-dashoffset:0}}@keyframes wilt{to{transform:scale(0) rotate(70deg)}}@keyframes gone{to{opacity:0}}@keyframes open{from{transform:scale(0) rotate(-80deg)}}
-#picture .pt{opacity:0;animation:fall 7s linear var(--late) 2}@keyframes fall{0%{opacity:0;transform:none}8%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx),620px) rotate(420deg)}}
-#picture text.grace{text-anchor:start;font-size:14px;fill:color-mix(in srgb,#ff5c93 60%,var(--ink))}#picture .opening .grace{animation:show .8s 3.2s both}@keyframes show{from{opacity:0}}
-#tipbox{position:absolute;z-index:3;max-width:240px;padding:7px 11px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13px;pointer-events:none;translate:-50% calc(-100% - 14px)}
+.tree .pt{opacity:0;animation:fall 7s linear calc(var(--from,0s) + var(--late)) 2}@keyframes fall{0%{opacity:0;transform:none}8%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx),620px) rotate(420deg)}}
+.tree text.grace{text-anchor:start;font-size:14px;fill:color-mix(in srgb,#ff5c93 60%,var(--ink))}.tree .opening .grace{animation:show .8s calc(var(--from,0s) + 3.2s) both}@keyframes show{from{opacity:0}}
+.tipbox{position:absolute;z-index:3;max-width:240px;padding:7px 11px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13px;pointer-events:none;translate:-50% calc(-100% - 14px)}
 #picture .blank{place-self:center;max-width:34ch;color:var(--mute);line-height:24px;text-align:center}
+/* on the way to becoming a picture, see paint.js */
+.tree.shot text{font-size:20px}.tree.shot text.why1{font-size:24px}
+/* brush past a flower and it lets go of a petal */
+.tree .brushed{animation:flutter 3.4s cubic-bezier(.35,.15,.7,1) both}@keyframes flutter{0%{opacity:0;transform:scale(.3)}7%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translate(var(--dx),560px) rotate(var(--spin))}}
+/* watch it grow: every branch comes when its first step got done, every leaf when its step did, and then it blooms */
+.tree .replay .wood{display:none}.tree .replay .sap{animation:draw .34s ease-out var(--at) both,gone .5s calc(var(--from) + 2.6s) forwards}.tree .replay .leaf path{animation:sprout .45s cubic-bezier(.3,1.6,.5,1) var(--at) both,wilt .3s ease-in calc(var(--from) + 1s + var(--late)) forwards}.tree .replay :is(text:not(.grace),.tag){animation:show .4s calc(var(--at) + .1s) both}
+@keyframes draw{0%{stroke-dashoffset:1;opacity:0}8%{opacity:1}}@keyframes sprout{from{transform:scale(0) rotate(-40deg)}}
+/* your forest: one line of ground, and every tree you finished standing on it */
+#forest{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;padding-bottom:24px}#forest h2{height:auto;margin:0;font-size:36px;line-height:40px;letter-spacing:-.04em;overflow:visible}#forest .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding-top:12px}#forest .top>*{background:var(--bg)}#forest .top p{color:var(--mute);font-size:14px}
+#row{display:flex;align-items:flex-end;margin:0 -48px;padding-top:20px;overflow:auto hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent}#row li{flex:none}#row .rest{flex:1 0 48px;height:64px;border-top:2px solid var(--spot)}
+.plot button{display:grid;justify-items:center;text-align:center}.plot .tree{display:block;margin:0 14px;transform-origin:50% 100%;transition:scale .35s cubic-bezier(.3,1.5,.5,1)}.plot .tree svg{display:block;overflow:visible}.plot button:hover .tree{scale:1.04}.plot button:focus-visible{outline-offset:-2px}
+.plot .is{display:block;width:100%;height:64px;padding:12px 10px 0;border-top:2px solid var(--spot);font-size:14px;line-height:20px;font-weight:650}.plot .is>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plot .is small{color:var(--mute);font-size:13px;font-weight:400}
+.plot .seed{display:grid;place-items:center;width:52px;height:52px;margin:0 46px 18px;border:1.6px dashed var(--mute);border-radius:50%;color:var(--mute);font-size:24px;line-height:1}.plot button:hover .seed{border-color:var(--ink);color:var(--ink)}
+.plantlink{display:block;margin-top:14px}[data-mode=planted] .left{justify-content:center}[data-mode=planted] :is(#all,#outline,#maybe){display:none}[data-mode=planted] .more{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px}
+::view-transition-group(tree){animation-duration:.65s;animation-timing-function:cubic-bezier(.3,.8,.25,1)}::view-transition-image-pair(tree){isolation:auto}
 @media(max-width:800px){#treeview{gap:24px;grid-template-columns:minmax(280px,1fr) minmax(0,1fr)}}
-@media(max-width:700px){#treeview{grid-template-columns:1fr}#picture{height:420px;order:-1}header:has(#views){grid-template-columns:1fr}#views{justify-self:start}}
-@media(prefers-reduced-motion:reduce){#picture *{animation:none!important;transition:none!important}}
+@media(max-width:700px){#forest{min-height:max(420px,calc(100vh - 262px))}#row{margin:0 -24px}#treeview{grid-template-columns:1fr}#picture{height:420px;order:-1}header:has(#views){grid-template-columns:1fr}#views{justify-self:start}}
+@media(prefers-reduced-motion:reduce){.plot .tree{transition:none}.tree *{animation:none!important;transition:none!important}}
 
 #hook{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px}#hook ol{margin:0;padding-left:20px;display:grid;gap:3px;line-height:22px}#plan .btn{justify-self:start}#plan #byHand{justify-self:start;font-size:13px}#hand{display:grid;gap:8px}
 
 #codeBox{display:block;margin:10px 0;font-size:13px;color:var(--mute)}#codeBox[hidden]{display:none}#code{display:block;width:100%;height:38px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
 
 /* the page shows one thing: a question, a plan to look over, or the step you're on */
-body:has(#treeview:not([hidden]))>header{padding:28px 0 20px}body:has(#treeview:not([hidden])) h1{font-size:22px;line-height:32px;letter-spacing:-.03em}
+body:has(:is(#treeview,#forest):not([hidden]))>header{padding:28px 0 20px}body:has(:is(#treeview,#forest):not([hidden])) h1{font-size:22px;line-height:32px;letter-spacing:-.03em}
 .left .btn.main{height:46px;padding:0 24px;border-radius:99px;font-size:16px}#all{align-self:flex-start}
 [data-mode=step] .left{justify-content:center}[data-mode=step] .left:has(#outline:not([hidden])){justify-content:flex-start}
 :is([data-mode=fresh],[data-mode=maybe]) :is(#now,#all,#goal,#planner){display:none}

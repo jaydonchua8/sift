@@ -7,6 +7,8 @@ import { closest } from './tasks.js';
 import { readPages } from './read.js';
 import { ask } from './ai.js';
 import { load, save } from './vault.js';
+import { getForest } from './focus-read.js';
+import { KINDS } from './bloom.js';
 
 const EMPTY = { nodes: [], now: null, parked: [] }, web = u => /^https?:/.test(u || ''), title = n => n.name.toLowerCase().slice(0, 40).trim();
 export const getTree = async () => ({ ...EMPTY, ...await load('tree', EMPTY) });
@@ -91,6 +93,8 @@ export function treeMessages(m, from, send) {
   const run = {
     add: () => editTree(t => T.add(t, m.name, m.in ?? null, { id: m.id })), rename: () => editTree(t => T.tidy(m.name) ? T.change(t, m.id, () => ({ name: T.tidy(m.name) })) : T.remove(t, m.id)), remove: () => editTree(t => T.remove(t, m.id)), move: () => editTree(t => T.move(t, m.id, m.by)),
     accept: () => editTree(t => m.id ? T.accept(t, m.id) : T.acceptAll(t)), reject: () => editTree(t => T.reject(t, m.id)), paste: async () => { const got = T.parse(m.text); if (!got.length) throw new Error("i couldn't find a list in that"); await editTree(t => T.grow(t, got, null, true)); }, plan: () => plan(m.text),
+    // the forest is saved first, so a tree can't get lost on the way
+    plant: () => editTree(async t => { const f = await getForest(), r = T.plant(t, m.id ?? null, KINDS[f.length % KINDS.length]); await save('forest', [...f, r.planted].slice(-300)); return r.tree; }), dig: () => editTree(async t => { const f = await getForest(), x = f.find(x => x.id === m.id); if (!x) throw new Error('that one is gone'); const r = T.dig(t, x); await save('tree', r); await save('forest', f.filter(y => y !== x)); return r; }), cut: () => editTree(async t => { await save('forest', (await getForest()).filter(x => x.id !== m.id)); return t; }),
     focus: () => focus(m.id, w), pause: async () => { const { now } = await getTree(); if (now) await remember(now); await editTree(t => ({ ...t, now: null })); await clearStrays(); }, done: () => finishStep(m.id, from.tab?.id, w), undone: () => editTree(t => T.change(t, m.id, () => ({ done: 0 }))),
     keep: async () => { const { now } = await getTree(), tab = await chrome.tabs.get(m.tabId).catch(() => null); await strayOut(m.tabId); if (now && tab) await join(now, [tab.id], tab.windowId); },
     park: async () => { const tab = await chrome.tabs.get(m.tabId).catch(() => null); await strayOut(m.tabId); if (!tab || tab.incognito || !web(tab.url)) return; const url = keep(tab.url); await editTree(t => ({ ...t, parked: [{ url, title: (tab.title || url).slice(0, 160), at: Date.now() }, ...t.parked.filter(p => p.url !== url)].slice(0, 200) })); if ((await chrome.tabs.query({ windowId: tab.windowId })).length < 2) await chrome.tabs.create({ windowId: tab.windowId }); await closeTab(tab.id); },

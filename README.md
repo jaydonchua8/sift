@@ -6,7 +6,7 @@
 
 Say what you want to get done. Sift breaks it into small steps, shows you one at a time, and clears away the tabs you don't need.
 
-[Website](https://jaydonchua8.github.io/sift/) · [Watch the demo](https://jaydonchua8.github.io/sift/tour.html) · [Install it](https://jaydonchua8.github.io/sift/install.html) · [Invite a friend](https://jaydonchua8.github.io/sift/invite.html) · [Privacy](https://jaydonchua8.github.io/sift/privacy.html)
+[Website](https://jaydonchua8.github.io/sift/) · [Try it in your browser](https://jaydonchua8.github.io/sift/play.html) · [Watch the demo](https://jaydonchua8.github.io/sift/tour.html) · [Install it](https://jaydonchua8.github.io/sift/install.html) · [Invite a friend](https://jaydonchua8.github.io/sift/invite.html) · [Privacy](https://jaydonchua8.github.io/sift/privacy.html)
 
 ## How it works
 
@@ -14,6 +14,7 @@ Say what you want to get done. Sift breaks it into small steps, shows you one at
 2. **Your plan is a tree.** Branches are goals and leaves are steps. Each leaf lights up when you finish its step.
 3. **One step at a time.** The step you're on stays beside every page you open, along with why you're doing it.
 4. **Clutter gets put away.** If you open something that doesn't fit your step, Sift asks if you need it right now. If you don't, it saves it for later. Finishing a step closes its tabs.
+5. **Finish everything and it blooms.** The tree turns to wood and every leaf turns into a flower. Plant it in your forest and start another one. Each tree blooms into a different flower, and you can watch any of them grow again.
 
 Your goals and tabs stay on your computer unless you connect a chatbot or add your own Claude API key. The [privacy page](https://jaydonchua8.github.io/sift/privacy.html) says exactly what gets sent.
 
@@ -31,7 +32,8 @@ To update, run `git pull` and open a new tab. Sift sees the new files and restar
 |---|---|
 | `extension/` | Sift itself. Plain JavaScript, no dependencies and no build step. |
 | `tests/` | Real Chrome windows, clicked through with Playwright. |
-| `build.py` | Makes `sift.zip` and turns the first-run tour into the website's demo. |
+| `play.js` | A pretend Chrome, so the real extension runs in a normal web page. |
+| `build.py` | Makes `sift.zip`, turns the first-run tour into the website's demo, and makes the two pages inside `play.html`. |
 | everything else | The website, served by GitHub Pages. |
 
 To run the tests: `npm install`, `npx playwright install chromium`, then `npm test`. The windows really open, so on a server run it with `xvfb-run -a npm test`.

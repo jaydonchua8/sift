@@ -137,7 +137,7 @@ const SCENES = [
 async function play(i, again = false) { const me = ++turn; left(); rest(); hold(false); scene = i; next.classList.toggle('off', mode === 'try'); if (await SCENES[i].go(again) && me === turn) i + 1 < SCENES.length ? play(i + 1) : finish(); }
 const hold = on => { paused = on; next.textContent = mode === 'watch' ? on ? 'play' : 'pause' : 'next'; document.body.classList.toggle('held', on); };
 const visible = on => { for (const x of ['#go', '#win', '#end', '#skip', '#nav']) $(x).hidden = !on.includes(x); };
-let planted = false; const plant = async () => { if (planted) return; planted = true; const b = await import('./bloom.js'), limbs = [...wood.children], c = b.cherry(limbs.map((p, i) => [p, i ? i < 4 ? 1 : 2 : 0, i ? i < 4 ? 'fork' : 'leaf' : ''])); c.late.forEach((s, i) => leaves[i].style.setProperty('--late', s.toFixed(2) + 's')); bed.innerHTML = c.html + b.falling([4, 11, 0, 5, 10, 1, 9, 2].map(i => TIPS[i]), [[136, 425, 75, 20], [392, 318, 75, 20], [484, 425, 75, 20], [440, 568, 106, 18]]); };   // the boxes are the three names and the words at the bottom
+let planted = false; const plant = async () => { if (planted) return; planted = true; const b = await import('./bloom.js'), limbs = [...wood.children], c = b.bloom(limbs.map((p, i) => [p, i ? i < 4 ? 1 : 2 : 0, i ? i < 4 ? 'fork' : 'leaf' : ''])); c.late.forEach((s, i) => leaves[i].style.setProperty('--late', s.toFixed(2) + 's')); bed.innerHTML = c.html + b.falling([4, 11, 0, 5, 10, 1, 9, 2].map(i => TIPS[i]), [[136, 425, 75, 20], [392, 318, 75, 20], [484, 425, 75, 20], [440, 568, 106, 18]]); };   // the boxes are the three names and the words at the bottom
 function begin(how) { mode = how; ended = false; document.body.classList.remove('hey'); document.body.classList.toggle('watch', how === 'watch'); $('#back').classList.remove('off'); visible(['#win', '#skip', '#nav']); scrollTo(0, 0); plant().catch(() => {}); play(0); }
 function hey() {
   turn++; left(); rest(); mode = ''; ended = false; hold(false); paint('#ff6a26'); document.body.classList.remove('night', 'watch'); document.body.classList.add('hey'); visible(['#go']); talk('hey!', here ? "i'm sift. thanks for getting me." : "i'm sift. want to see how it works?"); const me = turn;
@@ -153,7 +153,7 @@ addEventListener('keydown', e => {
 let ended = false;
 async function finish() {
   if (ended) return; ended = true; const me = ++turn; left(); rest(); hold(false); next.classList.add('off'); $('#back').classList.toggle('off', here && !mode); page(6); document.body.classList.remove('hey', 'night'); paint('#ff6a26'); visible(['#end', '#nav']); const end = $('#end');
-  if (!here) { talk('your turn.', 'adding it to chrome takes about two minutes.'); const get = pill('get sift'), again = el('button', 'text', 'start over'); again.type = 'button'; get.onclick = () => { location.href = 'install.html'; }; again.onclick = hey; end.replaceChildren(row(get, again)); return; }
+  if (!here) { talk('your turn.', 'play with it right here, or add it to chrome in about two minutes.'); const get = pill('get sift'), again = el('button', 'text', 'play with it'); again.type = 'button'; get.onclick = () => { location.href = 'install.html'; }; again.onclick = () => { location.href = 'play.html'; }; end.replaceChildren(row(get, again)); return; }
   const { agreed } = await chrome.storage.local.get('agreed'); if (me !== turn) return; if (agreed !== 2) await ok(end); last(end, () => me !== turn);   // gone: they went back into the tour while this was loading
 }
 // the same words as the popup, and the same yes

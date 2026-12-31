@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Sift: give your tabs purpose",
   "short_name": "Sift",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "minimum_chrome_version": "123",
   "description": "Gives your tabs purpose. Say what you want to get done, do one step at a time, and clear away the tabs you don't need.",
   "icons": {
@@ -24,7 +24,7 @@
   },
   "incognito": "not_allowed",
   "content_security_policy": {
-    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://api.anthropic.com https://hzzvhjqxvmzicgxwquau.supabase.co wss://hzzvhjqxvmzicgxwquau.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://api.anthropic.com https://hzzvhjqxvmzicgxwquau.supabase.co wss://hzzvhjqxvmzicgxwquau.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   },
   "permissions": [
     "tabs",

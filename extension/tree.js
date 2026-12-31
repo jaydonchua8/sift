@@ -42,6 +42,16 @@ export const accept = (t, id) => { const yes = new Set([...path(t, id), ...(node
 export const acceptAll = t => ({ ...t, nodes: t.nodes.map(({ maybe, ...n }) => n) });
 export const reject = (t, id) => { const gone = t.nodes.filter(n => n.maybe && (!id || n.id === id)); return gone.reduce((x, n) => remove(x, n.id), t); };
 
+// ---- your forest: what's finished comes out of the tree and is kept as a tree of its own ----
+// id: one finished goal, or nothing for all of it. gives back what's left, and the one to plant: { id, at, kind, nodes }
+export function plant(t, id = null, kind = 'cherry') {
+  const goal = id === null ? null : node(t, id); if (id !== null && goal?.in !== null) throw new Error('only a whole goal can be planted'); if (!finished(t, id)) throw new Error("it isn't finished yet");
+  const all = real(t), mine = goal ? [goal, ...under(all, id)] : all.nodes, gone = new Set([...mine, ...(goal ? under(t, id) : [])].map(n => n.id));
+  return { tree: { ...t, ...(goal ? {} : { kind: undefined }), nodes: t.nodes.filter(n => !gone.has(n.id)), now: gone.has(t.now) ? null : t.now }, planted: { id: crypto.randomUUID(), at: Date.now(), kind: (!goal && t.kind) || kind, nodes: mine.map(n => ({ id: n.id, in: n.in, name: n.name, done: n.done || 0, ...(n.color ? { color: n.color } : {}) })) } };
+}
+export function dig(t, x) { if (t.nodes.length + x.nodes.length > MAX) throw new Error('the tree is full. finish or remove something first.'); const here = new Set(t.nodes.map(n => n.id)); return { ...t, ...(t.nodes.length ? {} : { kind: x.kind }), nodes: [...t.nodes, ...x.nodes.filter(n => !here.has(n.id))] }; }   // alone, it keeps its flower
+export const called = x => { const g = kids(x, null).map(n => n.name); return g.length < 3 ? g.join(' and ') : g.length < 5 ? `${g.slice(0, -1).join(', ')} and ${g.at(-1)}` : `${g.slice(0, 3).join(', ')} and ${g.length - 3} more`; };
+
 // "- make money\n  - library application\n    - tailor resume" -> nested. takes bullets, numbers, checkboxes, headings, tabs or spaces, and ignores the talking around it
 export function parse(text) {
   text = String(text ?? '').slice(0, 40000); const block = [...text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map(m => m[1]).sort((a, b) => b.length - a.length)[0], lines = (block ?? text).split(/\r?\n/).map(l => l.slice(0, 500));

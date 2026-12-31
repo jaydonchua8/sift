@@ -1,34 +1,37 @@
 // The tree on the new tab page: the step you're on, the outline you edit, and the tree that lights up as you finish things.
 import './fresh.js';
 import * as T from './tree.js';
-import { getTree } from './focus-read.js';
-import { $, el, HEX, still } from './toss.js';
+import { getTree, getForest } from './focus-read.js';
+import { $, el, still } from './toss.js';
 import { chromeAIStatus } from './ai.js';
 import { load, save } from './vault.js';
 import { BOTS, theBot, useBot, PLAN, invite } from './link.js';
-import { cherry, falling } from './bloom.js';
-const send = m => chrome.runtime.sendMessage(m).catch(e => ({ error: e.message })), LIGHT = { ...HEX, green: '#2ea55a', blue: '#4a90f0', purple: '#a566e6', orange: '#e08328', pink: '#e2529d', cyan: '#1fa9b3', red: '#ea5a4f', yellow: '#cfa117', grey: '#8a8d92' };
-const mine = await chrome.tabs.getCurrent(), folded = new Set((await chrome.storage.local.get('folded')).folded || []); let t = { nodes: [], now: null, parked: [] }, last = null, typing = null;
+import { paint, snapshot, LIGHT } from './paint.js';
+import { KINDS } from './bloom.js';
+const send = m => chrome.runtime.sendMessage(m).catch(e => ({ error: e.message }));
+const mine = await chrome.tabs.getCurrent(), folded = new Set((await chrome.storage.local.get('folded')).folded || []); let t = { nodes: [], now: null, parked: [] }, last = null, typing = null, forest = [], old = null;   // old: the finished tree you're looking back at
 const note = text => { $('#treeNote').textContent = text || ''; clearTimeout(note.t); note.t = setTimeout(() => { $('#treeNote').textContent = ''; }, 12000); };
 async function act(type, more = {}) { const r = await send({ type: 'tree:' + type, windowId: mine.windowId, ...more }); if (r?.error) note(r.error); await draw(); return r; }
 const button = (cls, text, run, label) => { const b = el('button', cls, text); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.onclick = run; return b; };
 
 // starting a step opens the side panel too. chrome only allows that right inside the click
 async function start(id) { chrome.sidePanel?.open({ windowId: mine.windowId }).catch(() => {}); last = null; const r = await act('focus', { id }); if (!r?.error && !r?.opened) note(`you're on it. open what you need, and it goes with "${r.name}".`); }
-async function done(id) { const r = await act('done', { id }); if (r?.error) return; last = r; await draw(); }
+async function done(id) { note(''); const r = await act('done', { id }); if (r?.error) return; last = r; await draw(); }
 
 function drawNow() {
   const box = $('#now'), n = t.now && T.node(t, t.now), c = T.count(t); box.className = n ? 'on-step' : ''; box.style.setProperty('--c', LIGHT[n ? T.colorOf(t, n.id) : 'grey']); box.replaceChildren();
   const line = (up, head, ...rest) => box.append(el('span', 'why', up), el('h2', '', head), ...rest), bar = (...b) => { const d = el('div', 'bar'); d.append(...b); return d; };
+  if (old) return drawOld(line, bar);
   if (n) {
     const after = T.next(t, n.id); line(T.path(t, n.id).slice(0, -1).map(x => x.name).join('  ›  ') || 'right now', n.name, bar(button('btn main', 'done', () => done(n.id)), ...(n.tabs?.length ? [button('btn', 'open its tabs', () => start(n.id))] : []), button('link', 'take a break', () => act('pause'))));
     if (after) box.append(el('p', 'then', `then: ${after.name}`));
   } else if (!c.all) return;
-  else if (c.done === c.all) line(c.all === 1 ? 'all done' : `all ${c.all} steps done`, 'you grew the whole tree.', el('p', 'then', 'add a goal whenever you want to grow another one.'));
+  else if (c.done === c.all) line(c.all === 1 ? 'all done' : `all ${c.all} steps done`, 'you grew the whole tree.', bar(button('btn main', 'plant it', () => plant())), el('p', 'then', 'it goes in your forest, and you start a new one.'));
   else {
     const n = last?.next && T.node(t, last.next.id) && !T.node(t, last.next.id).done ? T.node(t, last.next.id) : T.next(t, null), won = last?.branches?.length;
     line(won ? `you finished ${last.branches.at(-1)}. next up` : T.path(t, n.id).slice(0, -1).map(x => x.name).join('  ›  ') || 'next up', n.name, bar(button('btn main', 'start', () => start(n.id))));
     if (won) box.append(el('p', 'then', T.path(t, n.id).slice(0, -1).map(x => x.name).join('  ›  ')));
+    const when = k => Math.max(...T.steps(t, k.id).map(s => s.done)), goal = T.kids(t, null).filter(k => T.finished(t, k.id)).sort((a, b) => when(b) - when(a))[0]; if (goal) box.append(button('link plantlink', `plant "${goal.name}" in your forest`, () => plant(goal)));
   }
 }
 function row(n, deep) {
@@ -37,7 +40,7 @@ function row(n, deep) {
   if (below.length) { const b = button('open', '', () => { folded.has(n.id) ? folded.delete(n.id) : folded.add(n.id); chrome.storage.local.set({ folded: [...folded].slice(-300) }); draw(); }, `${folded.has(n.id) ? 'show' : 'hide'} what's under ${n.name}`); b.setAttribute('aria-expanded', !folded.has(n.id)); b.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.500 4.500 3.500 3.500 3.500-3.500"/></svg>'; line.append(b); }
   else if (!n.maybe) { const b = button('tick', '', () => n.done ? act('undone', { id: n.id }) : done(n.id), `done with ${n.name}`); b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', !!n.done); line.append(b); }
   line.append(what); if (n.maybe) tools.append(button('link', 'add', () => act('accept', { id: n.id }), `add ${n.name}`), button('link', 'no', () => act('reject', { id: n.id }), `don't add ${n.name}`));
-  else { if (leaf && !n.done && n.id !== t.now) tools.append(button('link', 'start', () => start(n.id), `start ${n.name}`)); tools.append(button('link', '+ step', () => { folded.delete(n.id); typing = n.id; draw(); }, `add a step under ${n.name}`), button('link', '↑', () => act('move', { id: n.id, by: -1 }), `move ${n.name} up`)); if (!leaf) line.append(el('span', 'some', `${c.done}/${c.all}`)); }
+  else { if (leaf && !n.done && n.id !== t.now) tools.append(button('link', 'start', () => start(n.id), `start ${n.name}`)); tools.append(button('link', '+ step', () => { folded.delete(n.id); typing = n.id; draw(); }, `add a step under ${n.name}`), button('link', '↑', () => act('move', { id: n.id, by: -1 }), `move ${n.name} up`)); if (!deep && whole) tools.prepend(button('link', 'plant it', () => plant(n), `plant ${n.name} in your forest`)); if (!leaf) line.append(el('span', 'some', `${c.done}/${c.all}`)); }
   line.append(tools); li.append(line);
   if ((below.length && !folded.has(n.id)) || typing === n.id) { const ul = el('ul'); if (!folded.has(n.id)) ul.append(...below.map(k => row(k, deep + 1))); if (typing === n.id) ul.append(adder(n)); li.append(ul); } return li;
 }
@@ -53,51 +56,48 @@ function edit(li, what, n) {
   box.onkeydown = e => { if (!e.isComposing && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); end(e.key === 'Enter'); } }; out.onpointerdown = e => e.preventDefault(); box.onblur = () => end(true);
 }
 
-// ---- the picture. leaves are spread along the top in order, and every branch grows out of the one it belongs to ----
-const NS = 'http://www.w3.org/2000/svg', make = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; }; let lit = new Map(), bloomed = false;
-const cut = (s, n) => s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
-const LEAF = 'M0 0C-10 -6 -10 -20 0 -29C10 -20 10 -6 0 0Z';   // its base is at 0 0, right where the stem stops. 29 long and 15 wide
+// ---- the picture, and your forest ----
+const mem = { lit: new Map(), bloomed: false }, day = at => new Date(at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }).toLowerCase(), MANY = { cherry: 'cherry blossoms', lily: 'lilies', daisy: 'daisies', 'forget-me-not': 'forget-me-nots', camellia: 'camellias', buttercup: 'buttercups' };
+const span = x => { const all = T.steps(x).map(n => n.done), a = Math.min(...all), b = Math.max(...all), days = Math.max(1, Math.round((b - a) / 864e5)); return { n: all.length, words: `${all.length} step${all.length === 1 ? '' : 's'}, ${day(a) === day(b) ? day(b) : `${day(a)} to ${day(b)}`}`, days }; };
+const flower = () => t.kind || KINDS[forest.length % KINDS.length];   // a different one each time, until you've seen them all
+let drawn = '';
 function picture() {
-  const fig = $('#picture'); $('#tipbox')?.remove(); if (!t.nodes.length) return fig.replaceChildren();
-  const W = Math.max(320, fig.clientWidth), H = Math.max(320, fig.clientHeight), svg = make('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `your tree, ${T.count(t).done} of ${T.count(t).all} steps done` }), all = T.steps({ ...t, nodes: t.nodes.map(({ maybe, ...n }) => n) }), deep = Math.max(1, ...all.map(n => T.path(t, n.id).length)), spot = new Map(), big = Math.max(.62, Math.min(1.9, 26 / Math.sqrt(all.length) / 5)), side = Math.max(34, 30 * big + 4), top = side, base = H - 14, rise = (base - top) * .3;
-  all.forEach((n, i) => { const f = all.length > 1 ? i / (all.length - 1) : .5, bow = Math.sin(f * Math.PI), far = T.path(t, n.id).length / deep; spot.set(n.id, [side + f * (W - side * 2), base - rise - (base - top - rise) * (.3 + .4 * bow + .3 * far) * (.86 + .14 * (i % 2)) * (.72 + .28 * bow)]); });
-  const root = [W / 2, base - rise * .8], place = (id, level) => { const under = T.kids(t, id); for (const k of under) place(k.id, level + 1); if (id === null || spot.has(id)) return; const pts = under.map(k => spot.get(k.id)), x = pts.reduce((a, p) => a + p[0], 0) / pts.length, low = Math.max(...pts.map(p => p[1])), k = level / deep; spot.set(id, [root[0] + (x - root[0]) * (.45 + .5 * k), Math.min(low + (under.some(k => !T.kids(t, k.id).length) ? 80 : 30) + 10 / level, root[1] + (low - root[1]) * k * .9)]); }; place(null, 0);
-  const wood = make('g', {}), sap = make('g', {}), leaves = make('g', {}), words = make('g', {}), whole = T.count(t), size = n => Math.min(18, 3 + Math.sqrt(n) * 2.6), seen = new Map(), names = [], full = [], limbs = [], petal = big * .38;
-  // limbs leave their fork early and then go nearly straight up, and forks sit well under their leaves, so a stem doesn't run behind the leaf next to it
-  const limb = (key, [x0, y0], [x1, y1], w, c, share, faded) => { const b0 = `${x0 + (x1 - x0) * .15} ${y0 + (y1 - y0) * .4}`, b1 = `${x1 - (x1 - x0) * .1} ${y0 + (y1 - y0) * .35}`, d = faded ? `M${x1} ${y1}C${b1} ${b0} ${x0} ${y0}` : `M${x0} ${y0}C${b0} ${b1} ${x1} ${y1}`; const a = make('path', { d, class: 'wood', 'stroke-width': w }); if (faded) a.setAttribute('stroke-dasharray', '4 6'); wood.append(a); if (faded) return a;   // a faded one is drawn from its far end, so a whole dash always meets the leaf
-    const b = make('path', { d, class: 'sap' + (share === 1 ? ' full' : ''), 'stroke-width': w, pathLength: 1, 'stroke-dasharray': '1 2' }); b.style.setProperty('--c', c); const was = still ? share : lit.get(key) ?? 0; b.style.strokeDashoffset = -(1 - was); b.style.opacity = share ? 1 : 0; sap.append(b); seen.set(key, share); if (was !== share) requestAnimationFrame(() => requestAnimationFrame(() => { b.style.strokeDashoffset = -(1 - share); })); return a; };
-  limbs.push([limb('trunk', [W / 2, base], root, size(all.length) + 3, 'var(--ink)', whole.all ? whole.done / whole.all : 0), 0]);
-  const go = (id, from) => { for (const n of T.kids(t, id)) {
-    const p = spot.get(n.id), c = LIGHT[T.colorOf(t, n.id)], k = T.count(t, n.id), leaf = !T.kids(t, n.id).length, stem = limb(n.id, from, p, size(leaf ? 1 : T.steps(t, n.id).length || 1), c, n.maybe || !k.all ? 0 : k.done / k.all, n.maybe);
-    limbs.push([stem, T.path(t, n.id).length, leaf ? 'leaf' : 'fork']); if (!leaf) full.push([...p, petal * 36, petal * 36]);   // room for a flower, so nothing has to move when it blooms
-    if (leaf) { const turn = Math.atan2((p[1] - from[1]) * .65, (p[0] - from[0]) * .1) + Math.PI / 2, up = [Math.sin(turn), -Math.cos(turn)], long = 14.5 * big, wide = 7.5 * big, g = make('g', { class: ['leaf', n.done && 'lit', n.id === t.now && 'at', n.maybe && 'new'].filter(Boolean).join(' '), transform: `translate(${p[0]} ${p[1]}) rotate(${(turn * 180 / Math.PI).toFixed(1)}) scale(${big.toFixed(2)})`, tabindex: 0, role: 'button', 'aria-label': `${n.name}${n.done ? ', done' : ''}` }); g.style.setProperty('--c', c); g.append(make('path', { d: LEAF, pathLength: 60 }));   // it points the way its stem is going when it stops
-      full.push([p[0] + up[0] * petal * 20, p[1] + up[1] * petal * 20, petal * 47, petal * 47]); full.push([p[0] + up[0] * long, p[1] + up[1] * long, Math.abs(up[0]) * long + Math.abs(up[1]) * wide, Math.abs(up[1]) * long + Math.abs(up[0]) * wide]);
-      const show = () => { $('#tipbox')?.remove(); const b = el('div', '', `${n.name}${n.done ? ' (done)' : n.maybe ? ' (suggested)' : ''}`); b.id = 'tipbox'; b.style.left = Math.max(110, Math.min(W - 110, p[0])) + 'px'; b.style.top = Math.max(50, p[1] - 14) + 'px'; fig.append(b); }, hide = () => $('#tipbox')?.remove(), pick = () => { if (n.maybe) return act('accept', { id: n.id }); if (!n.done && n.id !== t.now) start(n.id); }; g.onpointerenter = g.onfocus = show; g.onpointerleave = g.onblur = hide; g.onclick = pick; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }; leaves.append(g); }
-    else { const level = T.path(t, n.id).length; if (level <= (all.length > 24 ? 1 : 2)) { const w = make('text', { class: level === 1 ? 'why1' : 'dim' }); w.textContent = cut(n.name, 30); words.append(w); names.push([w, stem, level, n.maybe]); } go(n.id, p); } } }; go(null, root);
-  svg.append(wood, sap, leaves, words); fig.replaceChildren(svg); lit = seen;
-  // a name goes beside its branch, just under the fork, on the outer side if there's room. it never sits on a branch, a leaf or another name, and never leaves the picture
-  for (const p of wood.children) for (let d = 0, long = p.getTotalLength(), fat = p.getAttribute('stroke-width') / 2 + 2; d <= long; d += 6) { const q = p.getPointAtLength(d); full.push([q.x, q.y, fat, fat, p]); }
-  const said = [];
-  for (const [w, stem, level, faded] of names.sort((a, b) => a[2] - b[2])) {
-    const b = w.getBBox(), half = b.width / 2, high = b.height / 2 - 1, long = stem.getTotalLength(), fat = stem.getAttribute('stroke-width') / 2 + 7; let at = null;
-    for (const room of [6, 0]) for (let d = 0; d <= long * .75 && !at; d += 6)   // first with some room around the branches next to it, then without
-      { const q = stem.getPointAtLength(faded ? d : long - d), out = q.x < W / 2 - 2 ? -1 : 1; for (const side of [out, -out]) for (const down of [high + 4, 0, -high]) { const me = [Math.max(half, Math.min(W - half, q.x + side * (half + fat))), q.y + down, half, high]; if (!at && full.every(o => { const more = o[4] && o[4] !== stem ? room : 0; return Math.abs(o[0] - me[0]) >= o[2] + me[2] + more || Math.abs(o[1] - me[1]) >= o[3] + me[3] + more; })) at = me; } }
-    if (!at && level === 1) {   // a goal always has its name. with no room beside the branch it hangs on it like a tag, further down if another name is in the way
-      const hang = d => { const q = stem.getPointAtLength(faded ? d : long - d); return [Math.max(half + 9, Math.min(W - half - 9, q.x)), q.y + petal * 34 + high + 6]; }; for (let d = 0; d <= long * .8 && !at; d += 4) { const me = hang(d); if (said.every(o => Math.abs(o[0] - me[0]) >= o[2] + half + 12 || Math.abs(o[1] - me[1]) >= o[3] + high + 9)) at = me; } at ??= hang(0);
-      words.insertBefore(make('rect', { class: 'tag', x: at[0] - half - 8, y: at[1] - high - 5, width: half * 2 + 16, height: high * 2 + 10, rx: high + 5 }), w);
-    }
-    if (at) { const me = [at[0], at[1], half + 6, high + 2]; full.push(me); said.push(me); w.setAttribute('x', at[0]); w.setAttribute('y', at[1] - b.y - b.height / 2); } else w.remove();
-  }
-  // everything done: it turns to wood, and every leaf turns into a flower. that only plays once, and after that it's just there
-  if (whole.all && whole.done === whole.all && !t.nodes.some(n => n.maybe)) {
-    const once = !bloomed && !still, ends = limbs.filter(l => l[2] === 'leaf').map(([p]) => p.getPointAtLength(p.getTotalLength())), { html, late } = cherry(limbs, petal), bed = make('g', { class: 'bed' }), name = make('text', { class: 'grace', x: W / 2 + 20, y: base }); name.textContent = 'a touch of grace';
-    svg.classList.add('wooden'); svg.classList.toggle('opening', once); [...leaves.children].forEach((g, i) => { g.style.setProperty('--late', late[i].toFixed(2) + 's'); g.append(make('circle', { cy: -7.6, r: 17 })); });   // the circle is there to point at, now that the leaf is gone
-    bed.innerHTML = html + (once ? falling([...ends.keys()].sort((a, b) => a * 7 % ends.length - b * 7 % ends.length).map(i => [Math.round(ends[i].x), Math.round(ends[i].y)]), [...said, [W / 2 + 74, base - 5, 60, 9]]) : ''); svg.insertBefore(bed, words); bed.append(name); bloomed = true;
-  } else bloomed = false;
+  const fig = $('#picture'), sig = JSON.stringify([fig.clientWidth, fig.clientHeight, old?.id, old ? 0 : [t.now, flower()], (old || t).nodes.map(n => [n.id, n.in, n.name, !!n.done, n.maybe, n.color])]); if (sig === drawn && fig.firstElementChild) return; drawn = sig;   // nothing to see changed, so whatever is moving gets to finish
+  if (old) return paint(fig, old, { kind: old.kind, planted: true }); if (!t.nodes.length) return fig.replaceChildren(); paint(fig, t, { mem, kind: flower(), pick: n => { if (n.maybe) return act('accept', { id: n.id }); if (!n.done && n.id !== t.now) start(n.id); } }); }
+// the same tree on both sides of a change glides from one place to the other
+let gliding = false;
+async function glide(from, change, to) {
+  if (still || !document.startViewTransition || document.hidden) return change(); gliding = true; if (from) from.style.viewTransitionName = 'tree';
+  const v = document.startViewTransition(async () => { await change(); if (from) from.style.viewTransitionName = ''; const e = to(); if (e) e.style.viewTransitionName = 'tree'; }); await v.finished.catch(() => {}); const e = to(); if (e) e.style.viewTransitionName = ''; gliding = false;
+}
+async function plant(goal = null) {
+  const svg = $('#picture svg'); gliding = true; const r = await send({ type: 'tree:plant', id: goal?.id }); gliding = false; if (r?.error) return note(r.error); last = null; forest = await getForest(); const x = forest.at(-1);
+  if (goal) { await draw(); return note(`${goal.name} is in your forest now, and it bloomed into ${MANY[x.kind]}.`); }
+  newest = true; await glide(svg, () => show('forest'), () => $(`#row [data-id="${x.id}"] svg`));
+}
+let newest = true;   // the row starts at its newest tree, and goes back there when you plant one
+async function drawForest() {
+  t = await getTree(); forest = await getForest(); $('#views [data-view=forest]').hidden = false; const steps = forest.reduce((n, x) => n + T.steps(x).length, 0), c = T.count(t), room = Math.max(170, $('#forest').clientHeight - 170), row = $('#row'), jobs = []; $('#forest .top p').textContent = `${forest.length} tree${forest.length === 1 ? '' : 's'}, ${steps} step${steps === 1 ? '' : 's'}`;
+  const plot = (x, name, small, run, kind) => { const li = el('li', 'plot'), b = button('', '', run), fig = el('span', 'tree'), is = el('span', 'is'), n = T.steps(x).length, W = Math.round(Math.min(420, 112 + Math.sqrt(n) * 42)), H = Math.round(Math.min(room, 150 + Math.sqrt(n) * 62)); if (x.id) li.dataset.id = x.id; fig.style.cssText = `width:${W}px;height:${H}px`; is.style.maxWidth = W + 28 + 'px'; is.append(el('span', '', name), el('small', '', small)); b.append(fig, is); li.append(b); jobs.push(() => paint(fig, x, { W, H, kind, small: true, planted: !!x.at })); return li; };
+  const list = forest.map(x => plot(x, T.called(x), day(x.at), () => look(x), x.kind)); if (c.all) list.push(plot(T.real(t), 'growing now', `${c.done} of ${c.all} done`, () => glide($('#row li:nth-last-child(2) svg'), () => show('tree'), () => $('#picture svg')), flower()));
+  else { const li = el('li', 'plot'), b = button('', '', () => { show('tree'); $('#wants').focus(); }), is = el('span', 'is'); is.append(el('span', '', 'start a new one')); b.append(el('span', 'seed', '+'), is); li.append(b); list.push(li); }
+  const at = newest ? 1e6 : row.scrollLeft; newest = false; row.replaceChildren(el('li', 'rest'), ...list, el('li', 'rest')); for (const job of jobs) job(); row.scrollLeft = at;
+}
+const look = x => glide($(`#row [data-id="${x.id}"] svg`), () => { old = x; return show('tree'); }, () => $('#picture svg'));
+const back = () => { const x = old; old = null; clearTimeout(film); film = 0; return glide($('#picture svg'), () => show('forest'), () => $(`#row [data-id="${x.id}"] svg`)); };
+function drawOld(line, bar) {
+  const x = old, s = span(x), more = el('div', 'more'), pic = button('btn', 'save as a picture', async () => { pic.disabled = true; try { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(await snapshot(x, { kind: x.kind, name: T.called(x), line: s.words })), download: `${T.called(x).replace(/[^\w ]+/g, '').trim().replace(/ +/g, '-').slice(0, 50) || 'tree'}.png` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); } catch (e) { note(e.message); } pic.disabled = false; });
+  line(`planted ${day(x.at)}`, T.called(x), bar(button('btn main', 'watch it grow', () => replay(x)), pic), el('p', 'then', `${s.words}. it bloomed into ${MANY[x.kind]}.`)); more.append(button('link', 'back to your forest', back), button('link', 'put it back in my tree', async () => { const r = await send({ type: 'tree:dig', id: x.id }); if (r?.error) return note(r.error); old = null; show('tree'); })); const gone = button('link', 'remove it', async () => { if (gone.dataset.sure) { await send({ type: 'tree:cut', id: x.id }); return back(); } gone.dataset.sure = 1; gone.textContent = 'really remove it? this can\'t be undone'; setTimeout(() => { delete gone.dataset.sure; gone.textContent = 'remove it'; }, 5000); }); more.append(gone); $('#now').append(more);
+}
+// from the first step to the last, in the order you really did them, with the day each one got done
+let film = 0;
+function replay(x) {
+  drawn = ''; const { film: f } = paint($('#picture'), x, { kind: x.kind, planted: true, again: true }); if (!f) return; clearTimeout(film); const from = performance.now(), why = el('span', 'why', day(f.order[0].done)), what = el('h2', '', ' '); $('#now').replaceChildren(why, what, button('link', 'skip', () => { clearTimeout(film); film = 0; draw(); })); let shown = null;
+  (function tick() { const s = (performance.now() - from) / 1000; if (old !== x) return; const n = f.order.findLast(n => f.ends.get(n.id) <= s + .1); if (n && n !== shown) { shown = n; why.textContent = day(n.done); what.textContent = n.name; } if (s > f.over + 3.4) { film = 0; return draw(true); } film = setTimeout(tick, 120); })();
 }
 let listed = !!(await chrome.storage.local.get('listed')).listed; $('#all').onclick = () => { listed = !listed; chrome.storage.local.set({ listed }); draw(); };
-async function draw() {
-  t = await getTree(); if (editing) return; const at = $('#outline').scrollTop, guess = t.nodes.filter(n => n.maybe).length, ends = t.nodes.filter(n => n.maybe && !T.kids(t, n.id).length).length; drawNow(); if (typing && !T.node(t, typing)) typing = null;
+async function draw(left = false) {   // left: only the words, the picture is already right
+  t = await getTree(); forest = await getForest(); $('#views [data-view=forest]').hidden = !forest.length; if (editing) return; if (old) { $('#treeview').dataset.mode = 'planted'; drawNow(); if (left !== true) picture(); return; } const at = $('#outline').scrollTop, guess = t.nodes.filter(n => n.maybe).length, ends = t.nodes.filter(n => n.maybe && !T.kids(t, n.id).length).length; drawNow(); if (typing && !T.node(t, typing)) typing = null;
   $('#branches').replaceChildren(...T.kids(t, null).map(n => row(n, 0))); $('#outline').scrollTop = at; $('#maybe').hidden = !guess; $('#maybe p').textContent = `${ends} suggested step${ends === 1 ? '' : 's'}. nothing counts until you add it.`;
   // one thing at a time here too: a question when it's empty, the plan when there's one to look at, and otherwise just your step. the whole list is one click away
   const mode = !t.nodes.length ? 'fresh' : guess ? 'maybe' : 'step', c = T.count(t); if ($('#treeview').dataset.mode !== mode) { $('#treeview').dataset.mode = mode; planOpen(mode === 'fresh'); } $('#all').textContent = listed ? 'hide the list' : c.all === 1 ? 'see the list' : `see all ${c.all} steps`; $('#all').setAttribute('aria-expanded', listed); $('#outline').hidden = mode === 'step' && !listed && !typing; if (!$('#treeview').hidden) picture();
@@ -121,7 +121,7 @@ for (const b of document.querySelectorAll('#which button')) b.onclick = async ()
 const smart = async () => !!(await load('apiKey', '').catch(() => '')) || await chromeAIStatus() === 'available';
 $('#fill').onclick = async () => { const w = wanted(); if (!w) return; $('#fill').disabled = true; planSay('one second...'); let r = await smart() ? await act('plan', { text: w }) : { error: 'no ai' }; if (r?.error) r = await act('paste', { text: w }); $('#fill').disabled = false; planSay(r?.error || ''); if (!r?.error) { $('#wants').value = ''; planOpen(false); } };
 $('#fromTabs').onclick = async e => { const b = e.currentTarget; b.disabled = true; planSay('reading your tabs...'); const r = await send({ type: 'growTabs' }); b.disabled = false; planSay(r?.error || ''); if (!r?.error) planOpen(false); };
-function show(view) { for (const b of document.querySelectorAll('#views button')) b.setAttribute('aria-pressed', b.dataset.view === view); $('#treeview').hidden = view !== 'tree'; $('main').hidden = view === 'tree'; view === 'tree' ? draw() : dispatchEvent(new Event('resize')); }
-for (const b of document.querySelectorAll('#views button')) b.onclick = () => { chrome.storage.local.set({ view: b.dataset.view }); show(b.dataset.view); };
-let soon = 0; const later = () => { clearTimeout(soon); soon = setTimeout(draw, 60); }; chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.tree) later(); if (area === 'local' && c.wants && !c.wants.newValue && waiting) { waiting = 0; $('#wants').value = ''; planSay(''); planOpen(false); note(`${bot} planned it. keep what you like.`); } }); addEventListener('resize', () => { if (!$('#treeview').hidden) later(); });
-show((await chrome.storage.local.get('view')).view === 'tabs' ? 'tabs' : 'tree');
+function show(view) { note(''); for (const b of document.querySelectorAll('#views button')) b.setAttribute('aria-pressed', b.dataset.view === (old ? 'forest' : view)); $('#treeview').hidden = view !== 'tree'; $('main').hidden = view !== 'tabs'; $('#forest').hidden = view !== 'forest'; if (view === 'tree') return draw(); if (view === 'forest') return drawForest(); dispatchEvent(new Event('resize')); }
+for (const b of document.querySelectorAll('#views button')) b.onclick = () => { const view = b.dataset.view; if (old && view === 'forest') return back(); old = null; if (view !== 'forest') chrome.storage.local.set({ view }); show(view); };
+let soon = 0; const later = () => { clearTimeout(soon); soon = setTimeout(() => { if (gliding || film && old) return; $('#forest').hidden ? draw() : drawForest(); }, 60); }; addEventListener('keydown', e => { if (e.key === 'Escape' && old) back(); }); chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && (c.tree || c.forest)) later(); if (area === 'local' && c.wants && !c.wants.newValue && waiting) { waiting = 0; $('#wants').value = ''; planSay(''); planOpen(false); note(`${bot} planned it. keep what you like.`); } }); addEventListener('resize', () => { if (!$('#treeview').hidden || !$('#forest').hidden) later(); });
+show(location.hash === '#forest' ? 'forest' : (await chrome.storage.local.get('view')).view === 'tabs' ? 'tabs' : 'tree');
