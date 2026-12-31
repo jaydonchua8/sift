@@ -2,13 +2,18 @@ import { bare } from './read.js';
 // The tree: why you're doing something at the top, what you can actually do at the ends. A plain list of nodes, no storage and no chrome in here, so it can be tested.
 // node: { id, in: parent id or null, name, color (top ones), done: when, maybe: suggested and not accepted yet, tabs: what was open for it, group: its tab group while it's open }
 export const MAX = 1000, DEEP = 12, LONG = 120;
-const COLORS = ['green', 'blue', 'purple', 'orange', 'pink', 'cyan', 'red', 'yellow'];
-const FITS = [['green', /\b(jobs?|interns?|internships?|appl(y|ication|ications)|money|career|recruit\w*|interviews?|resume)\b/], ['blue', /\b(class(es)?|school|homework|hw|exams?|midterms?|finals?|study|course\w*|gpa|(cs|math|stat|phys|eng|econ|chem)\s?\d{3})\b/], ['purple', /\b(build|project\w*|app|hackathons?|startup|ship|launch|website)\b/]];
+const COLORS = ['green', 'blue', 'orange', 'pink', 'cyan', 'red', 'yellow', 'purple'];
+const FITS = [['green', /\b(jobs?|interns?|internships?|appl(y|ication|ications)|money|career|recruit\w*|interviews?|resume)\b/], ['blue', /\b(class(es)?|school|homework|hw|exams?|midterms?|finals?|study|course\w*|gpa|(cs|math|stat|phys|eng|econ|chem)\s?\d{3})\b/], ['orange', /\b(build|project\w*|app|hackathons?|startup|ship|launch|website)\b/]];
 export const tidy = s => bare(s).slice(0, LONG).trim();
-export const kids = (t, id) => t.nodes.filter(n => n.in === id), node = (t, id) => t.nodes.find(n => n.id === id);
-export const real = t => ({ ...t, nodes: t.nodes.filter(n => !n.maybe) });   // without suggestions
+// who's under who, worked out once for each version of the list. a change always makes a new list, so this never goes stale
+const made = new WeakMap(), index = t => {
+  let x = made.get(t.nodes); if (x?.size === t.nodes.length) return x; x = { size: t.nodes.length, by: new Map(), under: new Map(), real: t.nodes.some(n => n.maybe) ? t.nodes.filter(n => !n.maybe) : t.nodes };
+  for (const n of t.nodes) { if (!x.by.has(n.id)) x.by.set(n.id, n); const row = x.under.get(n.in); row ? row.push(n) : x.under.set(n.in, [n]); } made.set(t.nodes, x); return x;
+};
+export const kids = (t, id) => [...index(t).under.get(id) || []], node = (t, id) => index(t).by.get(id);
+export const real = t => ({ ...t, nodes: index(t).real });   // without suggestions
 export function path(t, id) { const out = [], seen = new Set(); for (let n = node(t, id); n && !seen.has(n.id); n = node(t, n.in)) { seen.add(n.id); out.unshift(n); } return out; }
-export const isLeaf = (t, id) => !t.nodes.some(n => n.in === id && !n.maybe);
+export const isLeaf = (t, id) => !index(t).under.get(id)?.some(n => !n.maybe);
 export function under(t, id) { const out = []; const go = p => { for (const n of kids(t, p)) { out.push(n); go(n.id); } }; go(id); return out; }   // everything below, in order
 export const steps = (t, id = null) => { const r = real(t), all = under(r, id), me = id && node(r, id); return (me ? [me, ...all] : all).filter(n => isLeaf(r, n.id)); };
 export const count = (t, id = null) => { const all = steps(t, id); return { done: all.filter(n => n.done).length, all: all.length }; };
@@ -52,14 +57,19 @@ export function plant(t, id = null, kind = 'cherry') {
 export function dig(t, x) { if (t.nodes.length + x.nodes.length > MAX) throw new Error('the tree is full. finish or remove something first.'); const here = new Set(t.nodes.map(n => n.id)); return { ...t, ...(t.nodes.length ? {} : { kind: x.kind }), nodes: [...t.nodes, ...x.nodes.filter(n => !here.has(n.id))] }; }   // alone, it keeps its flower
 export const called = x => { const g = kids(x, null).map(n => n.name); return g.length < 3 ? g.join(' and ') : g.length < 5 ? `${g.slice(0, -1).join(', ')} and ${g.at(-1)}` : `${g.slice(0, 3).join(', ')} and ${g.length - 3} more`; };
 
+// what a removal took off, back where it was. was: { gone: nodes, order: every id in the order it had, now }
+export function putBack(t, was) {
+  const have = new Map(t.nodes.map(n => [n.id, n])), gone = new Map(was.gone.filter(n => !have.has(n.id)).map(n => [n.id, n])), first = was.order.flatMap(id => have.has(id) ? [have.get(id)] : gone.has(id) ? [gone.get(id)] : []), here = new Set(first.map(n => n.id)), nodes = [...first, ...t.nodes.filter(n => !here.has(n.id))], ids = new Set(nodes.map(n => n.id));
+  return { ...t, nodes: nodes.map(n => n.in !== null && !ids.has(n.in) ? { ...n, in: null } : n), now: t.now ?? (gone.has(was.now) ? was.now : null) };
+}
 // "- make money\n  - library application\n    - tailor resume" -> nested. takes bullets, numbers, checkboxes, headings, tabs or spaces, and ignores the talking around it
-export function parse(text) {
-  text = String(text ?? '').slice(0, 40000); const block = [...text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map(m => m[1]).sort((a, b) => b.length - a.length)[0], lines = (block ?? text).split(/\r?\n/).map(l => l.slice(0, 500));
+export function parse(text, long = LONG) {
+  text = String(text ?? '').slice(0, 40000); const block = [...text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map(m => m[1]).sort((a, b) => b.length - a.length)[0], lines = (block ?? text).split(/\r?\n/).map(l => l.slice(0, Math.max(500, long)));
   const rows = [], bullet = /^(\s*)(?:[-*+•◦▪–]|\d{1,3}[.)])\s+(?:\[( |x|X)?\]\s*)?(.+)$/, head = /^(#{1,6})\s+(.+)$/, some = lines.some(l => bullet.test(l)); let base = 0;
   for (const l of lines) {
     const h = l.match(head), b = l.match(bullet); let deep, name, done = false;
     if (h) { deep = h[1].length - 10; name = h[2]; base = 1; } else if (b) { deep = b[1].replace(/\t/g, '    ').length; name = b[3]; done = /x/i.test(b[2] || ''); } else if ((block != null || !some) && l.trim()) { deep = l.match(/^\s*/)[0].replace(/\t/g, '    ').length; name = l; } else continue;
-    name = tidy(name.replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[:,]\s*$/, '')); if (name) rows.push({ deep, name, done });
+    name = bare(name.replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[:,]\s*$/, '')).slice(0, long).trim(); if (name) rows.push({ deep, name, done });
     if (rows.length >= 400) break;
   }
   const top = [], stack = [];

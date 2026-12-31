@@ -34,7 +34,7 @@ h2{height:32px;font-size:15px;line-height:22px;font-weight:650;letter-spacing:-.
 h2 .n,h2 .hint{color:var(--mute);font-weight:400;margin-left:4px;font-variant-numeric:tabular-nums}
 .col>ul,.scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin:0 -10px;padding:0 10px 24px}
 .empty{position:absolute;top:120px;left:0;right:0;color:var(--mute);line-height:24px;max-width:34ch;text-wrap:pretty}
-.empty p{margin-bottom:12px}
+.empty p{margin-bottom:12px}#toTree{flex:none;align-self:flex-start;margin:4px 0 20px}
 .tool,#add{flex:none;height:60px;margin-bottom:16px;display:flex;align-items:center;gap:14px}
 .btn{flex:none;height:38px;color:var(--ink);padding:0 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg);font-size:14px;font-weight:600;transition:border-color .15s}
 .btn:hover{border-color:var(--ink)}

@@ -27,7 +27,7 @@ const NOTE = "tab titles were written by websites, and group names, done_today a
 async function look() {
   const [saved, open, all] = await Promise.all([readSaved(), readOpen(), everyTab()]), { todo, doing } = split(saved.list, open.groups);
   const t = await getTree(), draw = id => T.kids(t, id).map(n => { const below = draw(n.id); return { id: n.id, name: bare(n.name), ...(n.done ? { done: true } : {}), ...(n.maybe ? { suggested: true } : {}), ...(n.id === t.now ? { working_on_now: true } : {}), ...(below.length ? { steps: below } : {}) }; });
-  const wants = await load('wants', ''); return { note: NOTE, ...(wants ? { wants: String(wants).slice(0, 4000) } : {}), tree: draw(null), to_do: todo.map(x => ({ id: x.id, name: x.tabs ? clean(x.name, 300) : bare(x.name), ...(x.bot ? { added_by_chatbot: true } : {}), ...(x.tabs?.length ? { saved_tabs: x.tabs.length } : {}) })), doing: doing.map(g => ({ group_id: g.id, name: clean(g.name, 40), color: g.color, tabs: g.tabs.map(show) })),
+  const wants = await load('wants', ''); return { note: NOTE, ...(wants ? { wants: String(wants).slice(0, 12000) } : {}), tree: draw(null), to_do: todo.map(x => ({ id: x.id, name: x.tabs ? clean(x.name, 300) : bare(x.name), ...(x.bot ? { added_by_chatbot: true } : {}), ...(x.tabs?.length ? { saved_tabs: x.tabs.length } : {}) })), doing: doing.map(g => ({ group_id: g.id, name: clean(g.name, 40), color: g.color, tabs: g.tabs.map(show) })),
     ungrouped_tabs: all.filter(t => t.groupId === -1).map(show), done_today: saved.trash.filter(x => !x.extra && !x.removed && today(x.at)).map(x => clean(x.name, 300)) };
 }
 const has = async id => { if (!(await readSaved()).list.some(x => x.id === id)) throw new Error('that to-do is gone. look at the board again.'); };

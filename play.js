@@ -62,19 +62,14 @@ function chromeFor(who, page) {
 }
 window.sift = chromeFor;
 
-// ---- the pretend claude: ready-made plans for the things people type most ----
-const PLANS = [
-  [/\b(math|hw|homework|problem set|pset|worksheet)\b/, ['watch the lecture', 'do problems 1 to 4', 'ask about problem 5', 'check my answers']], [/\b(study|exam|midterm|final|quiz|test|sat|act)\b/, ['list the topics', 'make a one-page cheat sheet', 'do a practice test', 'go over what i missed']], [/\b(essay|paper|report|write|lab)\b/, ['pick the point i want to make', 'find 3 sources', 'write a bad first draft', 'fix it and hand it in']],
-  [/\b(cook|recipe|ramen|dinner|bake|food|meal)\b/, ['pick an easy recipe', 'buy what\'s missing', 'cook it', 'save the recipe if it\'s good']], [/\b(job|jobs|intern|internship|resume|apply|application)\b/, ['update my resume', 'find 5 openings', 'apply to all 5', 'practice interviews']], [/\b(clean|laundry|room|dishes|tidy)\b/, ['throw out the trash', 'do the laundry', 'clear the desk', 'vacuum']],
-  [/\b(gym|run|running|work ?out|exercise|shape|swim)\b/, ['pick 3 days this week', 'pack my bag the night before', 'go for 30 minutes', 'write down what i did']], [/\b(trip|travel|vacation|flight|visit)\b/, ['pick the dates', 'book how i get there', 'find a place to stay', 'make a packing list']], [/\b(build|app|website|game|project|code|startup)\b/, ['write down what it should do', 'build the smallest version', 'let a friend try it', 'fix what confused them', 'put it online']],
-  [/\b(learn|practice|guitar|piano|spanish|chinese|language|chess)\b/, ['find one good beginner video', 'practice 20 minutes', 'do it again 3 more days', 'show someone']], [/\b(read|book)\b/, ['put the book where i\'ll see it', 'read the first 20 pages', 'read to the halfway point', 'finish it']], [/\b(birthday|party|gift|present)\b/, ['write down 3 ideas', 'pick one and get it', 'tell everyone when and where', 'show up with cake']],
-];
-const lines = text => String(text || '').split('\n').map(l => l.replace(/[^\p{L}\p{N}\p{P}\p{Zs}$+]/gu, '').trim().slice(0, 70)).filter(Boolean).slice(0, 6), planFor = l => (PLANS.find(([r]) => r.test(l.toLowerCase())) || [0, ['write down what done looks like', 'do the first 20 minutes', 'do the hard part', 'finish it and send it']])[1];
+// ---- the pretend claude: it knows the same ready-made plans the real one falls back on without a chatbot ----
+const { starter, stepsFor, CARE } = await import(EXT + 'starter.js');
 let talking = null;
 async function chat() {
-  const vault = await import(EXT + 'vault.js'), wants = lines(await vault.load('wants', '')), t = tab('https://claude.ai/new', 'claude'); tabs.push(t); activate(t); const chat = $('#chat'); chat.replaceChildren();
-  const say = (cls, text) => { const p = document.createElement('p'); p.className = cls; p.textContent = text; chat.append(p); return p; }, here = () => tabs.includes(t); say('mine', `plan my sift:\n${wants.map(w => `- ${w}`).join('\n')}`); const dots = say('theirs dots', '...'); await wait(1700); if (!here()) return pub(t);
-  const text = wants.map(w => `- ${w}\n${planFor(w).map(s => `  - ${s}`).join('\n')}`).join('\n'); await tell({ type: 'tree:paste', text }); await local.remove('wants'); dots.className = 'theirs'; dots.textContent = `done. i put ${wants.reduce((n, w) => n + planFor(w).length, 0)} steps in your tree. go back and keep the ones you like.`; await wait(1500); if (here()) { activate(me); T.remove(t.id); } return pub(t);
+  const vault = await import(EXT + 'vault.js'), wants = await vault.load('wants', ''), { list = [], care } = starter(wants), t = tab('https://claude.ai/new', 'claude'); tabs.push(t); activate(t); const chat = $('#chat'); chat.replaceChildren();
+  const say = (cls, text) => { const p = document.createElement('p'); p.className = cls; p.textContent = text; chat.append(p); return p; }, here = () => tabs.includes(t); say('mine', `plan my sift:\n${String(wants).trim()}`); const dots = say('theirs dots', '...'); await wait(1700); if (!here()) return pub(t);
+  if (care) { await local.remove('wants'); dots.className = 'theirs'; dots.textContent = CARE; return pub(t); }
+  const text = list.map(g => `- ${g.name}\n${g.steps.map(s => `  - ${s.name}`).join('\n')}`).join('\n'); await tell({ type: 'tree:paste', text }); await local.remove('wants'); dots.className = 'theirs'; dots.textContent = `done. i put ${list.reduce((n, g) => n + (g.steps.length || 1), 0)} steps in your tree. go back and keep the ones you like.`; await wait(1500); if (here()) { activate(me); T.remove(t.id); } return pub(t);
 }
 const tell = m => pageChrome.runtime.sendMessage(m);
 
@@ -95,13 +90,13 @@ for (const b of document.querySelectorAll('#menu [data-url]')) b.onclick = () =>
 // a forest takes weeks to grow, so here's one that's already there. it's the same planting code, only with made-up days
 $('#grown').onclick = async () => {
   const tree = await import(EXT + 'tree.js'), vault = await import(EXT + 'vault.js'), { KINDS } = await import(EXT + 'bloom.js'), DAY = 864e5, all = await vault.load('forest', []), mine = ['essay for english', 'learn guitar\nget in shape', 'call the dentist', 'build a tiny game', 'midterm in chem\nmidterm in math\nfinal project', 'plan the spring trip\nclean my room']; let at = Date.now() - 74 * DAY; const grown = [];
-  for (const wants of mine) { let t = { nodes: [], now: null, parked: [] }; t = tree.grow(t, wants.split('\n').map(name => ({ name, steps: name === 'call the dentist' ? [] : planFor(name).map(s => ({ name: s })) }))); for (const n of tree.steps(t)) t = tree.change(t, n.id, () => ({ done: at += DAY * (.4 + Math.random() * 1.3) })); const x = tree.plant(t, null, KINDS[grown.length % KINDS.length]).planted; x.at = at; at += DAY * 2; grown.push(x); }
+  for (const wants of mine) { let t = { nodes: [], now: null, parked: [] }; t = tree.grow(t, wants.split('\n').map(name => ({ name, steps: stepsFor(name).map(s => ({ name: s })) }))); for (const n of tree.steps(t)) t = tree.change(t, n.id, () => ({ done: at += DAY * (.4 + Math.random() * 1.3) })); const x = tree.plant(t, null, KINDS[grown.length % KINDS.length]).planted; x.at = at; at += DAY * 2; grown.push(x); }
   await vault.save('forest', [...grown, ...all.filter(x => !grown.some(g => tree.called(g) === tree.called(x)))].slice(-40)); activate(me); $('#page').src = 'about:blank'; await wait(60); ears.splice(0, ears.length, ...ears.filter(e => e.who !== 'page')); for (const e of [changed, updated, removed, regrouped]) e.all.clear(); location.hash = '#forest'; location.reload();
 };
 $('#over').onclick = async () => { try { localStorage.removeItem('sift-play'); } catch {} await local.clear(); history.replaceState(null, '', location.pathname); location.reload(); };
 
 // ---- start it: the background first, then the page and the panel, the same order chrome does it in ----
-const background = window.chrome = chromeFor('background', 'background.js'); await local.set({ agreed: 2, provider: 'rules', newtab: true });
+const background = window.chrome = chromeFor('background', 'background.js'); await local.set({ agreed: 2, provider: 'rules', newtab: true, chatUsed: 1 });
 const pageChrome = chromeFor('page', 'newtab.html'), panelChrome = chromeFor('panel', 'sidepanel.html'); window.chromes = { page: pageChrome, panel: panelChrome };
 await import(EXT + 'background.js'); const { getTree: read } = await import(EXT + 'focus-read.js'); panel = !!(await read()).now; show(); hint(); changed.addListener(c => c.tree && hint()); for (const e of [made, removed]) e.addListener(() => hint());
 $('#page').src = 'play/newtab.html?open' + (location.hash === '#forest' ? '#forest' : ''); if (location.hash === '#forest') history.replaceState(null, '', location.pathname); $('#side').src = 'play/sidepanel.html'; document.body.dataset.ready = 1;

@@ -10,10 +10,10 @@ Say what you want to get done. Sift breaks it into small steps, shows you one at
 
 ## How it works
 
-1. **Say what you need to do.** Connect Claude, ChatGPT or Gemini and it plans the steps for you. You can also type them yourself, or let Sift start from the tabs you have open.
+1. **Say what you need to do.** Type it however you want, and Sift gives you steps to start from. Connect Claude, ChatGPT or Gemini and it plans them around you. Or let Sift start from the tabs you have open.
 2. **Your plan is a tree.** Branches are goals and leaves are steps. Each leaf lights up when you finish its step.
 3. **One step at a time.** The step you're on stays beside every page you open, along with why you're doing it.
-4. **Clutter gets put away.** If you open something that doesn't fit your step, Sift asks if you need it right now. If you don't, it saves it for later. Finishing a step closes its tabs.
+4. **Clutter gets put away.** What you open goes with your step. If it looks like something else, Sift asks if you need it right now. If you don't, it saves it for later, or for the goal it belongs to. Finishing a step closes its tabs, except the doc you're writing in and anything half typed.
 5. **Finish everything and it blooms.** The tree turns to wood and every leaf turns into a flower. Plant it in your forest and start another one. Each tree blooms into a different flower, and you can watch any of them grow again.
 
 Your goals and tabs stay on your computer unless you connect a chatbot or add your own Claude API key. The [privacy page](https://jaydonchua8.github.io/sift/privacy.html) says exactly what gets sent.
@@ -31,7 +31,7 @@ To update, run `git pull` and open a new tab. Sift sees the new files and restar
 | Where | What |
 |---|---|
 | `extension/` | Sift itself. Plain JavaScript, no dependencies and no build step. |
-| `tests/` | Real Chrome windows, clicked through with Playwright. |
+| `tests/` | Real Chrome windows, clicked through with Playwright, and hundreds of everyday tabs, to-do lists and long rambles that keep Sift honest about what belongs to a step and what you meant. |
 | `play.js` | A pretend Chrome, so the real extension runs in a normal web page. |
 | `build.py` | Makes `sift.zip`, turns the first-run tour into the website's demo, and makes the two pages inside `play.html`. |
 | everything else | The website, served by GitHub Pages. |

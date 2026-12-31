@@ -5,7 +5,7 @@ import { everyTab, blank, extras, keep, ours } from './tabs.js';
 import { load, save } from './vault.js';
 import { bare } from './read.js';
 
-const COLORS = ['blue', 'red', 'green', 'orange', 'purple', 'pink', 'cyan', 'yellow', 'grey'], KEEP = 500, clean = s => bare(s).slice(0, 300).trim();
+const COLORS = ['blue', 'red', 'green', 'orange', 'pink', 'cyan', 'yellow', 'purple', 'grey'], KEEP = 500, clean = s => bare(s).slice(0, 300).trim();
 const agreed = async () => (await chrome.storage.local.get('agreed')).agreed === 2, title = name => name.toLowerCase().slice(0, 40).trim(), empty = t => blank(t.url || t.pendingUrl);
 const getTodo = () => load('board', []), find = groupId => chrome.tabGroups.get(groupId).catch(() => { throw new Error('that group is already gone'); });
 let queue = Promise.resolve();   // one change at a time, so two boards typing at once never lose anything
@@ -78,6 +78,9 @@ export async function pullBack(id, windowId, to, before) {
   await editTodo(list => put(list, { id, name: x.name, at: Date.now(), ...(x.bot ? { bot: true } : {}), ...(x.tabs.length ? { color: x.color, tabs: x.tabs } : {}) }, before));
   await editTrash(trash => trash.filter(y => y.id !== id)); return { name: x.name, restored: 0, failed: 0 };
 }
+
+// once there's a tree, what you typed here belongs on it. they stay on this list until they're safely there
+export const typedOnes = async () => (await getTodo()).filter(x => !x.tabs?.length && x.group == null), letGo = ids => editTodo(list => list.filter(x => !ids.includes(x.id)));
 
 // a chatbot's changes. they come from outside, so they never push your own to-dos off the list, they're marked as not your words, and what they delete goes in the trash
 export const fromBot = {

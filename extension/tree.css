@@ -12,6 +12,8 @@ header:has(#views){grid-template-columns:auto minmax(0,1fr) auto}
 .btn.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .then{margin-top:12px;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
 #maybe{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:14px}#maybe h2,#maybe p{flex:1 0 100%;margin:0}#maybe p{margin-bottom:8px;color:var(--mute)}
+#unsure{flex:none;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);font-size:14px}#unsure .words{max-height:min(11.2em,30vh);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin:8px 0;color:var(--mute);line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}#unsure .link{font-size:13px}
+.words .on{color:var(--ink);font-weight:650}.words .add{cursor:pointer;border-radius:4px;transition:color .12s}.words .likely{text-decoration:underline dotted;text-underline-offset:4px}.words .add:hover,.words .add:focus-visible{color:var(--ink);background:var(--soft)}
 #outline{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin:0 -10px;padding:0 10px 12px}
 #outline ul ul{margin-left:11px;padding-left:13px;border-left:1px solid var(--line)}
 .n1{display:flex;align-items:flex-start;gap:8px;padding:4px 0;min-height:32px;border-radius:8px}
@@ -67,7 +69,7 @@ header:has(#views){grid-template-columns:auto minmax(0,1fr) auto}
 .plantlink{display:block;margin-top:14px}[data-mode=planted] .left{justify-content:center}[data-mode=planted] :is(#all,#outline,#maybe){display:none}[data-mode=planted] .more{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px}
 ::view-transition-group(tree){animation-duration:.65s;animation-timing-function:cubic-bezier(.3,.8,.25,1)}::view-transition-image-pair(tree){isolation:auto}
 @media(max-width:800px){#treeview{gap:24px;grid-template-columns:minmax(280px,1fr) minmax(0,1fr)}}
-@media(max-width:700px){#forest{min-height:max(420px,calc(100vh - 262px))}#row{margin:0 -24px}#treeview{grid-template-columns:1fr}#picture{height:420px;order:-1}header:has(#views){grid-template-columns:1fr}#views{justify-self:start}}
+@media(max-width:700px){#forest{min-height:max(420px,calc(100vh - 262px))}#row{margin:0 -24px}#treeview{grid-template-columns:1fr}#picture{height:420px}[data-mode=planted] #picture{order:-1}header:has(#views){grid-template-columns:1fr}#views{justify-self:start}}
 @media(prefers-reduced-motion:reduce){.plot .tree{transition:none}.tree *{animation:none!important;transition:none!important}}
 
 #hook{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px}#hook ol{margin:0;padding-left:20px;display:grid;gap:3px;line-height:22px}#plan .btn{justify-self:start}#plan #byHand{justify-self:start;font-size:13px}#hand{display:grid;gap:8px}
@@ -79,8 +81,8 @@ body:has(:is(#treeview,#forest):not([hidden]))>header{padding:28px 0 20px}body:h
 .left .btn.main{height:46px;padding:0 24px;border-radius:99px;font-size:16px}#all{align-self:flex-start}
 [data-mode=step] .left{justify-content:center}[data-mode=step] .left:has(#outline:not([hidden])){justify-content:flex-start}
 :is([data-mode=fresh],[data-mode=maybe]) :is(#now,#all,#goal,#planner){display:none}
-[data-mode=fresh]#treeview{grid-template-columns:minmax(0,560px);justify-content:center;align-content:center;padding-bottom:12vh}[data-mode=fresh] :is(#picture,#branches){display:none}[data-mode=fresh] #outline{overflow:visible}
-[data-mode=fresh] #plan{gap:14px;margin:0;padding:0;border:0}[data-mode=fresh] #plan label[for]{font-size:clamp(34px,4vw,46px);line-height:1.05;letter-spacing:-.045em;background:var(--bg)}[data-mode=fresh] #wants{padding:16px 18px;border-radius:16px;background:var(--bg);font-size:20px;line-height:1.45}
+[data-mode=fresh]#treeview{grid-template-columns:minmax(0,600px);justify-content:center;align-content:center;padding-bottom:12vh}[data-mode=fresh] :is(#picture,#branches){display:none}[data-mode=fresh] #outline{overflow:visible}
+[data-mode=fresh] #plan{gap:14px;margin:0;padding:0;border:0}[data-mode=fresh] #plan label[for]{font-size:clamp(30px,7.4vw,42px);line-height:1.05;letter-spacing:-.045em;text-wrap:balance;background:var(--bg)}[data-mode=fresh] #wants{field-sizing:content;resize:none;min-height:122px;max-height:42vh;padding:16px 18px;border-radius:16px;background:var(--bg);font-size:20px;line-height:1.45}
 
 #hook #which button[aria-pressed=true]{font-weight:600;text-decoration:underline;text-underline-offset:4px}
 #hookSteps{margin:10px 0;padding-left:1.3em;display:grid;gap:6px}

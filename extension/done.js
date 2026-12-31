@@ -1,6 +1,7 @@
 // Finishing a task: save what was open, close it tab by tab, and keep it in the trash so it can come back.
 import { busy, keep } from './tabs.js';
 import { load, save } from './vault.js';
+import { typedIn } from './typed.js';
 
 const KEEP = 100, DAYS = 30, trim = list => { const n = [0, 0, 0]; return list.filter(x => n[x.extra ? 2 : x.todo ? 1 : 0]++ < KEEP); };   // finished to-dos and extra tabs are counted on their own, so they never push a group out
 export const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -31,9 +32,10 @@ export async function finish(groupId, hold = 0) {
   const start = Date.now(), g = await chrome.tabGroups.get(groupId), tabs = await chrome.tabs.query({ groupId });
   if (!tabs.length) throw new Error('that group is already gone');
   if (tabs.some(t => t.incognito)) throw new Error('incognito tabs are left alone');
-  const item = { id: crypto.randomUUID(), name: g.title || 'untitled', color: g.color, at: start, tabs: tabs.map(t => ({ id: t.id, url: keep(t.url || t.pendingUrl), title: (t.title || '').slice(0, 300) })) };
+  const typed = await typedIn(tabs), going = tabs.filter(t => !typed.has(t.id)); if (!going.length) return { name: g.title || 'untitled', closed: 0, kept: tabs.length, typed: typed.size };   // a half-written page stays open
+  const item = { id: crypto.randomUUID(), name: g.title || 'untitled', color: g.color, at: start, tabs: going.map(t => ({ id: t.id, url: keep(t.url || t.pendingUrl), title: (t.title || '').slice(0, 300) })) };
   await editTrash(trash => [item, ...trash]);   // saved before anything closes
-  return { name: item.name, ...await closeTabs(g, tabs, start + hold) };
+  const r = await closeTabs(g, going, start + hold); return { id: item.id, name: item.name, ...r, kept: r.kept + typed.size, typed: typed.size };
 }
 // until: when the tab you are looking at may close
 export async function closeTabs(g, tabs, until = 0) {
@@ -66,5 +68,5 @@ export async function restore(id, windowId) {
     if (!same) await chrome.tabGroups.update(groupId, { title: item.name, color: item.color, collapsed: false });
   }
   await editTrash(trash => trash.flatMap(x => x.id !== id ? [x] : failed.length ? [{ ...x, tabs: failed }] : []));
-  return { name: item.name, restored: ids.length, failed: failed.length };
+  return { name: item.name, restored: ids.length, failed: failed.length, ids };
 }

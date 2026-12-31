@@ -22,15 +22,16 @@
 <div id="treeview" hidden>
   <div class="left">
     <section id="now" aria-live="polite"></section>
-    <div id="maybe" hidden><h2>here's your plan</h2><p></p><button class="btn main" id="yes" type="button">add them all</button><button class="link" id="no" type="button">throw them out</button></div>
+    <div id="maybe" hidden><h2>here's your plan</h2><p></p><button class="btn main" id="yes" type="button">add them all</button><button class="link" id="no" type="button">throw them out</button><button class="link" id="leftout" type="button" hidden>see what i left out</button></div>
+    <div id="unsure" hidden><p>bold is in your plan. click anything else to add it.</p><p class="words"></p><button class="link" type="button">the rest is just me talking</button></div>
     <button class="link" id="all" type="button" aria-expanded="false" aria-controls="outline"></button>
     <div id="outline"><ul id="branches" aria-label="your tree"></ul>
     <form id="goal"><input type="text" maxlength="120" placeholder="add a goal" aria-label="add a goal" autocomplete="off"></form>
-    <button class="link" id="planner" type="button" aria-expanded="false" aria-controls="plan">plan something with claude</button>
+    <button class="link" id="planner" type="button" aria-expanded="false" aria-controls="plan">plan something new</button>
     <div id="plan" hidden>
       <label for="wants">what do you want to get done?</label>
-      <textarea id="wants" rows="4" maxlength="4000" placeholder="math hw due friday&#10;cook something besides ramen&#10;find a summer job"></textarea>
-      <div class="bar"><button class="btn main" id="askClaude" type="button">plan it with claude</button><button class="link" id="fill" type="button">just add it</button><button class="link" id="fromTabs" type="button">use my open tabs</button></div>
+      <textarea id="wants" rows="4" maxlength="12000" placeholder="math hw due friday&#10;cook something besides ramen&#10;find a summer job"></textarea>
+      <div class="bar"><button class="btn main" id="askClaude" type="button">plan it with claude</button><button class="link" id="fill" type="button">make it without claude</button><button class="link" id="fromTabs" type="button">use my open tabs</button></div>
       <div id="hook" hidden>
         <p><b>connect claude once</b></p>
         <div class="bar" id="which" role="group" aria-label="pick your chatbot"><button class="link" type="button" data-bot="claude">claude</button><button class="link" type="button" data-bot="chatgpt">chatgpt</button><button class="link" type="button" data-bot="gemini">gemini</button></div>
@@ -51,7 +52,8 @@
     <h2 id="hTodo">to do <span class="n"></span><span class="hint"></span></h2>
     <form id="add"><i class="dot" aria-hidden="true"></i><input id="new" type="text" maxlength="300" placeholder="add something to do" aria-label="add something to do" autocomplete="off"></form>
     <ul id="todo"></ul>
-    <p class="empty" id="todoEmpty"><span class="on">type something above and press enter. groups you put away for later wait here too.</span></p>
+    <button class="link" id="toTree" type="button" hidden></button>
+    <p class="empty" id="todoEmpty"><span class="on"></span></p>
   </section>
   <section class="col" data-col="doing" aria-labelledby="hDoing">
     <h2 id="hDoing">doing <span class="n"></span><span class="hint"></span></h2>
@@ -69,7 +71,7 @@
         <span id="balls" aria-hidden="true"></span>
         <svg viewBox="0 0 100 104" aria-hidden="true"><path class="w" d="M21 21 29 99M36 22.6 40 100M50 23v77M64 22.6 60 100M79 21 71 99M9.4 40Q50 49 90.6 40M12.2 61Q50 70 87.8 61M15 82Q50 90 85 82"/><path d="M6 14 17 94q1 7 8 7h50q7 0 8-7L94 14"/><path d="M6 14a44 9 0 0 0 88 0"/></svg>
       </div>
-      <p id="tally"><span class="on">finish something and it lands here</span></p><button class="link" id="days" type="button" aria-controls="old" aria-expanded="false" hidden></button>
+      <p id="tally"><span class="on">what you finish shows up here</span></p><button class="link" id="days" type="button" aria-controls="old" aria-expanded="false" hidden></button>
     </div>
     <div class="scroll"><ul id="done"></ul><ul id="old" hidden aria-label="from other days"></ul></div>
   </section>

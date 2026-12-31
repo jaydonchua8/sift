@@ -1,5 +1,6 @@
 import './fresh.js';
 import { readSaved, readOpen, split } from './board.js';
+import { getTree } from './focus-read.js';
 import { $, el, icon, s, wait, still, HEX, BALL, REST, perform, fold } from './toss.js';
 import { why } from './tabs.js';
 import { toldExtras } from './extras.js';
@@ -8,9 +9,10 @@ const send = msg => chrome.runtime.sendMessage(msg).catch(e => ({ error: e.messa
 const today = at => new Date(at).toDateString() === new Date().toDateString(), many = (n, w = 'tab') => `${n} ${w}${s(n)}`, me = () => chrome.tabs.getCurrent();
 const saved = { list: [], trash: [], undo: false }, tabs = { ok: false, groups: [], tabs: 0, loose: 0, extra: [] };   // what's in storage, and what's open
 const held = new Set(), gone = new Set(), hush = new Set(), folds = new Map(), peeked = new Set();   // cards in the middle of a move, groups on their way out, finished ones still in the air, dropdowns you opened or closed, saved groups showing their tabs
-let drag = null, editing = null, first = true, sorting = false, roomy = true, tip = null;
+let drag = null, editing = null, first = true, sorting = false, roomy = true, tip = null, grown = false;   // grown: there's a tree, so what you type goes on it instead of on a second list
 
 // ---- reading, and keeping up with changes ----
+const isGrown = async () => { grown = (await getTree().catch(() => ({ nodes: [] }))).nodes.length > 0; };
 const turn = { saved: 0, tabs: 0 }, waiting = new Set();   // waiting: your changes on their way to storage. they go back on top of anything read meanwhile, so nothing blinks
 async function refresh(what) {
   const read = async (k, get, into) => { const n = ++turn[k], r = await get(); if (n !== turn[k]) return; Object.assign(into, r); if (k === 'saved') for (const edit of waiting) edit(); };
@@ -23,6 +25,7 @@ chrome.storage.onChanged.addListener((c, area) => {
   if (area === 'session' ? c.before : c.board || c.trash) onSaved.go();
   if (area === 'local' && c.agreed) { onTabs.go(); sites(); }
   if (area === 'local' && c.newtab) showOff(c.newtab.newValue !== false);
+  if (area === 'local' && c.tree) isGrown().then(render);
 });
 const pics = new Map(), pic = url => { const i = icon(url), v = pics.get(url); if (v) i.src += '&v=' + v; i.draggable = false; return i; };   // a site's icon can turn up after its tab does
 chrome.tabs.onUpdated.addListener((id, c, t) => { if (c.favIconUrl) pics.set(t.url, (pics.get(t.url) || 0) + 1); onTabs.go(); });
@@ -64,7 +67,7 @@ function groupCard(g) {
   if (g.extra) { li.classList.add('extra'); li.title = 'pages you already have open in another tab, and empty new tabs'; top.append(button('mini', 'close them', 'done', `close ${n} extra tab${s(n)}`, li => finish(li, g))); }
   else {
     name.type = 'button'; name.dataset.act = 'go'; name.title = g.here ? 'go to this group' : 'go to this group, in another window'; name.onclick = () => go(g);
-    top.append(button('link', 'later', 'later', `put ${g.name} away for later, its tabs are saved`, li => later(li, g)), button('mini', 'done', 'done', n ? `done with ${g.name}, close its ${many(n)}` : `done with ${g.name}`, li => finish(li, g)));
+    top.append(button('link', 'put away', 'later', `put ${g.name} away for later, its tabs are saved`, li => later(li, g)), button('mini', 'done', 'done', n ? `done with ${g.name}, close its ${many(n)}` : `done with ${g.name}`, li => finish(li, g)));
   }
   box.append(top); top.onclick = e => { if (n && !e.target.closest('button')) toggle(g, !open); };
   if (open) { const list = el('div', 'tabs'); list.append(...g.tabs.map(t => tabLine(g, t))); box.append(list); }
@@ -120,7 +123,8 @@ function render() {
   for (const g of open) for (const t of g.tabs) { const b = $(`[data-act="t${t.id}"]`), text = t.title || t.url; if (b && b.title !== text) { b.title = text; b.querySelector('span').textContent = text; } }
   const was = x => row('d', x, x.tabs.map(look), peeked.has(x.id)); paint($('#done'), now.map(was), doneRow); paint($('#old'), old.map(was), doneRow);
   $('#hTodo .n').textContent = list.length || ''; $('#hDoing .n').textContent = open.length || ''; $('#hDone .n').textContent = now.filter(x => !x.extra).length || '';
-  $('#todoEmpty').hidden = list.length > 0; $('#ask').hidden = tabs.ok; $('#loose').hidden = !tabs.ok; $('#doingWrap').hidden = !tabs.ok || open.length > 0; $('#doingEmpty').textContent = tabs.tabs > 1 ? 'nothing is grouped yet.' : 'open a few tabs and they show up here.';
+  const typed = list.filter(x => !x.tabs?.length).length; $('#new').placeholder = grown ? 'add a goal to your tree' : 'add something to do'; $('#new').setAttribute('aria-label', $('#new').placeholder); $('#toTree').hidden = !grown || !typed; $('#toTree').textContent = `move ${typed === 1 ? 'it' : `these ${typed}`} to my tree`; $('#todoEmpty span').textContent = grown ? 'groups you put away for later wait here.' : 'type something above and press enter. groups you put away for later wait here too.';
+  $('#todoEmpty').hidden = list.length > 0; $('#ask').hidden = tabs.ok; $('#loose').hidden = !tabs.ok; $('#doingWrap').hidden = !tabs.ok || cards.length > 0; $('#doingEmpty').textContent = tabs.tabs > 1 ? 'nothing is grouped yet.' : 'open a few tabs and they show up here.';
   if (!sorting) { $('#looseText').textContent = tabs.loose ? `${many(tabs.loose)} ${tabs.loose === 1 ? "isn't" : "aren't"} in a group` : tabs.tabs ? 'all in groups' : ''; $('#sort').hidden = tabs.tabs < 2; $('#sort').textContent = tabs.loose ? 'group my tabs' : 'sort again'; $('#back').hidden = !saved.undo; $('#stop').hidden = true; }
   $('#tally').hidden = now.length + old.length > 0; $('#days').hidden = !old.length; if (!old.length) $('#old').hidden = true; $('#days').textContent = `${$('#old').hidden ? 'show' : 'hide'} ${old.length} from other days`; $('#days').setAttribute('aria-expanded', !$('#old').hidden);
   if (!hush.size && ![...held].some(k => k[0] === 'd')) $('#balls').replaceChildren(...saved.trash.slice(0, 6).reverse().map((x, i) => { const b = el('i'); b.innerHTML = BALL; b.style.cssText = `left:${REST[i][0] * 100}%;top:${REST[i][1] * 100}%;rotate:${i * 67}deg;--c:${HEX[x.color] || HEX.grey}`; return b; }));
@@ -139,7 +143,7 @@ function fly(from, key) {
   const to = li.getBoundingClientRect(), copy = li.cloneNode(true); copy.removeAttribute('data-key'); copy.inert = true; Object.assign(copy.style, { position: 'fixed', left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', margin: 0, zIndex: 9 }); document.body.append(copy); li.style.opacity = 0;
   copy.animate([{ translate: `${from.left - to.left}px ${from.top - to.top}px` }, { translate: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.25,1)' }).finished.finally(() => { copy.remove(); li.style.opacity = ''; });
 }
-function add(name) { const x = { id: crypto.randomUUID(), name, at: Date.now() }; say(''); change(() => { saved.list = place(saved.list, x); }, { type: 'add', id: x.id, name }); $('#todo').scrollTop = 0; }
+function add(name) { if (grown) return void send({ type: 'tree:add', name }).then(r => say(r.error || `"${name}" is on your tree.`)); const x = { id: crypto.randomUUID(), name, at: Date.now() }; say(''); change(() => { saved.list = place(saved.list, x); }, { type: 'add', id: x.id, name }); $('#todo').scrollTop = 0; }
 function remove(li, x) { const next = after(li); editing = null; change(() => { saved.list = saved.list.filter(y => y.id !== x.id); }, { type: 'remove', id: x.id }); next(); }
 function edit(li, x) {
   const box = Object.assign(el('input'), { type: 'text', value: x.name, maxLength: 300 }), out = button('link', 'remove', 'remove', `remove ${x.name}`, li => { over = true; remove(li, x); }); let over = false; box.setAttribute('aria-label', 'change it'); editing = li.dataset.key;
@@ -258,6 +262,7 @@ $('#sort').onclick = async () => {
   checkAI(); say(r.error || (r.made ? `${r.shut?.closed || r.shut?.typed ? toldExtras(r.shut) + ' ' : ''}${r.same ? 'your tabs are already sorted.' : `made ${many(r.made, 'group')}.`}${r.note ? ` ${r.note}` : ''}` : r.stopped ? '' : r.note));
 };
 $('#stop').onclick = () => { $('#looseText').textContent = 'stopping...'; send({ type: 'stop' }); };
+$('#toTree').onclick = async () => { const r = await send({ type: 'tree:take' }); await refresh('saved'); say(r.error || `${r.moved === 1 ? 'it is' : `${r.moved} goals are`} on your tree now.`); };
 $('#back').onclick = async () => { const r = await send({ type: 'putBack' }); await refresh(); say(r.error || 'your tabs are back how they were.'); };
 $('#open').onclick = async () => { try { await chrome.action.openPopup(); } catch { say('click the sift icon next to the address bar.'); } };
 
@@ -266,7 +271,7 @@ let nano = null, busyAI = false, been = false, asked = 0;
 async function checkAI() {
   const c = await chrome.storage.local.get(['agreed', 'provider', 'apiKey', 'tip']), was = nano, wants = c.agreed === 2 && c.tip !== false && (c.provider === 'chrome' || ((c.provider || 'auto') === 'auto' && !c.apiKey)); clearTimeout(asked); if (busyAI) return;
   nano = wants ? await chromeAIStatus() : null;
-  tip = nano === 'unavailable' ? been ? { text: 'it\'s still off. switch on "on-device ai" in chrome\'s settings. if it isn\'t there, this computer may not have room for it (about 20 gb), and a claude key works too.', go: "open chrome's ai settings", key: true } : { text: "it only matches words right now, so names can be off. chrome's ai works out what each tab is for.", go: 'turn on the ai' }
+  tip = nano === 'unavailable' ? been ? { text: 'it\'s still off. switch on "on-device ai" in chrome\'s settings. if it isn\'t there, this computer may not have room for it (about 20 gb), and a claude key works too.', go: "open chrome's ai settings", key: true } : { text: "groups are named by the words in your tabs, so a name can be off. chrome has an ai of its own that's better at it.", go: 'turn on the ai' }
     : nano === 'downloadable' ? { text: "chrome's ai is free and stays on this computer. it downloads once, about 4 gb.", go: 'download it' } : nano === 'downloading' ? { text: "chrome's ai is downloading. it'll be ready in a few minutes." } : null;
   if (nano === 'downloading') asked = setTimeout(checkAI, 4000); render();
   if (nano === 'available' && was && was !== 'available') say("chrome's ai is ready. press sort again.");
@@ -313,4 +318,4 @@ $('#off').onclick = async e => { const on = !!e.currentTarget.dataset.on; await 
 // an extension can't switch its new tab page off, so when the board is off it hands the tab to chrome's own page
 const wanted = (await chrome.storage.local.get('newtab')).newtab !== false;
 if (!wanted && location.search !== '?open') { addEventListener('pageshow', e => e.persisted && location.reload()); chrome.tabs.update((await me()).id, { url: 'chrome://new-tab-page/' }); }
-else { showDate(); showOff(wanted); document.body.hidden = false; await refresh(); sites(); checkAI(); }
+else { showDate(); showOff(wanted); document.body.hidden = false; await isGrown(); await refresh(); sites(); checkAI(); }

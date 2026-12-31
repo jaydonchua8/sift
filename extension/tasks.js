@@ -16,10 +16,10 @@ const NOTCODE = /^(http|iso|rfc|usb|error|top|room|usd|est|pst|cst|gmt|utc|page|
 const codes = s => [...String(s).matchAll(/\b([A-Z]{2,5}|cs|math|phys|chem|econ|ece|stat|bio|eng|hist|psych|clcv)[ -]?(\d{3})\b/g)].filter(m => !NOTCODE.test(m[1])).map(m => `${m[1].toLowerCase()} ${m[2]}`);
 const works = s => [...String(s).toLowerCase().matchAll(/\b(homework|hw|assignment|problem set|pset|lab|mp|quiz|project|exam|midterm)\s*#?(\d{1,2})\b/g)].map(m => `${/^(homework|assignment|problem set|pset|hw)$/.test(m[1]) ? 'hw' : m[1]} ${m[2]}`);
 const plain = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').toLowerCase().replace(/_/g, ' ').replace(/\b([a-z])[-\u2010](?=[a-z]{3})/g, '$1_');   // p-value and t-test are one word each, written p_value in here
-const words = s => plain(s).match(/[a-z][a-z0-9+#_]*/g)?.filter(w => (w.length > 2 || w === 'ai') && !STOP.has(w)).map(stem).filter(w => w.length > 1 && !STOP.has(w)) || [];
+export const words = s => plain(s).match(/[a-z][a-z0-9+#_]*/g)?.filter(w => (w.length > 2 || w === 'ai') && !STOP.has(w)).map(stem).filter(w => w.length > 1 && !STOP.has(w)) || [];
 
 // words that turn up in titles about anything. two tabs sharing only one of these aren't about the same thing
-const COMMON = new Set(`design designer developer development engineer engineering software system data model product service team company business market school college university class course lecture teacher program programming code coding computer science tech technology application job work
+export const COMMON = new Set(`design designer developer development engineer engineering software system data model product service team company business market school college university class course lecture teacher program programming code coding computer science tech technology application job work
 career puzzle game music story book movie show season series channel review plan list note draft template script test practice study research report paper essay analysis summary idea option tip method process result issue problem solution fix error feature change order price cost
 budget money sale store shop food health house room city world country state group social public private personal general special simple quick fast full stack big small high low long short final source live real power light car phone picture style color office event member community
 customer support security account payment delivery location language build buy sell learning training tool kit pack set part level point rate score number size type kind case side line file folder report board card box pick choice piece place space area center local global national international american summer winter spring fall season
@@ -46,7 +46,7 @@ const NAMES = { job: 'job apps', hackathon: 'hackathon', trip: 'trip', apartment
 const EVERYONE = new Set(`google youtube github gitlab bitbucket reddit wikipedia amazon ebay etsy apple microsoft live office claude anthropic chatgpt openai perplexity x twitter facebook instagram linkedin tiktok snapchat pinterest discord slack
 notion medium substack stackoverflow stackexchange quora coursera udemy edx khanacademy quizlet chegg instructure gradescope prairielearn piazza campuswire overleaf dropbox figma canva miro vercel netlify atlassian trello asana zoom spotify netflix hulu disneyplus max twitch
 nytimes theverge cnn bbc yelp walmart target bestbuy ycombinator greenhouse lever ashbyhq myworkdayjobs joinhandshake workatastartup indeed glassdoor devpost leetcode archive gmail yahoo outlook jstor researchgate arxiv imdb fandom craigslist`.split(/\s+/));
-const site = h => { const p = h.split('.'); if (p.length < 2 || /\.(edu|gov|mil)(\.[a-z]{2})?$|\.ac\.[a-z]{2}$/.test(h)) return ''; const n = p.length > 2 && /^(co|com|net|org)$/.test(p.at(-2)) && p.at(-1).length === 2 ? 3 : 2; return EVERYONE.has(p.at(-n)) ? '' : p.slice(-n).join('.'); };   // docs.ctgt.ai -> ctgt.ai
+export const site = h => { const p = h.split('.'); if (p.length < 2 || /\.(edu|gov|mil)(\.[a-z]{2})?$|\.ac\.[a-z]{2}$/.test(h)) return ''; const n = p.length > 2 && /^(co|com|net|org)$/.test(p.at(-2)) && p.at(-1).length === 2 ? 3 : 2; return EVERYONE.has(p.at(-n)) ? '' : p.slice(-n).join('.'); };   // docs.ctgt.ai -> ctgt.ai
 // a page on github or a job board belongs to whoever is in its address. so does a small site's own page
 function owner(url) {
   let u; try { u = new URL(url); } catch { return []; } const h = u.hostname.replace(/^www\./, ''), p = u.pathname.split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch { return x; } });
@@ -168,6 +168,9 @@ function label(group, all, idf, used) {
   }
   const n = (top.find(free) || top[0] || group[0].title || 'tabs').toLowerCase(); return take((n.length > 28 ? n.slice(0, 29).replace(/\s+\S*$/, '') : n).slice(0, 28).trim());
 }
+
+// names for piles somebody else made. piles: lists of tab ids
+export function nameAll(piles, tabs) { const { ps, idf } = build(tabs), by = new Map(ps.map(p => [p.t.id, p])), used = new Set(); return piles.map(ids => label(ids.map(i => by.get(i)), ps, idf, used)); }
 
 // which of the groups a tab fits, or null. groups: [{name, tabs}]
 export function closest(tab, groups, sure = K.link) {

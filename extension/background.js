@@ -1,17 +1,18 @@
 import { ask, SYSTEM, EXAMPLE, buildPrompt, parseGroups, GENERIC, ROOM, BATCH, SORTED, PICKED } from './ai.js';
 import { guessTasks, closest } from './tasks.js';
 import { readPages, brief, site, clean } from './read.js';
-import { everyTab, isClaudes, busy, extras, ours } from './tabs.js';
+import { everyTab, isClaudes, busy, extras, ours, keep } from './tabs.js';
 import { closeExtras } from './extras.js';
 import { listGroups, jump, finish, restore, getTrash, editTrash, wait } from './done.js';
 import { load, wipe } from './vault.js';
 import { boardMessages, finishTask, pullBack } from './board.js';
 import { connectChat } from './connect.js';
 import { treeMessages, nowGroup, groupDone, getTree, editTree, plan } from './focus.js';
-import { grow } from './tree.js';
+import { grow, kids, change } from './tree.js';
+import { piles } from './open.js';
 
 for (const area of ['local', 'session']) chrome.storage[area].setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });   // only sift's own pages, never a script inside a website
-const COLORS = ['blue', 'red', 'green', 'orange', 'purple', 'pink', 'cyan', 'yellow'];   // grey is for "later"
+const COLORS = ['blue', 'red', 'green', 'orange', 'pink', 'cyan', 'yellow', 'purple'];   // grey is for "later"
 const DEFAULTS = { provider: 'auto', model: 'claude-haiku-5-5', auto: false, collapseOthers: false, extras: false };
 const getCfg = async () => ({ ...DEFAULTS, ...(await chrome.storage.local.get(Object.keys(DEFAULTS))), apiKey: await load('apiKey', '').catch(() => '') });
 // nothing is read until the person has seen what gets read and said ok in the popup. 2 is "ok to read pages", the older ok only covered titles
@@ -37,11 +38,11 @@ async function withAI(tabs, names, cfg) {
   }, cfg, SORTED);
 }
 
-async function propose(signal) {
+async function propose(signal, seen) {
   const cfg = { ...await getCfg(), signal }, extra = cfg.extras ? await extras() : [], skip = new Set(extra.map(t => t.id)), mine = await nowGroup(), open = (await everyTab()).filter(t => !skip.has(t.id) && (mine == null || t.groupId !== mine));   // the step you're on is left alone
   if (open.length < 2) return { groups: [], note: 'open a few more tabs first.' };
   say(`reading ${open.length} tabs...`);
-  const tabs = await readPages(open), byId = new Map(tabs.map(t => [t.id, t])), were = await named({}), names = [...new Set(were.map(g => g.title.toLowerCase()))];
+  const tabs = await readPages(open); if (seen) seen.tabs = tabs; const byId = new Map(tabs.map(t => [t.id, t])), were = await named({}), names = [...new Set(were.map(g => g.title.toLowerCase()))];
   let groups = null, provider = 'rules', note = '';
   if (cfg.provider !== 'rules') try {
     say('working out what each one is for...');
@@ -138,12 +139,16 @@ const work = now => job ??= (async () => {
     await chrome.storage.session.set({ ready: p }); badge('✓'); return p;
   } catch (e) { badge(''); if (signal.aborted) return { stopped: true }; throw e; } finally { clearInterval(awake); job = null; }
 })();
-// for people without claude: what's open says what they're doing. an ai adds the steps if there is one, otherwise the pages are the steps
+// for people without claude: what's open says what they're doing. an ai adds the steps if there is one
 async function growTabs() {
-  const p = await propose(new AbortController().signal), list = p.groups.filter(g => g.name !== 'later').slice(0, 8); if (!list.length) throw new Error("there isn't enough open to go on, so tell sift what you want to get done.");
-  if (p.provider !== 'rules') try { await plan(`These are the things I have open right now. Make each one a goal with steps.\n${list.map(g => `- ${g.name}${g.goal ? `: ${g.goal}` : ''}`).join('\n')}`); return { goals: list.length }; } catch {}
-  const step = x => (x.title || '').replace(/\s+[-|–—·]\s+[^-|–—·]{2,30}$/, '').slice(0, 60);   // without an ai, the pages themselves are the steps
-  await editTree(t => grow(t, list.map(g => ({ name: g.name, steps: g.tabs.map(step).filter(Boolean).slice(0, 5).map(name => ({ name })) })), null, true)); return { goals: list.length };
+  const seen = {}, p = await propose(new AbortController().signal, seen), none = "there isn't enough open to go on, so tell sift what you want to get done.", list = p.groups.filter(g => g.name !== 'later').slice(0, 8);
+  if (p.provider && p.provider !== 'rules' && list.length) try { await plan(`These are the things I have open right now. Make each one a goal with steps.\n${list.map(g => `- ${g.name}${g.goal ? `: ${g.goal}` : ''}`).join('\n')}`); return { goals: list.length }; } catch {}
+  // without an ai: what each pile is for, and the usual steps if there are any. its tabs wait with the first one, and come along when you start it
+  const goals = piles(seen.tabs || []); if (!goals.length) throw new Error(none);
+  await editTree(t => goals.reduce((t, g) => {
+    t = grow(t, [{ name: g.name, steps: g.steps.map(name => ({ name })) }], null, true); const goal = kids(t, null).find(x => x.name.toLowerCase() === g.name.toLowerCase()), first = goal && (kids(t, goal.id)[0] || goal);
+    return first ? change(t, first.id, () => ({ tabs: g.tabs.map(x => ({ url: keep(x.url), title: String(x.title || '').slice(0, 160) })) })) : t;
+  }, t)); return { goals: goals.length };
 }
 const state = async () => { const s = await chrome.storage.session.get(['ready', 'before']); return { thinking: !!job, ready: s.ready && Date.now() - s.ready.at < 10 * 60e3 ? s.ready : null, undo: !!s.before }; };
 const notNow = async () => { badge(''); await chrome.storage.session.remove('ready'); return {}; };
@@ -213,7 +218,7 @@ connectChat({ agreed, group: groups => apply(groups, false, true), undo: putBack
 // older versions remembered which group each site went in. that's sorting by site, so it's gone
 chrome.runtime.onInstalled.addListener(async ({ reason, previousVersion = '' }) => {
   const { restarted, chatUsed, newtab } = await chrome.storage.local.get(['restarted', 'chatUsed', 'newtab']), [big, small] = previousVersion.split('.').map(Number); chrome.storage.local.remove(['hints', 'lastRun', ...(restarted === chrome.runtime.getManifest().version ? ['restarted'] : [])]);
-  if (reason === 'install') chrome.tabs.create({ url: 'welcome.html' });   // says hey and shows them around
+  if (reason === 'install') { if (!(await chrome.storage.local.get('hey')).hey) chrome.tabs.create({ url: 'welcome.html' }); chrome.storage.local.set({ hey: true }); }   // says hey and shows them around, once
   else if (reason === 'update' && big === 0 && small < 12 && !chatUsed) chrome.tabs.create({ url: 'welcome.html#connect' });   // came from before claude could fill in the tree
   else if (restarted && newtab !== false) openBoard();   // starting over with new files closed its pages (see fresh.js)
 });
