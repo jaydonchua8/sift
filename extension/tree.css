@@ -39,7 +39,12 @@ header:has(#views){grid-template-columns:auto minmax(0,1fr) auto}
 #picture .leaf.at path{stroke:var(--c);stroke-width:2.4;animation:breathe 2.4s ease-in-out infinite}#picture .leaf.new path{stroke-dasharray:3 3;stroke-dashoffset:1.5}
 #picture .leaf:hover path,#picture .leaf:focus-visible path{stroke:var(--ink);stroke-width:2.4}#picture .leaf:focus{outline:0}
 @keyframes breathe{50%{fill:color-mix(in srgb,var(--c) 45%,var(--bg))}}
-#picture text{fill:var(--ink);font-size:13px;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;pointer-events:none}#picture text.why1{font-weight:650;font-size:14px}#picture text.dim{fill:var(--mute)}
+#picture text{fill:var(--ink);font-size:13px;text-anchor:middle;pointer-events:none}#picture text.why1{font-weight:650;font-size:14px}#picture text.dim{fill:var(--mute)}
+#picture .tag{fill:var(--bg);stroke:var(--line)}
+/* a touch of grace. see bloom.js */
+#picture .bed{pointer-events:none}#picture .opening .fl{animation:open .8s cubic-bezier(.3,1.55,.5,1) calc(.8s + var(--late)) both}@keyframes open{from{transform:scale(0) rotate(-80deg)}}
+#picture .pt{opacity:0;animation:fall 7s linear var(--late) 2}@keyframes fall{0%{opacity:0;transform:none}8%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx),620px) rotate(420deg)}}
+#picture text.grace{text-anchor:start;font-size:14px;fill:color-mix(in srgb,#ff5c93 60%,var(--ink))}#picture .opening .grace{animation:show .8s 2.4s both}@keyframes show{from{opacity:0}}
 #tipbox{position:absolute;z-index:3;max-width:240px;padding:7px 11px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13px;pointer-events:none;translate:-50% calc(-100% - 14px)}
 #picture .blank{place-self:center;max-width:34ch;color:var(--mute);line-height:24px;text-align:center}
 @media(max-width:800px){#treeview{gap:24px;grid-template-columns:minmax(280px,1fr) minmax(0,1fr)}}

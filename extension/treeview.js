@@ -6,6 +6,7 @@ import { $, el, HEX, still } from './toss.js';
 import { chromeAIStatus } from './ai.js';
 import { load, save } from './vault.js';
 import { BOTS, theBot, useBot, PLAN, invite } from './link.js';
+import { garden, falling } from './bloom.js';
 const send = m => chrome.runtime.sendMessage(m).catch(e => ({ error: e.message })), LIGHT = { ...HEX, green: '#2ea55a', blue: '#4a90f0', purple: '#a566e6', orange: '#e08328', pink: '#e2529d', cyan: '#1fa9b3', red: '#ea5a4f', yellow: '#cfa117', grey: '#8a8d92' };
 const mine = await chrome.tabs.getCurrent(), folded = new Set((await chrome.storage.local.get('folded')).folded || []); let t = { nodes: [], now: null, parked: [] }, last = null, typing = null;
 const note = text => { $('#treeNote').textContent = text || ''; clearTimeout(note.t); note.t = setTimeout(() => { $('#treeNote').textContent = ''; }, 12000); };
@@ -23,7 +24,7 @@ function drawNow() {
     const after = T.next(t, n.id); line(T.path(t, n.id).slice(0, -1).map(x => x.name).join('  ›  ') || 'right now', n.name, bar(button('btn main', 'done', () => done(n.id)), ...(n.tabs?.length ? [button('btn', 'open its tabs', () => start(n.id))] : []), button('link', 'take a break', () => act('pause'))));
     if (after) box.append(el('p', 'then', `then: ${after.name}`));
   } else if (!c.all) return;
-  else if (c.done === c.all) line(`all ${c.all} steps done`, 'you grew the whole tree.', el('p', 'then', 'add a goal whenever you want to grow another one.'));
+  else if (c.done === c.all) line(c.all === 1 ? 'all done' : `all ${c.all} steps done`, 'you grew the whole tree.', el('p', 'then', 'add a goal whenever you want to grow another one.'));
   else {
     const n = last?.next && T.node(t, last.next.id) && !T.node(t, last.next.id).done ? T.node(t, last.next.id) : T.next(t, null), won = last?.branches?.length;
     line(won ? `you finished ${last.branches.at(-1)}. next up` : T.path(t, n.id).slice(0, -1).map(x => x.name).join('  ›  ') || 'next up', n.name, bar(button('btn main', 'start', () => start(n.id))));
@@ -53,7 +54,7 @@ function edit(li, what, n) {
 }
 
 // ---- the picture. leaves are spread along the top in order, and every branch grows out of the one it belongs to ----
-const NS = 'http://www.w3.org/2000/svg', make = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; }; let lit = new Map();
+const NS = 'http://www.w3.org/2000/svg', make = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; }; let lit = new Map(), bloomed = false;
 const cut = (s, n) => s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
 const LEAF = 'M0 0C-10 -6 -10 -20 0 -29C10 -20 10 -6 0 0Z';   // its base is at 0 0, right where the stem stops. 29 long and 15 wide
 function picture() {
@@ -61,24 +62,37 @@ function picture() {
   const W = Math.max(320, fig.clientWidth), H = Math.max(320, fig.clientHeight), svg = make('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `your tree, ${T.count(t).done} of ${T.count(t).all} steps done` }), all = T.steps({ ...t, nodes: t.nodes.map(({ maybe, ...n }) => n) }), deep = Math.max(1, ...all.map(n => T.path(t, n.id).length)), spot = new Map(), big = Math.max(.62, Math.min(1.9, 26 / Math.sqrt(all.length) / 5)), side = Math.max(34, 30 * big + 4), top = side, base = H - 14, rise = (base - top) * .3;
   all.forEach((n, i) => { const f = all.length > 1 ? i / (all.length - 1) : .5, bow = Math.sin(f * Math.PI), far = T.path(t, n.id).length / deep; spot.set(n.id, [side + f * (W - side * 2), base - rise - (base - top - rise) * (.3 + .4 * bow + .3 * far) * (.86 + .14 * (i % 2)) * (.72 + .28 * bow)]); });
   const root = [W / 2, base - rise * .8], place = (id, level) => { const under = T.kids(t, id); for (const k of under) place(k.id, level + 1); if (id === null || spot.has(id)) return; const pts = under.map(k => spot.get(k.id)), x = pts.reduce((a, p) => a + p[0], 0) / pts.length, low = Math.max(...pts.map(p => p[1])), k = level / deep; spot.set(id, [root[0] + (x - root[0]) * (.45 + .5 * k), Math.min(low + (under.some(k => !T.kids(t, k.id).length) ? 80 : 30) + 10 / level, root[1] + (low - root[1]) * k * .9)]); }; place(null, 0);
-  const wood = make('g', {}), sap = make('g', {}), leaves = make('g', {}), words = make('g', {}), whole = T.count(t), size = n => Math.min(18, 3 + Math.sqrt(n) * 2.6), seen = new Map(), names = [], full = [];
+  const wood = make('g', {}), sap = make('g', {}), leaves = make('g', {}), words = make('g', {}), whole = T.count(t), size = n => Math.min(18, 3 + Math.sqrt(n) * 2.6), seen = new Map(), names = [], full = [], stems = [], forks = [], petal = big * .38;
   // limbs leave their fork early and then go nearly straight up, and forks sit well under their leaves, so a stem doesn't run behind the leaf next to it
   const limb = (key, [x0, y0], [x1, y1], w, c, share, faded) => { const b0 = `${x0 + (x1 - x0) * .15} ${y0 + (y1 - y0) * .4}`, b1 = `${x1 - (x1 - x0) * .1} ${y0 + (y1 - y0) * .35}`, d = faded ? `M${x1} ${y1}C${b1} ${b0} ${x0} ${y0}` : `M${x0} ${y0}C${b0} ${b1} ${x1} ${y1}`; const a = make('path', { d, class: 'wood', 'stroke-width': w }); if (faded) a.setAttribute('stroke-dasharray', '4 6'); wood.append(a); if (faded) return a;   // a faded one is drawn from its far end, so a whole dash always meets the leaf
     const b = make('path', { d, class: 'sap' + (share === 1 ? ' full' : ''), 'stroke-width': w, pathLength: 1, 'stroke-dasharray': '1 2' }); b.style.setProperty('--c', c); const was = still ? share : lit.get(key) ?? 0; b.style.strokeDashoffset = -(1 - was); b.style.opacity = share ? 1 : 0; sap.append(b); seen.set(key, share); if (was !== share) requestAnimationFrame(() => requestAnimationFrame(() => { b.style.strokeDashoffset = -(1 - share); })); return a; };
   limb('trunk', [W / 2, base], root, size(all.length) + 3, 'var(--ink)', whole.all ? whole.done / whole.all : 0);
   const go = (id, from) => { for (const n of T.kids(t, id)) {
     const p = spot.get(n.id), c = LIGHT[T.colorOf(t, n.id)], k = T.count(t, n.id), leaf = !T.kids(t, n.id).length, stem = limb(n.id, from, p, size(leaf ? 1 : T.steps(t, n.id).length || 1), c, n.maybe || !k.all ? 0 : k.done / k.all, n.maybe);
+    (leaf ? stems : forks).push(stem); full.push([...p, petal * (leaf ? 30 : 34), petal * (leaf ? 30 : 34)]);   // room for a flower, so nothing has to move when it blooms
     if (leaf) { const turn = Math.atan2((p[1] - from[1]) * .65, (p[0] - from[0]) * .1) + Math.PI / 2, up = [Math.sin(turn), -Math.cos(turn)], long = 14.5 * big, wide = 7.5 * big, g = make('g', { class: ['leaf', n.done && 'lit', n.id === t.now && 'at', n.maybe && 'new'].filter(Boolean).join(' '), transform: `translate(${p[0]} ${p[1]}) rotate(${(turn * 180 / Math.PI).toFixed(1)}) scale(${big.toFixed(2)})`, tabindex: 0, role: 'button', 'aria-label': `${n.name}${n.done ? ', done' : ''}` }); g.style.setProperty('--c', c); g.append(make('path', { d: LEAF, pathLength: 60 }));   // it points the way its stem is going when it stops
       full.push([p[0] + up[0] * long, p[1] + up[1] * long, Math.abs(up[0]) * long + Math.abs(up[1]) * wide, Math.abs(up[1]) * long + Math.abs(up[0]) * wide]);
       const show = () => { $('#tipbox')?.remove(); const b = el('div', '', `${n.name}${n.done ? ' (done)' : n.maybe ? ' (suggested)' : ''}`); b.id = 'tipbox'; b.style.left = Math.max(110, Math.min(W - 110, p[0])) + 'px'; b.style.top = Math.max(50, p[1] - 14) + 'px'; fig.append(b); }, hide = () => $('#tipbox')?.remove(), pick = () => { if (n.maybe) return act('accept', { id: n.id }); if (!n.done && n.id !== t.now) start(n.id); }; g.onpointerenter = g.onfocus = show; g.onpointerleave = g.onblur = hide; g.onclick = pick; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }; leaves.append(g); }
-    else { const level = T.path(t, n.id).length; if (level <= (all.length > 24 ? 1 : 2)) { const w = make('text', { class: level === 1 ? 'why1' : 'dim' }); w.textContent = cut(n.name, 30); words.append(w); names.push([w, stem, level === 1 ? 19 : 16, n.maybe]); } go(n.id, p); } } }; go(null, root);
+    else { const level = T.path(t, n.id).length; if (level <= (all.length > 24 ? 1 : 2)) { const w = make('text', { class: level === 1 ? 'why1' : 'dim' }); w.textContent = cut(n.name, 30); words.append(w); names.push([w, stem, level, n.maybe]); } go(n.id, p); } } }; go(null, root);
   svg.append(wood, sap, leaves, words); fig.replaceChildren(svg); lit = seen;
-  // a name goes right under its fork. if a leaf or another name is there, it slides down its branch until there's room. it never sits on one and never leaves the picture
-  for (const [w, stem, drop, faded] of names.sort((a, b) => b[2] - a[2])) {
-    const b = w.getBBox(), half = b.width / 2 + 3, high = b.height / 2, long = stem.getTotalLength(); let at = null;
-    for (let d = 0; d <= long * .6 && !at; d += 8) { const q = stem.getPointAtLength(faded ? d : long - d), me = [Math.max(half, Math.min(W - half, q.x)), q.y + drop + b.y + high, half, high]; if (full.every(o => Math.abs(o[0] - me[0]) >= o[2] + me[2] + 3 || Math.abs(o[1] - me[1]) >= o[3] + me[3] + 1)) at = me; }
-    if (at) { full.push(at); w.setAttribute('x', at[0]); w.setAttribute('y', at[1] - high - b.y); } else w.remove();
+  // a name goes beside its branch, just under the fork, on the outer side if there's room. it never sits on a branch, a leaf or another name, and never leaves the picture
+  for (const p of wood.children) for (let d = 0, long = p.getTotalLength(), fat = p.getAttribute('stroke-width') / 2 + 2; d <= long; d += 6) { const q = p.getPointAtLength(d); full.push([q.x, q.y, fat, fat, p]); }
+  const said = [];
+  for (const [w, stem, level, faded] of names.sort((a, b) => a[2] - b[2])) {
+    const b = w.getBBox(), half = b.width / 2, high = b.height / 2 - 1, long = stem.getTotalLength(), fat = stem.getAttribute('stroke-width') / 2 + 7; let at = null;
+    for (const room of [6, 0]) for (let d = 0; d <= long * .75 && !at; d += 6)   // first with some room around the branches next to it, then without
+      { const q = stem.getPointAtLength(faded ? d : long - d), out = q.x < W / 2 - 2 ? -1 : 1; for (const side of [out, -out]) for (const down of [high + 4, 0, -high]) { const me = [Math.max(half, Math.min(W - half, q.x + side * (half + fat))), q.y + down, half, high]; if (!at && full.every(o => { const more = o[4] && o[4] !== stem ? room : 0; return Math.abs(o[0] - me[0]) >= o[2] + me[2] + more || Math.abs(o[1] - me[1]) >= o[3] + me[3] + more; })) at = me; } }
+    if (!at && level === 1) {   // a goal always has its name. with no room beside the branch it hangs on it like a tag, further down if another name is in the way
+      const hang = d => { const q = stem.getPointAtLength(faded ? d : long - d); return [Math.max(half + 9, Math.min(W - half - 9, q.x)), q.y + petal * 34 + high + 6]; }; for (let d = 0; d <= long * .8 && !at; d += 4) { const me = hang(d); if (said.every(o => Math.abs(o[0] - me[0]) >= o[2] + half + 12 || Math.abs(o[1] - me[1]) >= o[3] + high + 9)) at = me; } at ??= hang(0);
+      words.insertBefore(make('rect', { class: 'tag', x: at[0] - half - 8, y: at[1] - high - 5, width: half * 2 + 16, height: high * 2 + 10, rx: high + 5 }), w);
+    }
+    if (at) { const me = [at[0], at[1], half + 6, high + 2]; full.push(me); said.push(me); w.setAttribute('x', at[0]); w.setAttribute('y', at[1] - b.y - b.height / 2); } else w.remove();
   }
+  // everything done: it blooms. the flowers only open once, and after that they're just there
+  if (whole.all && whole.done === whole.all && !t.nodes.some(n => n.maybe)) {
+    const bed = make('g', { class: 'bed' + (bloomed || still ? '' : ' opening') }), name = make('text', { class: 'grace', x: W / 2 + 20, y: base }), few = stems.filter((_, i) => i % Math.ceil(stems.length / 48) === 0); name.textContent = 'a touch of grace';
+    bed.innerHTML = garden(few, forks, petal) + (bloomed || still ? '' : falling([...few.keys()].sort((a, b) => a * 7 % few.length - b * 7 % few.length).map(i => { const q = few[i].getPointAtLength(few[i].getTotalLength()); return [Math.round(q.x), Math.round(q.y)]; }), [...said, [W / 2 + 74, base - 5, 60, 9]])); svg.insertBefore(bed, words); bed.append(name); bloomed = true;
+  } else bloomed = false;
 }
 let listed = !!(await chrome.storage.local.get('listed')).listed; $('#all').onclick = () => { listed = !listed; chrome.storage.local.set({ listed }); draw(); };
 async function draw() {

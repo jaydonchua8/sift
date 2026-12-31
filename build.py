@@ -22,7 +22,7 @@ pack(HERE + '/sift.zip'); pack(HERE + '/out/sift-store.zip', store=True)
 
 # the demo is the tour people see right after installing, with a few lines swapped
 shutil.copy(EXT + '/icons/128.png', HERE + '/icon.png')
-for f in ['welcome.css', 'welcome.js']: shutil.copy(f'{EXT}/{f}', f'{HERE}/{f}')
+for f in ['welcome.css', 'welcome.js', 'bloom.js']: shutil.copy(f'{EXT}/{f}', f'{HERE}/{f}')
 page = open(EXT + '/welcome.html').read()
 logo = re.search(r'<img src="(data:image/svg\+xml,[^"]+)"', open(HERE + '/install.html').read()).group(1)
 head = f'''<title>sift - demo</title>
@@ -31,7 +31,7 @@ head = f'''<title>sift - demo</title>
 <meta property="og:description" content="the chrome extension that gives your tabs purpose.">
 <meta property="og:image" content="{SITE}/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Interactive demo of Sift, the Chrome extension that gives your tabs purpose. A mascot says hey, then an arrow walks through one story: picking homework, cooking or a job search, growing a tree with three branches, doing the first step, getting distracted by instagram and saving it for later. It plays by itself if nobody clicks.">'''
+<meta name="claude:search" content="Interactive demo of Sift, the Chrome extension that gives your tabs purpose. A mascot says hey, then an arrow walks through one story: picking homework, cooking or a job search, growing a tree with three branches, doing the first step, getting distracted by instagram and saving it for later. You either click through it yourself or watch it as a one-minute video, and you can go back at any point. When every step is done, the tree blooms with cherry blossoms.">'''
 for a, b in [
     ('<title>sift - hey</title>', head),
     ('icons/32.png', 'icon.png'),
