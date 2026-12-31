@@ -44,11 +44,13 @@ h1{font-weight:500;font-size:clamp(27px,3.9vw,44px);line-height:1.04;letter-spac
 .watch #view .pill{pointer-events:none}.held *{animation-play-state:paused!important}
 /* on black, a thin rim keeps sift's hair from disappearing */
 #rim{opacity:0;transition:opacity .5s}.dark #rim{opacity:1}#home img{border-radius:12px;transition:box-shadow .5s}.dark #home img{box-shadow:0 0 0 1.5px rgb(255 255 255/.32)}
-/* everything done: the lights go out and the tree blooms */
+/* everything done: the lights go out, the tree turns to wood from the ground up, and every leaf turns into a flower */
 #win{transition:background .8s,color .5s}#strip{transition:opacity .4s,height .8s}#view{transition:height .8s,padding .8s,grid-template .8s}.night #win{background:transparent;color:#fff;overflow:visible}.night #strip{height:0;opacity:0}.night #view{grid-template:minmax(0,1fr)/minmax(0,0fr) minmax(0,1fr);gap:0;height:clamp(280px,calc(100vh - 262px),560px);padding:0 0 10px}.night #tree .nm{fill:#fff}
-.fl{transform:scale(0) rotate(-80deg);transition:transform .15s}.bloom .fl{transform:none;transition:transform .8s cubic-bezier(.3,1.55,.5,1) calc(.5s + var(--late))}
+.bk,.gr{fill:none;stroke-linecap:round;opacity:0;transition:opacity .15s}.bk{stroke:#9a5f3e;stroke-dasharray:1 1.2;stroke-dashoffset:1.05}.gr{stroke:#74432a}.bloom .bk{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .5s cubic-bezier(.35,.05,.6,.95) calc(.8s + var(--late)),opacity .05s calc(.8s + var(--late))}.bloom .gr{opacity:1;transition:opacity .5s calc(1.15s + var(--late))}
+.bloom .lf{transform:scale(0) rotate(70deg);transition:transform .3s ease-in calc(.7s + var(--late))}
+.fl{transform:scale(0) rotate(-80deg);transition:transform .15s}.bloom .fl{transform:none;transition:transform .8s cubic-bezier(.3,1.55,.5,1) calc(.85s + var(--late))}
 .pt{opacity:0}.bloom .pt{animation:fall 7s linear var(--late) infinite}@keyframes fall{0%{opacity:0;transform:none}8%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx),620px) rotate(420deg)}}
-.grace{font-weight:500;font-size:22px;fill:#ffd3e0;opacity:0;transition:opacity .2s}.bloom .grace{opacity:1;transition:opacity .8s 2s}
+.grace{font-weight:500;font-size:22px;fill:#ffd3e0;opacity:0;transition:opacity .2s}.bloom .grace{opacity:1;transition:opacity .8s 2.8s}
 #cursor{position:fixed;left:0;top:0;z-index:20;width:0;height:0;opacity:0;pointer-events:none;transition:opacity .25s}#cursor.on{opacity:1}#cursor svg{position:absolute;left:-6px;top:-4px;width:40px;height:40px;transition:scale .14s;transform-origin:20% 15%}#cursor.tap svg{scale:.82}
 #cursor span{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:4px solid var(--ink);opacity:0}#cursor.tap span{animation:ring .7s ease-out}@keyframes ring{0%{opacity:.75;transform:scale(.3)}100%{opacity:0;transform:scale(1.25)}}
 @media(max-width:1120px){#home:not([hidden])~main{padding-top:84px}}

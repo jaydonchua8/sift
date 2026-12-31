@@ -23,7 +23,7 @@ put(tree, 'text', { class: 'soon', x: 310, y: 536, 'text-anchor': 'middle' }).te
 const leaves = TIPS.map(([x, y, r], i) => { const l = put(put(tree, 'g', { transform: `translate(${x} ${y}) rotate(${r})` }), 'g', { class: 'lf' }); l.style.transitionDelay = 1.4 + i * .05 + 's'; put(l, 'path', { d: 'M0 -1C-32 -19 -30 -57 0 -81C30 -57 32 -19 0 -1Z' }); return l; });   // starts just inside the round end of its stem: no gap, and nothing pokes in
 const bed = put(tree, 'g', { class: 'bed' }), names = NAMES.map(([x, y, side], i) => { const t = put(tree, 'text', { class: 'nm', x, y, 'text-anchor': side }); t.style.setProperty('--late', 1.2 + i * .12 + 's'); return t; });
 const light = n => { leaves.forEach((l, i) => { if (i < n) l.style.transitionDelay = '0s'; l.classList.toggle('on', i < n); }); [...sap.children].forEach((p, i) => p.classList.toggle('on', i > 3 ? i - 4 < n : n >= (i ? i * 4 : 12))); };   // sap is the trunk, 3 branches, 12 stems. a branch fills in when its 4 leaves are lit
-put(tree, 'text', { class: 'grace', x: 336, y: 576 }).textContent = 'a touch of grace';   // justina's name for the flowers
+put(tree, 'text', { class: 'grace', x: 336, y: 576 }).textContent = 'a touch of grace';
 let seen = '', me, PLAN, STEPS, kit; const choose = g => { me = g; PLAN = [g, ...GOALS.filter(x => x !== g)]; STEPS = PLAN.flatMap(p => p.steps.map(name => ({ why: p.goal, name }))); kit = {}; seen = ''; $('#work').textContent = g.tab; names.forEach((t, i) => { t.textContent = PLAN[i].goal; }); }; choose(GOALS[0]);
 
 // ---- the arrow that shows you where to click ----
@@ -88,7 +88,7 @@ function show(what) {
 const BOTH = ['work', 'stray']; let kept = false;   // kept: they said they need instagram right now
 function stage(ch, { bg = BLUE, see = 'tree', up = [], lit = 0, grown = true, sure = grown, run = false, bloom = false } = {}) {
   paint(bg); page(ch); if (grown && !tree.classList.contains('grown')) leaves.forEach((l, i) => { l.style.transitionDelay = 1.4 + i * .05 + 's'; });
-  for (const [name, on] of Object.entries({ grown, sure, run, bloom })) tree.classList.toggle(name, on); document.body.classList.toggle('night', bloom); light(lit);
+  for (const [name, on] of Object.entries({ grown, sure, run, bloom })) tree.classList.toggle(name, on); document.body.classList.toggle('night', bloom); light(lit); if (bloom) for (const l of leaves) l.style.transitionDelay = '';   // each leaf goes when its flower comes
   for (const n of BOTH) if (up.includes(n)) bring(tabs[n]); else if (!tabs[n].classList.contains('bye')) drop(tabs[n]); show(see);
 }
 const SCENES = [
@@ -137,7 +137,7 @@ const SCENES = [
 async function play(i, again = false) { const me = ++turn; left(); rest(); hold(false); scene = i; next.classList.toggle('off', mode === 'try'); if (await SCENES[i].go(again) && me === turn) i + 1 < SCENES.length ? play(i + 1) : finish(); }
 const hold = on => { paused = on; next.textContent = mode === 'watch' ? on ? 'play' : 'pause' : 'next'; document.body.classList.toggle('held', on); };
 const visible = on => { for (const x of ['#go', '#win', '#end', '#skip', '#nav']) $(x).hidden = !on.includes(x); };
-let planted = false; const plant = async () => { if (planted) return; planted = true; const b = await import('./bloom.js'), limbs = [...wood.children]; bed.innerHTML = b.garden(limbs.slice(4), limbs.slice(1, 4)) + b.falling([4, 11, 0, 5, 10, 1, 9, 2].map(i => TIPS[i]), [[136, 425, 75, 20], [392, 318, 75, 20], [484, 425, 75, 20], [440, 568, 106, 18]]); };   // the boxes are the three names and the words at the bottom
+let planted = false; const plant = async () => { if (planted) return; planted = true; const b = await import('./bloom.js'), limbs = [...wood.children], c = b.cherry(limbs.map((p, i) => [p, i ? i < 4 ? 1 : 2 : 0, i ? i < 4 ? 'fork' : 'leaf' : ''])); c.late.forEach((s, i) => leaves[i].style.setProperty('--late', s.toFixed(2) + 's')); bed.innerHTML = c.html + b.falling([4, 11, 0, 5, 10, 1, 9, 2].map(i => TIPS[i]), [[136, 425, 75, 20], [392, 318, 75, 20], [484, 425, 75, 20], [440, 568, 106, 18]]); };   // the boxes are the three names and the words at the bottom
 function begin(how) { mode = how; ended = false; document.body.classList.remove('hey'); document.body.classList.toggle('watch', how === 'watch'); $('#back').classList.remove('off'); visible(['#win', '#skip', '#nav']); scrollTo(0, 0); plant().catch(() => {}); play(0); }
 function hey() {
   turn++; left(); rest(); mode = ''; ended = false; hold(false); paint('#ff6a26'); document.body.classList.remove('night', 'watch'); document.body.classList.add('hey'); visible(['#go']); talk('hey!', here ? "i'm sift. thanks for getting me." : "i'm sift. want to see how it works?"); const me = turn;

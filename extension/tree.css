@@ -42,9 +42,12 @@ header:has(#views){grid-template-columns:auto minmax(0,1fr) auto}
 #picture text{fill:var(--ink);font-size:13px;text-anchor:middle;pointer-events:none}#picture text.why1{font-weight:650;font-size:14px}#picture text.dim{fill:var(--mute)}
 #picture .tag{fill:var(--bg);stroke:var(--line)}
 /* a touch of grace. see bloom.js */
-#picture .bed{pointer-events:none}#picture .opening .fl{animation:open .8s cubic-bezier(.3,1.55,.5,1) calc(.8s + var(--late)) both}@keyframes open{from{transform:scale(0) rotate(-80deg)}}
+#picture .bed{pointer-events:none}#picture .bk,#picture .gr{fill:none;stroke-linecap:round}#picture .bk{stroke:#9a5f3e;stroke-dasharray:1 1.2}#picture .gr{stroke:#74432a}#picture .wooden .leaf path,#picture .wooden .sap{display:none}#picture .wooden .leaf{cursor:default}#picture .leaf circle{fill:transparent}#picture .leaf:focus-visible circle{stroke:var(--ink);stroke-width:1.2}
+/* the first time: the colors hold for a moment, wood climbs up from the ground, and each leaf turns into its flower as it gets there */
+#picture .opening .sap{display:inline;animation:gone .5s 2.6s both}#picture .opening .leaf path{display:inline;animation:wilt .3s ease-in calc(1s + var(--late)) both}#picture .opening .bk{animation:grow .5s cubic-bezier(.35,.05,.6,.95) calc(1.1s + var(--late)) both}#picture .opening .gr{animation:show .5s calc(1.45s + var(--late)) both}#picture .opening .fl{animation:open .8s cubic-bezier(.3,1.55,.5,1) calc(1.15s + var(--late)) both}
+@keyframes grow{0%{stroke-dashoffset:1.05;opacity:0}5%{opacity:1}100%{stroke-dashoffset:0}}@keyframes wilt{to{transform:scale(0) rotate(70deg)}}@keyframes gone{to{opacity:0}}@keyframes open{from{transform:scale(0) rotate(-80deg)}}
 #picture .pt{opacity:0;animation:fall 7s linear var(--late) 2}@keyframes fall{0%{opacity:0;transform:none}8%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx),620px) rotate(420deg)}}
-#picture text.grace{text-anchor:start;font-size:14px;fill:color-mix(in srgb,#ff5c93 60%,var(--ink))}#picture .opening .grace{animation:show .8s 2.4s both}@keyframes show{from{opacity:0}}
+#picture text.grace{text-anchor:start;font-size:14px;fill:color-mix(in srgb,#ff5c93 60%,var(--ink))}#picture .opening .grace{animation:show .8s 3.2s both}@keyframes show{from{opacity:0}}
 #tipbox{position:absolute;z-index:3;max-width:240px;padding:7px 11px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13px;pointer-events:none;translate:-50% calc(-100% - 14px)}
 #picture .blank{place-self:center;max-width:34ch;color:var(--mute);line-height:24px;text-align:center}
 @media(max-width:800px){#treeview{gap:24px;grid-template-columns:minmax(280px,1fr) minmax(0,1fr)}}

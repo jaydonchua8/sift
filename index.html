@@ -7,7 +7,7 @@
 <meta property="og:description" content="the chrome extension that gives your tabs purpose.">
 <meta property="og:image" content="https://jaydonchua8.github.io/sift/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Home page of Sift, the Chrome extension that gives your tabs purpose. A black seed drops and becomes the dot in a giant name while leaves blow around it. Scrolling glides through five pages, from orange to peach, blue and black. A tree with three branches, homework, cooking and job search, grows in a white card, an instagram tab gets put away for later, and on the last page the whole tree lights up orange on black.">
+<meta name="claude:search" content="Home page of Sift, the Chrome extension that gives your tabs purpose. A black seed drops and becomes the dot in a giant name while leaves blow around it. Scrolling glides through five pages, from orange to peach, blue and black. A tree with three branches, homework, cooking and job search, grows in a white card, an instagram tab gets put away for later, and on the last page the whole tree lights up orange on black, turns to wood and blooms like a cherry tree.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:light;--ink:#141210;--hot:#ff6a26;--f:"Host Grotesk",-apple-system,"Helvetica Neue","Segoe UI",sans-serif}
@@ -40,12 +40,14 @@ h1,h2{text-wrap:balance;font-weight:500;font-size:clamp(34px,3.7vw,60px);line-he
 #pages{position:fixed;left:24px;right:24px;bottom:8px;z-index:30;display:flex;gap:6px;transition:opacity .5s}#pages button{flex:1;height:28px;padding:0}
 #pages span{display:block;height:5px;border-radius:9px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;transition:scale .2s}#pages button:hover span{scale:1 1.6}#pages i{display:block;height:100%;border-radius:9px;background:currentColor;transform-origin:0 50%}
 @media(max-width:899px){.r .w{display:none}nav{top:14px;left:18px;right:18px}#logo svg{width:40px;height:40px}nav .pill{min-height:42px;padding:0 18px}#pages{left:18px;right:18px}h1,h2{font-size:clamp(27px,8.1vw,48px)}.r{font-size:17px}}
-/* everything lit: then it blooms. the same flowers as in the tour and in sift itself (extension/bloom.js) */
+/* everything lit: then it turns to wood from the ground up, and every leaf turns into a flower. the same as in the tour and in sift itself (extension/bloom.js) */
 #bloom{position:fixed;left:0;top:0;width:1px;height:1px;overflow:visible;z-index:9;pointer-events:none}
-.fl{transform:scale(0) rotate(-80deg);transition:transform .15s}.bloomed .fl{transform:none;transition:transform .8s cubic-bezier(.3,1.55,.5,1) var(--late)}
+.bk,.gr{fill:none;stroke-linecap:round;opacity:0;transition:opacity .15s}.bk{stroke:#9a5f3e;stroke-dasharray:1 1.2;stroke-dashoffset:1.05}.gr{stroke:#74432a}.bloomed .bk{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .5s cubic-bezier(.35,.05,.6,.95) calc(.35s + var(--late)),opacity .05s calc(.35s + var(--late))}.bloomed .gr{opacity:1;transition:opacity .5s calc(.7s + var(--late))}
+.leaf svg{transition:transform .2s}.bloomed .leaf svg{transform:scale(0) rotate(70deg);transition:transform .3s ease-in calc(.25s + var(--late))}
+.fl{transform:scale(0) rotate(-80deg);transition:transform .15s}.bloomed .fl{transform:none;transition:transform .8s cubic-bezier(.3,1.55,.5,1) calc(.4s + var(--late))}
 .pt{opacity:0}.bloomed .pt{animation:fall 7s linear var(--late) infinite}@keyframes fall{0%{opacity:0;transform:none}8%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx),620px) rotate(420deg)}}
-#grace{position:fixed;z-index:12;left:calc(50% + 28px);bottom:47px;font-size:16px;color:#ffd3e0;opacity:0;pointer-events:none;transition:opacity .15s}.bloomed #grace{opacity:1;transition:opacity .8s 1.6s}@media(max-width:899px){#grace{left:calc(50% + 20px);font-size:14.5px}}
-@media(prefers-reduced-motion:reduce){.fl,#grace{transition:none!important}.pt{animation:none!important}}
+#grace{position:fixed;z-index:12;left:calc(50% + 28px);bottom:47px;font-size:16px;color:#ffd3e0;opacity:0;pointer-events:none;transition:opacity .15s}.bloomed #grace{opacity:1;transition:opacity .8s 2.4s}@media(max-width:899px){#grace{left:calc(50% + 20px);font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){.fl,.bk,.gr,.leaf svg,#grace{transition:none!important}.pt{animation:none!important}}
 </style></head><body>
 <div id="bg"></div><div id="dots" aria-hidden="true"></div>
 <nav><button id="logo" type="button" title="home" aria-label="sift, back to the start"><svg viewBox="0 0 92 92"><rect width="92" height="92" rx="24" fill="#141210"/><path d="M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z" fill="#fff"/><rect id="rim" x="1.5" y="1.5" width="89" height="89" rx="22.5" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3" opacity="0"/><g id="eyes"><ellipse cx="38" cy="48" rx="4.8" ry="7.6" fill="#141210"/><ellipse cx="55" cy="48" rx="4.8" ry="7.6" fill="#141210"/></g></svg></button><button class="pill" id="add" type="button">add to chrome</button></nav>
@@ -60,7 +62,7 @@ h1,h2{text-wrap:balance;font-weight:500;font-size:clamp(34px,3.7vw,60px);line-he
 <h2 class="t" data-p="1" data-s="l">say what you need to do.</h2><div class="t r" data-p="1" data-s="r">sift asks your chatbot to break it into small steps. nothing counts until you say so.</div>
 <h2 class="t" data-p="2" data-s="l">do one step at a time.</h2><div class="t r" data-p="2" data-s="r">your step stays next to every page you open, so you don't lose track. finish it and its leaf lights up.</div>
 <h2 class="t" data-p="3" data-s="l">clutter gets put away.</h2><div class="t r" data-p="3" data-s="r">say you open instagram during homework. sift asks if you need it right now. if not, the tab gets saved for later and closed.<span class="w"> when you finish a step, its tabs close too.</span></div>
-<h2 class="t" data-p="4" data-s="l">finish every step and the whole tree lights up.</h2><div class="t r" data-p="4" data-s="r">it's free. connect claude, chatgpt or gemini and it plans the steps for you. no chatbot? it still works.<br><button class="pill" id="add2" type="button">add to chrome</button><p class="note"><a href="tour.html">see how it works</a> · <a href="privacy.html">privacy</a></p></div>
+<h2 class="t" data-p="4" data-s="l">finish every step and the whole tree blooms.</h2><div class="t r" data-p="4" data-s="r">it's free. connect claude, chatgpt or gemini and it plans the steps for you. no chatbot? it still works.<br><button class="pill" id="add2" type="button">add to chrome</button><p class="note"><a href="tour.html">see how it works</a> · <a href="privacy.html">privacy</a></p></div>
 <div id="pages"></div>
 <script>{
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],L=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t),spring=t=>1+2.7*(t-1)**3+1.7*(t-1)**2,rnd=i=>{const x=Math.sin(i*127.1+3.3)*43758.5453;return x-Math.floor(x)};
@@ -71,7 +73,7 @@ const JOIN=[300,400],LIMB=[[138,290],[300,214],[462,290]],SPOT=[[[22,336,-84],[1
 const bend=([a,b],[x,y])=>`M${a} ${b}C${a+(x-a)*.12} ${b+(y-b)*.6} ${x-(x-a)*.2} ${y+(b-y)*.42} ${x} ${y}`;
 const WOOD=[[`M300 560C303 505 296 455 ${JOIN}`,19,0,.34],...LIMB.map((l,i)=>[bend(JOIN,l),11,.31,.62]),...SPOT.map((s,i)=>[bend(LIMB[i>>2],s),5,.6+i%4*.02,.92+i%4*.02])];
 $('#tree').innerHTML='<g>'+WOOD.map(w=>`<path d="${w[0]}" stroke-width="${w[1]}" pathLength="1"/>`).join('')+WOOD.map(w=>`<path class="lit" d="${w[0]}" stroke-width="${w[1]}" pathLength="1"/>`).join('')+NAMES.map(([n,x,y,a])=>`<text x="${x}" y="${y}" text-anchor="${a}">${n}</text>`).join('')+'</g>';const wood=all('#tree path:not(.lit)'),sap=all('#tree .lit'),names=all('#tree text'),bough=$('#tree g'),bed=$('#bloom g');
-import('./bloom.js').then(b=>{bed.innerHTML=b.garden(wood.slice(4),wood.slice(1,4))+b.falling([[215,150],[572,300],[28,300],[262,110],[590,230],[60,200],[470,150]],[...names.map(t=>{const r=t.getBBox();return[r.x+r.width/2,r.y+r.height/2,r.width/2+6,r.height/2]}),[405,540,95,22]])}).catch(()=>{});
+import('./bloom.js').then(b=>{const c=b.cherry(wood.map((w,i)=>[w,i?i<4?1:2:0,i?i<4?'fork':'leaf':'']));c.late.forEach((s,i)=>leaves[i].e.style.setProperty('--late',s.toFixed(2)+'s'));bed.innerHTML=c.html+b.falling([[215,150],[572,300],[28,300],[262,110],[590,230],[60,200],[470,150]],[...names.map(t=>{const r=t.getBBox();return[r.x+r.width/2,r.y+r.height/2,r.width/2+6,r.height/2]}),[405,540,95,22]])}).catch(()=>{});
 const TINT=['#141210','#fff','#ffc4a0'],leaves=[...Array(34)].map((_,i)=>({i,e:make('leaf','<svg><path d="M0 -1C-29 -17 -28 -53 0 -75C28 -53 29 -17 0 -1Z"/></svg>'),at:SPOT[i],x:rnd(i+1),y:rnd(i+50),sp:.5+rnd(i+90)*.8,k:.42+rnd(i+20)*.34,ox:0,oy:0,vx:0,vy:0}));
 for(const l of leaves)l.path=l.e.querySelector('path');
 // ---- the giant name. the dot on the i is the seed ----
