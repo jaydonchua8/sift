@@ -100,16 +100,23 @@ let soon = 0; const keepUp = () => { soon ||= setTimeout(async () => { soon = 0;
 
 // ---- filling in the tree with chrome's ai or your own key ----
 const PLAN = `You turn what somebody wants to get done into a tree of steps.
-- The top is why they're doing it, 2 to 4 words, like "make money" or "do well in school". Put wants with the same reason together.
-- Under it, the things to do, close to their own words.
-- Under each, 2 to 6 steps in the order to do them. Each takes one sitting and starts with a verb. Under 8 words. Only what's really needed.
+- Each thing they want is a task, in their own words. Don't add tasks they didn't mention.
+- "why" is what the tasks are for, 2 to 4 words, like "make money". Put tasks together only when they clearly share a reason. If a task stands alone, its why is its own name.
+- Under each task, 2 to 5 steps in the order to do them. Each takes one sitting, starts with a verb and is under 8 words. Say exactly what to open, write, send or buy, like "open the assignment" or "email 3 professors". Never a vague one like "reflect", "identify goals" or "celebrate".
 - Never make up facts, names or dates they didn't give.
 Reply with JSON only: {"goals":[{"why":"...","tasks":[{"name":"...","steps":["..."]}]}]}`;
 const str = { type: 'string' }, list = items => ({ type: 'array', items }), obj = p => ({ type: 'object', properties: p, required: Object.keys(p), additionalProperties: false }), SHAPE = obj({ goals: list(obj({ why: str, tasks: list(obj({ name: str, steps: list(str) })) })) });
+const ids = async () => new Set((await getTree()).nodes.map(n => n.id));
+// what's already open goes with the new goal it's clearly for. it waits with that goal's first step, and nothing moves until you start it
+async function bringTabs(was) {
+  if ((await chrome.storage.local.get('agreed')).agreed !== 2) return; const t = await getTree(), goals = T.kids(t, null).filter(g => !was.has(g.id)).slice(0, 20), taken = new Set(t.nodes.flatMap(n => n.tabs || []).map(x => pageKey(x.url))), loose = (await everyTab()).filter(x => x.groupId === -1 && web(x.url) && !x.incognito && !taken.has(pageKey(x.url))).slice(0, 80); if (!goals.length || !loose.length) return;
+  const all = t.nodes, leaf = id => { const k = all.filter(n => n.in === id); return k.length ? leaf(k[0].id) : id; }, mine = new Map(); for (const x of await readPages(loose)) { const g = goals.find(g => { const r = judge(T.path(t, leaf(g.id)).map(n => n.name), x); return r.is === 'fits' && !r.guess; }); if (g) { const to = leaf(g.id); mine.set(to, [...mine.get(to) || [], { url: keep(x.url), title: String(x.title || '').slice(0, 160) }]); } }
+  if (mine.size) await editTree(t => ({ ...t, nodes: t.nodes.map(n => mine.has(n.id) ? { ...n, tabs: [...n.tabs || [], ...mine.get(n.id)].slice(-60) } : n) }));
+}
 export async function plan(text) {
-  text = String(text || '').trim().slice(0, 12000); if (!text) throw new Error('write what you want to get done first'); const cfg = { provider: 'auto', model: 'claude-haiku-5-5', ...await chrome.storage.local.get(['provider', 'model']), apiKey: await load('apiKey', '').catch(() => '') };
+  text = String(text || '').trim().slice(0, 12000); if (!text) throw new Error('write what you want to get done first'); const cfg = { provider: 'auto', model: 'claude-haiku-5-5', ...await chrome.storage.local.get(['provider', 'model']), apiKey: await load('apiKey', '').catch(() => ''), signal: AbortSignal.timeout(25000) };   // the built-in model can take a minute on a slow computer, and nobody waits that long
   const r = await ask(PLAN, async (who, say) => { const got = JSON.parse((await say([{ role: 'user', content: `What they want to get done:\n${text}` }], 60)).match(/\{[\s\S]*\}/)?.[0] || 'null'); if (!Array.isArray(got?.goals) || !got.goals.length) throw new Error("the ai's answer didn't make sense. try again."); return { goals: got.goals }; }, cfg, SHAPE);
-  const each = x => Array.isArray(x) ? x : []; await editTree(t => T.grow(t, r.goals.map(g => ({ name: g?.why, steps: each(g?.tasks).map(k => ({ name: k?.name, steps: each(k?.steps).map(name => ({ name })) })) })), null, true)); return { by: r.provider };
+  const each = x => Array.isArray(x) ? x : []; const was = await ids(), step = k => ({ name: k?.name, steps: each(k?.steps).map(name => ({ name })) }); await editTree(t => T.grow(t, r.goals.map(g => { const tasks = each(g?.tasks); return tasks.length === 1 ? step(tasks[0]) : { name: g?.why, steps: tasks.map(step) }; }), null, true)); await bringTabs(was).catch(() => {}); return { by: r.provider };   // a reason with one thing under it is only one more name to read
 }
 
 // into the group called later, folded
@@ -124,7 +131,7 @@ export function treeMessages(m, from, send) {
     add: () => editTree(t => T.add(t, m.name, m.in ?? null, { id: m.id })), rename: () => editTree(t => T.tidy(m.name) ? T.change(t, m.id, () => ({ name: T.tidy(m.name) })) : T.remove(t, m.id)), remove: () => editTree(t => T.remove(t, m.id)), move: () => editTree(t => T.move(t, m.id, m.by)),
     accept: () => editTree(t => m.id ? T.accept(t, m.id) : T.acceptAll(t)), reject: () => editTree(t => T.reject(t, m.id)), paste: async () => { const got = T.parse(m.text); if (!got.length) throw new Error("i couldn't find a list in that"); await editTree(t => T.grow(t, got, null, true)); }, plan: () => plan(m.text),
     // a few quick things, just the way they typed them, have nothing to look over
-    starter: async () => { const got = starter(m.text); if (got.care) return { care: CARE }; if (!got.list.length) throw new Error('write what you want to get done first'); await editTree(t => T.grow(t, got.list, null, got.made > 0 || got.list.some(g => g.steps.length))); await chrome.storage.session.set({ unsure: got.said }); return { goals: got.list.length }; },
+    starter: async () => { const got = starter(m.text); if (got.care) return { care: CARE }; if (!got.list.length) throw new Error('write what you want to get done first'); const was = await ids(); await editTree(t => T.grow(t, got.list, null, got.made > 0 || got.list.some(g => g.steps.length))); await bringTabs(was).catch(() => {}); await chrome.storage.session.set({ unsure: got.said }); return { goals: got.list.length }; },
     // what you typed, piece by piece, for what it missed. i: add that one, nothing: you've seen it
     unsure: async () => { const { unsure = [] } = await chrome.storage.session.get('unsure'), x = unsure[m.i]; if (x?.name && !x.on) { const got = starter(x.name), some = got.list?.length ? got.list : [{ name: x.name, steps: [] }]; await editTree(t => T.grow(t, some, null, got.made > 0 || t.nodes.some(n => n.maybe))); x.on = true; } await chrome.storage.session.set({ unsure: x ? unsure : [] }); return {}; },
     // the forest is saved first, so a tree can't get lost on the way

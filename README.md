@@ -4,13 +4,13 @@
 
 [![Sift](share.png)](https://jaydonchua8.github.io/sift/)
 
-Say what you want to get done. Sift breaks it into small steps, shows you one at a time, and clears away the tabs you don't need.
+Stay on one task, and Sift handles the tabs. Tell it what you need to get done. It keeps the tabs for that together and puts the rest away for later.
 
 [Website](https://jaydonchua8.github.io/sift/) · [Try it in your browser](https://jaydonchua8.github.io/sift/play.html) · [Watch the demo](https://jaydonchua8.github.io/sift/tour.html) · [Install it](https://jaydonchua8.github.io/sift/install.html) · [Invite a friend](https://jaydonchua8.github.io/sift/invite.html) · [Privacy](https://jaydonchua8.github.io/sift/privacy.html)
 
 ## How it works
 
-1. **Say what you need to do.** Type it however you want, and Sift gives you steps to start from. Connect Claude, ChatGPT or Gemini and it plans them around you. Or let Sift start from the tabs you have open.
+1. **Say what you need to do.** Type it however you want, and Sift gives you steps to start from. Tabs you already have open go with the goal they're for. Connect Claude, ChatGPT or Gemini and it plans them around you. Or let Sift start from the tabs you have open.
 2. **Your plan is a tree.** Branches are goals and leaves are steps. Each leaf lights up when you finish its step.
 3. **One step at a time.** The step you're on stays beside every page you open, along with why you're doing it.
 4. **Clutter gets put away.** What you open goes with your step. If it looks like something else, Sift asks if you need it right now. If you don't, it saves it for later, or for the goal it belongs to. Finishing a step closes its tabs, except the doc you're writing in and anything half typed.

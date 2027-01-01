@@ -20,6 +20,7 @@
   <div id="views" role="group" aria-label="what to show"><button type="button" data-view="tree">tree</button><button type="button" data-view="tabs">tabs</button><button type="button" data-view="forest" hidden>forest</button></div>
 </header>
 <div id="treeview" hidden>
+  <section id="setup" hidden aria-live="polite"></section>
   <div class="left">
     <section id="now" aria-live="polite"></section>
     <div id="maybe" hidden><h2>here's your plan</h2><p></p><button class="btn main" id="yes" type="button">add them all</button><button class="link" id="no" type="button">throw them out</button><button class="link" id="leftout" type="button" hidden>see what i left out</button></div>
@@ -30,21 +31,15 @@
     <button class="link" id="planner" type="button" aria-expanded="false" aria-controls="plan">plan something new</button>
     <div id="plan" hidden>
       <label for="wants">what do you want to get done?</label>
-      <textarea id="wants" rows="4" maxlength="12000" placeholder="math hw due friday&#10;cook something besides ramen&#10;find a summer job"></textarea>
+      <p class="lede">you get a few small steps. the tabs you open for a step stay with it, and close when it's done.</p>
+      <textarea id="wants" rows="4" maxlength="12000" placeholder="math hw due friday&#10;cook something besides ramen&#10;apply to 3 jobs"></textarea>
       <div class="bar"><button class="btn main" id="askClaude" type="button">plan it with claude</button><button class="link" id="fill" type="button">make it without claude</button><button class="link" id="fromTabs" type="button">use my open tabs</button></div>
-      <div id="hook" hidden>
-        <p><b>connect claude once</b></p>
-        <div class="bar" id="which" role="group" aria-label="pick your chatbot"><button class="link" type="button" data-bot="claude">claude</button><button class="link" type="button" data-bot="chatgpt">chatgpt</button><button class="link" type="button" data-bot="gemini">gemini</button></div>
-        <ol id="hookSteps" hidden></ol>
-        <label id="codeBox">invite code <input id="code" type="text" maxlength="60" placeholder="sift-xxxxxx-xxxxxx" autocomplete="off" spellcheck="false"></label>
-        <button class="btn" id="hookGo" type="button">connect claude</button>
-        <p class="then">claude will see your goals, to-dos, group names and tab titles, through sift's server. never page text or addresses.</p>
-      </div>
       <p class="say" role="status"></p>
     </div></div>
     <p class="say" id="treeNote" role="status"></p>
   </div>
   <figure id="picture" class="tree"></figure>
+  <div id="help"><button class="link" id="bots" type="button"></button><button class="link" id="around" type="button">show me around</button></div>
 </div>
 <section id="forest" hidden aria-labelledby="hForest"><div class="top"><h2 id="hForest">your forest</h2><p></p></div><ul id="row"></ul></section>
 <main>

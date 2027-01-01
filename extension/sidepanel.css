@@ -15,3 +15,5 @@ h2{margin-bottom:6px;font-size:14px;font-weight:650}h2 span{color:var(--mute);fo
 .tab{display:flex;align-items:center;gap:9px;width:100%;min-height:30px;font-size:14px}.tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab:hover span{text-decoration:underline;text-underline-offset:3px}
 #open li,#parked li{display:flex;align-items:center;gap:10px}#open .tab,#parked .tab{flex:1}#open li .link,#parked li .link{flex:none;opacity:0;font-size:13px;transition:opacity .12s}:is(#open,#parked) li:is(:hover,:focus-within) .link{opacity:1}@media(hover:none){#open li .link,#parked li .link{opacity:1}}#put{color:var(--mute);font-size:14px}#put .link{color:var(--ink);text-decoration:underline;text-underline-offset:4px}img{flex:none;width:16px;height:16px;border-radius:3px}
 #say{color:var(--mute);font-size:14px}#say:empty{display:none}
+
+.hint{margin:-6px 0 14px;color:var(--mute);font-size:14px}body.guiding>:not(#guide){display:none}

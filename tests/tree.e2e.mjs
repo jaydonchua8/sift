@@ -7,7 +7,7 @@ let c=await go(),sw=c.serviceWorkers()[0]||await c.waitForEvent('serviceworker')
 await sw.evaluate(()=>chrome.storage.local.set({agreed:2}));
 const board=async()=>{const p=await c.newPage();await p.goto(`chrome-extension://${id}/newtab.html`);await w(700);return p};let p=await board();
 assert(await p.isVisible('#treeview'));await p.screenshot({path:'/tmp/s0.png'});ok('empty tree');
-await p.fill('#wants',`Here you go:
+if(await p.isVisible('#setup'))await p.click('text="i don\'t use one"');await p.fill('#wants',`Here you go:
 \`\`\`
 - make money
   - library application

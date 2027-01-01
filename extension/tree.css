@@ -72,18 +72,26 @@ header:has(#views){grid-template-columns:auto minmax(0,1fr) auto}
 @media(max-width:700px){#forest{min-height:max(420px,calc(100vh - 262px))}#row{margin:0 -24px}#treeview{grid-template-columns:1fr}#picture{height:420px}[data-mode=planted] #picture{order:-1}header:has(#views){grid-template-columns:1fr}#views{justify-self:start}}
 @media(prefers-reduced-motion:reduce){.plot .tree{transition:none}.tree *{animation:none!important;transition:none!important}}
 
-#hook{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px}#hook ol{margin:0;padding-left:20px;display:grid;gap:3px;line-height:22px}#plan .btn{justify-self:start}#plan #byHand{justify-self:start;font-size:13px}#hand{display:grid;gap:8px}
-
-#codeBox{display:block;margin:10px 0;font-size:13px;color:var(--mute)}#codeBox[hidden]{display:none}#code{display:block;width:100%;height:38px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
-
 /* the page shows one thing: a question, a plan to look over, or the step you're on */
 body:has(:is(#treeview,#forest):not([hidden]))>header{padding:28px 0 20px}body:has(:is(#treeview,#forest):not([hidden])) h1{font-size:22px;line-height:32px;letter-spacing:-.03em}
 .left .btn.main{height:46px;padding:0 24px;border-radius:99px;font-size:16px}#all{align-self:flex-start}
 [data-mode=step] .left{justify-content:center}[data-mode=step] .left:has(#outline:not([hidden])){justify-content:flex-start}
-:is([data-mode=fresh],[data-mode=maybe]) :is(#now,#all,#goal,#planner){display:none}
+:is([data-mode=fresh],[data-mode=maybe],[data-mode=setup]) :is(#now,#all,#goal,#planner){display:none}
 [data-mode=fresh]#treeview{grid-template-columns:minmax(0,600px);justify-content:center;align-content:center;padding-bottom:12vh}[data-mode=fresh] :is(#picture,#branches){display:none}[data-mode=fresh] #outline{overflow:visible}
 [data-mode=fresh] #plan{gap:14px;margin:0;padding:0;border:0}[data-mode=fresh] #plan label[for]{font-size:clamp(30px,7.4vw,42px);line-height:1.05;letter-spacing:-.045em;text-wrap:balance;background:var(--bg)}[data-mode=fresh] #wants{field-sizing:content;resize:none;min-height:122px;max-height:42vh;padding:16px 18px;border-radius:16px;background:var(--bg);font-size:20px;line-height:1.45}
 
-#hook #which button[aria-pressed=true]{font-weight:600;text-decoration:underline;text-underline-offset:4px}
-#hookSteps{margin:10px 0;padding-left:1.3em;display:grid;gap:6px}
-#hookSteps[hidden]{display:none}
+/* a step's tabs */
+.has{margin-top:22px;font-size:14px}.has b{display:block;margin-bottom:4px;font-size:13px;font-weight:650}.has p{color:var(--mute);line-height:22px}.has button{display:flex;align-items:center;gap:9px;width:100%;min-height:30px}.has button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.has button:hover span{text-decoration:underline;text-underline-offset:3px}.has img,.sites img{flex:none;width:16px;height:16px;border-radius:3px}
+.sites{flex:none;display:inline-flex;gap:4px;align-items:center;height:24px}.then .sites{height:auto;margin-right:8px;vertical-align:-3px}.then.tight{margin-top:2px}
+.guess>.n1 .do{opacity:1}.bin{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;color:var(--mute)}.bin:hover{color:var(--ink);background:var(--soft)}.bin svg{width:16px;fill:none;stroke:currentcolor;stroke-width:1.300;stroke-linecap:round;stroke-linejoin:round}
+.busy .say::after{content:"";display:block;width:180px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,var(--line) 0 30%,var(--ink) 50%,var(--line) 70%) 0/300% 100%;animation:busy 1.300s linear infinite}@keyframes busy{from{background-position:100%}to{background-position:-50%}}
+/* setting up a chatbot, and the two links that are always there */
+.lede{color:var(--mute);font-size:16px;line-height:1.45;max-width:46ch;text-wrap:pretty;background:var(--bg)}#plan .lede{display:none}[data-mode=fresh] #plan .lede{display:block;margin-top:-4px}
+[data-mode=setup]#treeview{grid-template-columns:minmax(0,560px);justify-content:center;align-content:center;padding-bottom:12vh}[data-mode=setup] :is(.left,#picture){display:none}
+#setup{display:grid;gap:18px;justify-items:start}#setup h2{height:auto;margin:0;font-size:clamp(30px,7.4vw,42px);line-height:1.05;letter-spacing:-.045em;white-space:normal;overflow:visible;background:var(--bg)}#setup h2+.lede{margin-top:-6px}
+.which{display:flex;flex-wrap:wrap;gap:10px}.which .btn{height:52px;padding:0 22px;border-radius:14px;font-size:16px}.which [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#codeBox{font-size:13px;color:var(--mute);background:var(--bg)}#code{display:block;width:min(280px,80vw);height:44px;margin-top:4px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:15px;text-transform:none}#code:focus{border-color:var(--ink)}#setup .btn.main,.guide .btn.main{height:46px;padding:0 24px;border-radius:99px;font-size:16px}.small{color:var(--mute);font-size:13px;max-width:52ch;background:var(--bg)}
+#treeview{position:relative}#help{position:absolute;left:0;bottom:14px;display:flex;flex-wrap:wrap;gap:4px 20px}#help .link{background:var(--bg);font-size:13px}[data-mode=planted] #help,[data-mode=setup] #help{display:none}[data-mode=fresh] #help{left:50%;translate:-50%}.left{padding-bottom:34px}
+/* showing you around */
+.coach{position:fixed;z-index:20;width:min(290px,100vw - 24px);padding:16px 18px;border-radius:16px;background:#ff6a26;color:#141210;animation:show .2s}.coach b{display:block;font-size:17px;letter-spacing:-.02em}.coach p{margin:3px 0 12px;font-size:14px;line-height:1.45}.coach .btn{height:34px;border-color:#141210;background:#141210;color:#fff}.coach .bar{justify-content:space-between;font-size:13px}#now.shown,#picture.shown{outline:2px solid #ff6a26;outline-offset:10px;border-radius:12px}.btn.shown{box-shadow:0 0 0 4px var(--bg),0 0 0 6px #ff6a26}
+@media(max-width:700px){#help{position:static}}@media(prefers-reduced-motion:reduce){.busy .say::after,.coach{animation:none}}

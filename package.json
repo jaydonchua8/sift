@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "python3 build.py",
-    "test": "node tests/tree.test.mjs && node tests/fit.test.mjs && node tests/start.e2e.mjs && node tests/drift.e2e.mjs && node tests/monkey.e2e.mjs && node tests/tree.e2e.mjs && node tests/forest.e2e.mjs && node tests/play.e2e.mjs && node tests/tour.e2e.mjs && node tests/update.e2e.mjs && node tests/site.e2e.mjs"
+    "test": "node tests/tree.test.mjs && node tests/fit.test.mjs && node tests/first.e2e.mjs && node tests/start.e2e.mjs && node tests/drift.e2e.mjs && node tests/monkey.e2e.mjs && node tests/tree.e2e.mjs && node tests/forest.e2e.mjs && node tests/play.e2e.mjs && node tests/tour.e2e.mjs && node tests/update.e2e.mjs && node tests/site.e2e.mjs"
   },
   "devDependencies": {
     "playwright": "^1.63.0"

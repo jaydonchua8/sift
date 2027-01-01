@@ -6,9 +6,9 @@ const pill = (text, cls = '') => { const b = el('button', 'pill ' + cls, text); 
 
 // ---- three goals, four steps each. all of them are on the tree, and the one they pick goes first ----
 const GOALS = [
-  { goal: 'homework', typed: 'math hw due friday', steps: ['watch the lecture', 'do problems 1 to 5', 'check my answers', 'turn it in'], tab: 'math lecture', board: ['2x + 6 = 14', '2x = 8', 'x = 4'], doing: 'you open your math lecture.', thing: 'your homework', back: 'your lecture', did: 'lecture over?' },
+  { goal: 'math hw', typed: 'math hw due friday', steps: ['watch the lecture', 'do problems 1 to 5', 'check my answers', 'turn it in'], tab: 'math lecture', board: ['2x + 6 = 14', '2x = 8', 'x = 4'], doing: 'you open your math lecture.', thing: 'your homework', back: 'your lecture', did: 'lecture over?' },
   { goal: 'cooking', typed: 'cook something besides ramen', steps: ['pick a recipe', 'write a shopping list', 'buy the ingredients', 'cook it'], tab: 'easy dinner recipes', page: [['', 'fried rice', ', 15 min'], ['', 'tomato pasta', ', 20 min'], ['', 'chicken tacos', ', 25 min'], ['', 'veggie curry', ', 30 min']], doing: 'you open some recipes.', thing: 'dinner', back: 'your recipes', did: 'picked one?' },
-  { goal: 'job search', typed: 'find a summer job', steps: ['update my resume', 'find 5 openings', 'apply to all 5', 'practice interviews'], tab: 'my resume', doing: 'you open your resume.', thing: 'your resume', back: 'your resume', did: 'resume done?' },
+  { goal: 'job apps', typed: 'apply to 3 jobs', steps: ['update my resume', 'find 3 openings', 'apply to the first one', 'apply to the other 2'], tab: 'my resume', doing: 'you open your resume.', thing: 'your resume', back: 'your resume', did: 'resume done?' },
 ], AWAY = 'instagram';
 
 // ---- the tree. a branch is a goal and a leaf is a step. each spot is x, y and the way it points, in degrees from straight up ----
@@ -101,13 +101,13 @@ const SCENES = [
     if (still || again) box.textContent = text; else { if (await read(450)) return; for (const c of text) { box.textContent += c; if (await read(c === '\n' ? 260 : 34)) return; } } box.classList.remove('now'); plan.disabled = false; return press(plan, 700);
   } },
   { ch: 2, go(again) {   // it becomes a tree
-    stage(2, { bg: PEACH, sure: false }); talk('it breaks into small steps.', 'each branch is a goal, each leaf is a step. connect claude, chatgpt or gemini and they\'re planned around you.'); const all = pill('add them all'); side(list(), all); return press(all, again ? 900 : 2600);
+    stage(2, { bg: PEACH, sure: false }); talk('it breaks into small steps.', 'each branch is something to get done, each leaf is a step. sift writes them, and you change what you want.'); const all = pill('add them all'); side(list(), all); return press(all, again ? 900 : 2600);
   } },
   { ch: 3, go() {   // one step
     stage(3); talk('now do one step at a time.', 'just this one. the rest can wait.'); const start = pill('start'); card(0, start); return press(start, 1200);
   } },
   { ch: 3, go() {
-    stage(3, { see: 'work', up: ['work'] }); card(0, doing()); talk(me.doing, 'your step stays next to it, so you remember what you came to do.'); return onward(2600);
+    stage(3, { see: 'work', up: ['work'] }); card(0, doing()); talk(me.doing, 'that tab goes with this step now. anything else you open for it does too.'); return onward(2600);
   } },
   { ch: 3, go() {   // you get distracted. first what you did, then what sift does about it
     stage(3, { see: 'stray', up: BOTH }); card(0, doing()); talk('then you get bored.', `so you open ${AWAY}. it has nothing to do with ${me.thing}.`); return onward(2400);
@@ -131,7 +131,7 @@ const SCENES = [
     for (let i = 2; i < 12; i++) { light(i); [STEPS[i].why, STEPS[i].name, `${i} of 12 done`].forEach((x, j) => { bits[j].textContent = x; }); if (i === 2) side(...bits); if (await read(i % 4 ? 330 - i * 10 : 460)) return; } light(12); return !await read(800);
   } },
   { ch: 5, go() {   // and then it blooms
-    stage(5, { bg: INK, lit: 12, bloom: true }); side(); talk('finish everything, and it blooms.', '12 of 12 steps done. then you grow another one.'); return onward(3400, 7000);
+    stage(5, { bg: INK, lit: 12, bloom: true }); side(); talk('finish your steps, and it blooms.', '12 of 12 done. then you grow another one.'); return onward(3400, 7000);
   } },
 ];
 async function play(i, again = false) { const me = ++turn; left(); rest(); hold(false); scene = i; next.classList.toggle('off', mode === 'try'); if (await SCENES[i].go(again) && me === turn) i + 1 < SCENES.length ? play(i + 1) : finish(); }
@@ -167,18 +167,18 @@ async function ok(end) {
 async function last(end, gone) {
   const { BOTS, theBot, useBot, FIRST, invite } = await import('./link.js'), send = m => chrome.runtime.sendMessage(m).catch(e => ({ error: e.message }));
   const me = await chrome.tabs.getCurrent(), home = () => { location.href = 'newtab.html?open'; }, words = (cls, t) => el('p', cls, t), link = (t, run) => { const b = el('button', 'text', t); b.type = 'button'; b.onclick = run; return b; };
-  await chrome.storage.local.set({ view: 'tree', newtab: true }); const { agreed } = await chrome.storage.local.get('agreed'); if (gone()) return;
+  await chrome.storage.local.set({ view: 'tree', newtab: true }); const set = setup => chrome.storage.local.set({ setup }); const { agreed } = await chrome.storage.local.get('agreed'); if (gone()) return;
   if (agreed !== 2) { talk('ok. come back whenever.', ''); const open = pill('open my tree'); open.onclick = home; return end.replaceChildren(open); }
   const note = words('bad', ''), oops = r => { note.textContent = r?.error || ''; return !!r?.error; }; note.setAttribute('role', 'status');
   let done = false; const grown = async () => { if (done) return; done = true; await chrome.tabs.update(me.id, { active: true }).catch(() => {}); home(); };
   const fromTabs = async e => { const b = e?.currentTarget; if (b) { b.disabled = true; b.textContent = 'reading your tabs...'; } const r = await send({ type: 'growTabs' }); if (!oops(r)) return grown(); if (gone()) return; type(r.error); };
   // no chatbot, no problem: they say what they want, and get steps to start from
-  const type = why => {
-    talk('what do you want to get done?', typeof why === 'string' ? why : "one thing or ten, however you want."); const box = Object.assign(el('textarea'), { id: 'wants', rows: 4, maxLength: 12000, placeholder: 'math hw due friday\ncook something besides ramen\nfind a summer job' }), go = pill('make my tree'); box.setAttribute('aria-label', 'what do you want to get done?');
+  const type = why => { set('none');
+    talk('what do you want to get done?', typeof why === 'string' ? why : "one thing or ten, however you want."); const box = Object.assign(el('textarea'), { id: 'wants', rows: 4, maxLength: 12000, placeholder: 'math hw due friday\ncook something besides ramen\napply to 3 jobs' }), go = pill('make my tree'); box.setAttribute('aria-label', 'what do you want to get done?');
     go.onclick = async () => { if (!box.value.trim()) return box.focus(); go.disabled = true; const r = await send({ type: 'tree:starter', text: box.value }); go.disabled = false; note.className = r?.care ? 'small' : 'bad'; if (r?.care) { note.textContent = r.care; return; } if (!oops(r)) grown(); }; box.onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go.click(); } }; note.textContent = ''; end.replaceChildren(box, row(go, link('use my open tabs instead', fromTabs)), note); box.focus();
   };
   const watch = () => chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.tree) grown(); });
-  let bot = await theBot(); const plan = async () => { watch(); if (!BOTS[bot].fills) await navigator.clipboard.writeText(FIRST).catch(() => {}); chrome.tabs.create({ url: BOTS[bot].ask(FIRST) }); talk(BOTS[bot].fills ? `press send in ${bot}.` : `paste into ${bot} and send.`, `${BOTS[bot].fills ? '' : 'the words are already copied. '}if it asks to use sift, say yes. your tree shows up here by itself.`); end.replaceChildren(row(link(`open ${bot} again`, () => chrome.tabs.create({ url: BOTS[bot].ask(FIRST) })), link('do it without a chatbot', type)), note); };
+  let bot = await theBot(); const plan = async () => { set(bot); watch(); if (!BOTS[bot].fills) await navigator.clipboard.writeText(FIRST).catch(() => {}); chrome.tabs.create({ url: BOTS[bot].ask(FIRST) }); talk(BOTS[bot].fills ? `press send in ${bot}.` : `paste into ${bot} and send.`, `${BOTS[bot].fills ? '' : 'the words are already copied. '}if it asks to use sift, say yes. your tree shows up here by itself.`); end.replaceChildren(row(link(`open ${bot} again`, () => chrome.tabs.create({ url: BOTS[bot].ask(FIRST) })), link('do it without a chatbot', type)), note); };
   const was = await send({ type: 'chatState' }); if (gone()) return; if (was.used) return plan();
   talk("let's grow your tree.", 'pick the chatbot you already use. it fills in the steps from what you have open and what it knows about you.');
   const code = Object.assign(el('input'), { id: 'code', type: 'text', maxLength: 60, placeholder: 'invite code', autocomplete: 'off', spellcheck: false, value: await invite() }), go = pill('connect ' + bot), which = row(...Object.keys(BOTS).map(n => { const b = pill(n, n === bot ? '' : 'soft'); b.dataset.bot = n; b.setAttribute('aria-pressed', n === bot); b.onclick = async () => { bot = n; await useBot(n); for (const x of which.children) { x.classList.toggle('soft', x !== b); x.setAttribute('aria-pressed', x === b); } go.textContent = 'connect ' + n; }; return b; })); which.id = 'which'; which.setAttribute('role', 'group'); which.setAttribute('aria-label', 'pick your chatbot'); code.setAttribute('aria-label', 'invite code'); code.hidden = was.on || !!code.value;

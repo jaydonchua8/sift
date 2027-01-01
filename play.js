@@ -96,7 +96,7 @@ $('#grown').onclick = async () => {
 $('#over').onclick = async () => { try { localStorage.removeItem('sift-play'); } catch {} await local.clear(); history.replaceState(null, '', location.pathname); location.reload(); };
 
 // ---- start it: the background first, then the page and the panel, the same order chrome does it in ----
-const background = window.chrome = chromeFor('background', 'background.js'); await local.set({ agreed: 2, provider: 'rules', newtab: true, chatUsed: 1 });
+const background = window.chrome = chromeFor('background', 'background.js'); await local.set({ agreed: 2, provider: 'rules', newtab: true, chatUsed: 1, setup: 'claude' });
 const pageChrome = chromeFor('page', 'newtab.html'), panelChrome = chromeFor('panel', 'sidepanel.html'); window.chromes = { page: pageChrome, panel: panelChrome };
 await import(EXT + 'background.js'); const { getTree: read } = await import(EXT + 'focus-read.js'); panel = !!(await read()).now; show(); hint(); changed.addListener(c => c.tree && hint()); for (const e of [made, removed]) e.addListener(() => hint());
 $('#page').src = 'play/newtab.html?open' + (location.hash === '#forest' ? '#forest' : ''); if (location.hash === '#forest') history.replaceState(null, '', location.pathname); $('#side').src = 'play/sidepanel.html'; document.body.dataset.ready = 1;
