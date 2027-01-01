@@ -26,6 +26,14 @@ Your goals and tabs stay on your computer unless you connect a chatbot or add yo
 
 To update, run `git pull` and open a new tab. Sift sees the new files and restarts itself.
 
+## How well it knows what belongs
+
+Two sets of everyday tabs were written separately from the code: 80 steps, the 407 tabs those steps needed, and 120 distractions. On both sets Sift caught 96.6% of the distractions. It stopped people on 3.4% and 2.5% of the tabs they needed. It used to just match words. That caught over 99% of distractions, but it also stopped people on 67.2% and 31.5% of the tabs they needed.
+
+Both sets showed me things to fix, so they aren't untouched test data, and real tabs will be messier. It's still bad at telling your own goals apart. A tab for a different goal got into the step 35% and 24% of the time.
+
+To get the numbers yourself, run `node tests/fit/score.mjs ./tabs2.mjs` and the same with `./tabs3.mjs`. The first block is the old word matching and the second is what ships now.
+
 ## What's in here
 
 | Where | What |
