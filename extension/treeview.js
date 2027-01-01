@@ -6,11 +6,13 @@ import { $, el, icon, still } from './toss.js';
 import { guide, look as guideLook } from './setup.js';
 import { chromeAIStatus } from './ai.js';
 import { load, save } from './vault.js';
-import { BOTS, theBot, useBot, PLAN, invite } from './link.js';
+import { BOTS, theBot, useBot, PLAN } from './link.js';
 import { paint, snapshot, LIGHT } from './paint.js';
 import { KINDS } from './bloom.js';
 import { needed, askOk, allow } from './ok.js';
 import { BLIND } from './tabs.js';
+import { examples } from './examples.js';
+$('#wants').placeholder = examples();
 const send = m => chrome.runtime.sendMessage(m).catch(e => ({ error: e.message }));
 const mine = await chrome.tabs.getCurrent(), folded = new Set((await chrome.storage.local.get('folded')).folded || []); let t = { nodes: [], now: null, parked: [] }, last = null, typing = null, forest = [], old = null, asked = false;   // old: the finished tree you're looking back at
 // one line under everything else, and a way back when there is one
@@ -147,18 +149,18 @@ $('#askClaude').onclick = async () => {
 };
 // ---- the first thing anybody sees: which chatbot, or none. it's also where the link at the bottom goes ----
 async function setUp(first = false) {
-  setting = first ? 'first' : true; hideTour(); guideLook(); const box = $('#setup'), say = el('p', 'say'), code = Object.assign(el('input'), { id: 'code', type: 'text', maxLength: 60, placeholder: 'sift-xxxxxx-xxxxxx', autocomplete: 'off', spellcheck: false }), label = el('label', '', 'invite code'), which = el('div', 'which'), go = button('btn main', '', null), again = ready, finish = async to => { ready = to; await chrome.storage.local.set({ setup: to }); await chrome.storage.session.remove('guide'); setting = false; await isLinked(); await draw(); const had = await load('wants', ''); if (had && !$('#wants').value) $('#wants').value = had; if (!$('#plan').hidden) $('#wants').focus(); };
-  label.append(code); label.id = 'codeBox'; say.setAttribute('role', 'status'); which.setAttribute('role', 'group'); which.setAttribute('aria-label', 'pick your chatbot'); const name = () => { go.textContent = `connect ${bot}`; for (const b of which.children) b.setAttribute('aria-pressed', b.dataset.bot === bot); };
+  setting = first ? 'first' : true; hideTour(); guideLook(); const box = $('#setup'), say = el('p', 'say'), which = el('div', 'which'), go = button('btn main', '', null), again = ready, finish = async to => { ready = to; await chrome.storage.local.set({ setup: to }); await chrome.storage.session.remove('guide'); setting = false; await isLinked(); await draw(); const had = await load('wants', ''); if (had && !$('#wants').value) $('#wants').value = had; if (!$('#plan').hidden) $('#wants').focus(); };
+  say.setAttribute('role', 'status'); which.setAttribute('role', 'group'); which.setAttribute('aria-label', 'pick your chatbot'); const name = () => { go.textContent = `connect ${bot}`; for (const b of which.children) b.setAttribute('aria-pressed', b.dataset.bot === bot); };
   which.append(...Object.keys(BOTS).map(n => { const b = button('btn', n, async () => { bot = n; await useBot(n); name(); nameBot(); }); b.dataset.bot = n; return b; })); name();
   go.onclick = async () => {
-    say.textContent = ''; if (!label.hidden && !code.value.trim()) { say.textContent = 'paste the code you got with sift first. no code? you can do this later.'; return code.focus(); }
-    go.disabled = true; let c = await send({ type: 'chatOn', code: code.value }); if (needed(c)) c = await askOk() ? await send({ type: 'chatOn', code: code.value }) : {}; go.disabled = false; if (!c.link) { if (c.error) { say.textContent = c.error; label.hidden = false; if (c.full) code.value = ''; } return; }
+    say.textContent = '';
+    go.disabled = true; let c = await send({ type: 'chatOn' }); if (needed(c)) c = await askOk() ? await send({ type: 'chatOn' }) : {}; go.disabled = false; if (!c.link) { if (c.error) say.textContent = c.error; return; }
     linked = true; await navigator.clipboard.writeText(c.link).catch(() => {}); const url = BOTS[bot].add(c.link), open = () => chrome.tabs.create({ url }), back = () => finish(bot); await chrome.storage.session.set({ guide: { bot, url, at: Date.now() } }); chrome.sidePanel?.open({ windowId: mine.windowId }).catch(() => {});
     box.replaceChildren(el('h2', '', `now in the ${bot} tab.`), guide(bot, { done: back, again: open })); open();
   };
   const bar = el('div', 'bar'); bar.append(go, button('link', again ? 'go back' : "i don't use one", () => finish(again || 'none')));
-  box.replaceChildren(el('h2', '', 'which chatbot do you use?'), el('p', 'lede', 'it writes your steps using what it already knows about you. you can also skip this and use sift without one.'), which, label, bar, say, el('p', 'small', "it sees your goals, to-dos, group names and tab titles, through sift's server. never page text or addresses."));
-  const c = await send({ type: 'chatState' }); code.value = await invite(); label.hidden = !!c.on || !!code.value; if ($('#treeview').dataset.mode !== 'setup') draw();
+  box.replaceChildren(el('h2', '', 'which chatbot do you use?'), el('p', 'lede', 'it writes your steps using what it already knows about you. you can also skip this and use sift without one.'), which, bar, say, el('p', 'small', "it sees your goals, to-dos, group names and tab titles, through sift's server. never page text or addresses."));
+  if ($('#treeview').dataset.mode !== 'setup') draw();
 }
 $('#bots').onclick = () => setUp(); chrome.storage.onChanged.addListener((c, area) => { if (area === 'session' && c.guide && !c.guide.newValue && setting && $('#setup .guide')) { ready = bot; setting = false; chrome.storage.local.set({ setup: bot }); isLinked().then(draw); } });   // they finished it in the side panel
 // ---- a short walk around your own tree, once. it points at things and never covers them, and a click anywhere else ends it ----

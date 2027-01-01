@@ -165,7 +165,7 @@ async function ok(end) {
 }
 // then straight to a tree. claude fills it in, or their open tabs do
 async function last(end, gone) {
-  const { BOTS, theBot, useBot, FIRST, invite } = await import('./link.js'), send = m => chrome.runtime.sendMessage(m).catch(e => ({ error: e.message }));
+  const { BOTS, theBot, useBot, FIRST } = await import('./link.js'), send = m => chrome.runtime.sendMessage(m).catch(e => ({ error: e.message }));
   const me = await chrome.tabs.getCurrent(), home = () => { location.href = 'newtab.html?open'; }, words = (cls, t) => el('p', cls, t), link = (t, run) => { const b = el('button', 'text', t); b.type = 'button'; b.onclick = run; return b; };
   await chrome.storage.local.set({ view: 'tree', newtab: true }); const set = setup => chrome.storage.local.set({ setup }); const { agreed } = await chrome.storage.local.get('agreed'); if (gone()) return;
   if (agreed !== 2) { talk('ok. come back whenever.', ''); const open = pill('open my tree'); open.onclick = home; return end.replaceChildren(open); }
@@ -173,21 +173,20 @@ async function last(end, gone) {
   let done = false; const grown = async () => { if (done) return; done = true; await chrome.tabs.update(me.id, { active: true }).catch(() => {}); home(); };
   const fromTabs = async e => { const b = e?.currentTarget; if (b) { b.disabled = true; b.textContent = 'reading your tabs...'; } const r = await send({ type: 'growTabs' }); if (!oops(r)) return grown(); if (gone()) return; type(r.error); };
   // no chatbot, no problem: they say what they want, and get steps to start from
-  const type = why => { set('none');
-    talk('what do you want to get done?', typeof why === 'string' ? why : "one thing or ten, however you want."); const box = Object.assign(el('textarea'), { id: 'wants', rows: 4, maxLength: 12000, placeholder: 'math hw due friday\ncook something besides ramen\napply to 3 jobs' }), go = pill('make my tree'); box.setAttribute('aria-label', 'what do you want to get done?');
+  const { examples } = await import('./examples.js'); const type = why => { set('none');
+    talk('what do you want to get done?', typeof why === 'string' ? why : "one thing or ten, however you want."); const box = Object.assign(el('textarea'), { id: 'wants', rows: 4, maxLength: 12000, placeholder: examples() }), go = pill('make my tree'); box.setAttribute('aria-label', 'what do you want to get done?');
     go.onclick = async () => { if (!box.value.trim()) return box.focus(); go.disabled = true; const r = await send({ type: 'tree:starter', text: box.value }); go.disabled = false; note.className = r?.care ? 'small' : 'bad'; if (r?.care) { note.textContent = r.care; return; } if (!oops(r)) grown(); }; box.onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go.click(); } }; note.textContent = ''; end.replaceChildren(box, row(go, link('use my open tabs instead', fromTabs)), note); box.focus();
   };
   const watch = () => chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.tree) grown(); });
   let bot = await theBot(); const plan = async () => { set(bot); watch(); if (!BOTS[bot].fills) await navigator.clipboard.writeText(FIRST).catch(() => {}); chrome.tabs.create({ url: BOTS[bot].ask(FIRST) }); talk(BOTS[bot].fills ? `press send in ${bot}.` : `paste into ${bot} and send.`, `${BOTS[bot].fills ? '' : 'the words are already copied. '}if it asks to use sift, say yes. your tree shows up here by itself.`); end.replaceChildren(row(link(`open ${bot} again`, () => chrome.tabs.create({ url: BOTS[bot].ask(FIRST) })), link('do it without a chatbot', type)), note); };
   const was = await send({ type: 'chatState' }); if (gone()) return; if (was.used) return plan();
   talk("let's grow your tree.", 'pick the chatbot you already use. it fills in the steps from what you have open and what it knows about you.');
-  const code = Object.assign(el('input'), { id: 'code', type: 'text', maxLength: 60, placeholder: 'invite code', autocomplete: 'off', spellcheck: false, value: await invite() }), go = pill('connect ' + bot), which = row(...Object.keys(BOTS).map(n => { const b = pill(n, n === bot ? '' : 'soft'); b.dataset.bot = n; b.setAttribute('aria-pressed', n === bot); b.onclick = async () => { bot = n; await useBot(n); for (const x of which.children) { x.classList.toggle('soft', x !== b); x.setAttribute('aria-pressed', x === b); } go.textContent = 'connect ' + n; }; return b; })); which.id = 'which'; which.setAttribute('role', 'group'); which.setAttribute('aria-label', 'pick your chatbot'); code.setAttribute('aria-label', 'invite code'); code.hidden = was.on || !!code.value;
+  const go = pill('connect ' + bot), which = row(...Object.keys(BOTS).map(n => { const b = pill(n, n === bot ? '' : 'soft'); b.dataset.bot = n; b.setAttribute('aria-pressed', n === bot); b.onclick = async () => { bot = n; await useBot(n); for (const x of which.children) { x.classList.toggle('soft', x !== b); x.setAttribute('aria-pressed', x === b); } go.textContent = 'connect ' + n; }; return b; })); which.id = 'which'; which.setAttribute('role', 'group'); which.setAttribute('aria-label', 'pick your chatbot');
   go.onclick = async () => {
-    if (!code.hidden && !code.value.trim()) { oops({ error: 'paste the invite code you got with sift.' }); return code.focus(); }
-    go.disabled = true; const c = await send({ type: 'chatOn', code: code.value }); go.disabled = false; if (oops(c)) { code.hidden = false; if (c.full) code.value = ''; return; }
+    go.disabled = true; const c = await send({ type: 'chatOn' }); go.disabled = false; if (oops(c)) return;
     const copied = await navigator.clipboard.writeText(c.link).then(() => true, () => false); const open = () => chrome.tabs.create({ url: BOTS[bot].add(c.link) }), ol = el('ol', 'how'); ol.append(...BOTS[bot].steps.map(x => el('li', '', x))); if (!copied) ol.append(el('li', '', `if it wasn't copied, your link is ${c.link}`)); open(); talk(`now in the ${bot} tab.`, 'do these, then come back here.'); const next = pill('added it, grow my tree'); next.onclick = plan; end.replaceChildren(ol, row(next, link('open that page again', open)), note);
   };
-  end.replaceChildren(which, row(code, go, link("i don't use a chatbot", type)), note, words('small', "your chatbot sees your goals, to-dos, group names and tab titles, through sift's server. never page text or addresses."));
+  end.replaceChildren(which, row(go, link("i don't use a chatbot", type)), note, words('small', "your chatbot sees your goals, to-dos, group names and tab titles, through sift's server. never page text or addresses."));
 }
 
 $('#skip').onclick = $('#nah').onclick = finish; $('#try').onclick = () => begin('try'); $('#watch').onclick = () => begin('watch');

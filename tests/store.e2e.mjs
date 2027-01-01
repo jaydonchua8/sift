@@ -11,7 +11,7 @@ const srv = https.createServer({ key: readFileSync(T + '/k'), cert: readFileSync
   if (!q.headers.host.endsWith('supabase.co')) { r.setHeader('content-type', 'text/html'); const t = /form/.test(q.url) ? 'Math homework 5 answers' : /insta/.test(q.headers.host) ? 'Instagram' : 'Math homework 5: eigenvalues'; return r.end(`<title>${t}</title><h1>${t}</h1>${/form/.test(q.url) ? '<textarea></textarea>' : ''}`); }
   const from = q.headers.origin || ''; if (from.startsWith('chrome-extension://')) for (const [k, v] of Object.entries({ 'access-control-allow-origin': from, 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' })) r.setHeader(k, v);
   if (q.method === 'OPTIONS') return r.writeHead(204).end(); let b = ''; for await (const x of q) b += x; calls.push([q.url, b]); r.setHeader('content-type', 'application/json');
-  if (q.url.endsWith('/on')) return full ? r.writeHead(403).end('{"error":"invite"}') : r.end('{"on":true}'); r.end('{"jobs":[]}');
+  if (q.url.endsWith('/on')) return full ? r.writeHead(500).end('{"error":"full"}') : r.end('{"on":true}'); r.end('{"jobs":[]}');
 }); await new Promise(r => srv.listen(8447, r));
 const c = await chromium.launchPersistentContext(T + '/profile', { headless: false, viewport: { width: 1280, height: 800 }, args: ['--no-sandbox', '--no-proxy-server', '--host-resolver-rules=MAP * 127.0.0.1:8447', '--ignore-certificate-errors', `--disable-extensions-except=${X}`, `--load-extension=${X}`] });
 c.on('page', p => p.on('pageerror', e => errs.push(`${p.url()}: ${e.message}`))); const sw = c.serviceWorkers()[0] || await c.waitForEvent('serviceworker'); await w(1500);
@@ -23,8 +23,8 @@ let p = c.pages().find(p => p.url().endsWith('welcome.html')); assert(p, 'it say
 await p.click('#nah'); await p.waitForSelector('#end dl'); assert.match(await p.innerText('#end .small'), /chrome asks if i can read your pages/i); await p.screenshot({ path: T + '/ok.png' }); await p.click('text=ok, sounds good'); await p.waitForSelector('#which');
 assert.deepEqual(await p.evaluate(() => window.asked), { origins: ['http://*/*', 'https://*/*'] }); assert.equal(await got('agreed'), 2); ok('it says chrome will ask, and then asks for exactly that');
 
-// connecting a chatbot without a code
-assert(await p.isHidden('#code')); await p.click('text=connect claude'); await p.waitForSelector('text=can\'t connect more chatbots'); assert(await p.isVisible('#code')); assert.equal(await p.inputValue('#code'), ''); assert.equal(JSON.parse(calls[0][1]).code, 'sift-chrome-web27x'); ok('when it\'s full, it says so and takes a friend\'s code'); await p.screenshot({ path: T + '/full.png' });
+// connecting a chatbot takes no code. when the server can't take it, it says so
+assert.equal(await p.locator('#end input').count(), 0); await p.click('text=connect claude'); await p.waitForSelector("text=server had a problem"); assert(!('code' in JSON.parse(calls[0][1]))); ok('there is no code to type, and it says when the server has a problem'); await p.screenshot({ path: T + '/full.png' });
 await p.click("text=i don't use a chatbot"); await p.waitForSelector('#wants'); await p.fill('#wants', 'math homework due friday\nclean my room'); await p.click('text=make my tree'); await p.waitForURL(/newtab/); await w(900); ok('and it works without one');
 
 // a step, a page that's half filled in, and a stray
@@ -36,5 +36,5 @@ await p.bringToFront(); await p.click('#now >> text=done'); await p.waitForSelec
 
 // with a yes from chrome it's the sift everybody knows
 const dev = await c.newPage(); await dev.goto('chrome://extensions'); const gave = await dev.evaluate(async id => { try { await chrome.developerPrivate.addHostPermission(id, 'https://*/*'); return 'yes'; } catch (e) { return e.message; } }, base.split('/')[2]); console.log('   chrome said', gave, 'and reading pages is', await may()); await dev.close();
-full = false; const q = await c.newPage(); await q.goto(base + 'popup.html'); await w(700); assert(await q.isVisible('#chat')); await q.evaluate(() => { document.querySelector('#chat').open = true; }); assert(await q.isHidden('#codeRow')); await q.click('#chatTurnOn'); await q.waitForFunction(() => document.querySelector('#chatLink').value.includes('supabase.co')); ok('in the popup there is no code to type either'); await q.evaluate(() => { document.querySelector('#settings').open = true; }); await q.screenshot({ path: T + '/popup.png', fullPage: true });
+full = false; const q = await c.newPage(); await q.goto(base + 'popup.html'); await w(700); assert(await q.isVisible('#chat')); await q.evaluate(() => { document.querySelector('#chat').open = true; }); assert.equal(await q.locator('#chatOffBox input').count(), 0); await q.click('#chatTurnOn'); await q.waitForFunction(() => document.querySelector('#chatLink').value.includes('supabase.co')); ok('in the popup there is no code to type either'); await q.evaluate(() => { document.querySelector('#settings').open = true; }); await q.screenshot({ path: T + '/popup.png', fullPage: true });
 assert.deepEqual(errs, []); ok('no errors'); await c.close(); srv.close(); process.exit(0);

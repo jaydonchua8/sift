@@ -1,6 +1,6 @@
 import './fresh.js';
 import { chromeAIStatus, downloadChromeAI } from './ai.js';
-import { BOTS, useBot, invite, STORE } from './link.js';
+import { BOTS, useBot } from './link.js';
 import { everyTab, extras, why, stayed, PAGES } from './tabs.js';
 import { toldExtras } from './extras.js';
 import { asks } from './ok.js';
@@ -27,7 +27,6 @@ async function init() {
   const cfg = { provider: 'auto', auto: false, collapseOthers: false, ask: true, extras: false, ...(await chrome.storage.local.get(KEYS)) };
   for (const k of KEYS) { const x = $('#' + k); x.type === 'checkbox' ? (x.checked = !!cfg[k]) : (x.value = cfg[k]); x.onchange = save; }
   $('#pages').hidden = await chrome.permissions.contains(PAGES);
-  const own = await invite(); if (!$('#chatCode').value) $('#chatCode').value = own; $('#codeRow').hidden = own === STORE;
   const c = await send({ type: 'chatState' }); $('#chat').hidden = !c.live; showChat(c); await describe(); refresh();
   const now = await send({ type: 'state' });
   const { show: which } = await chrome.storage.session.get('show'); if (which) { chrome.storage.session.remove('show'); $('#useKey').onclick(); }   // the board sent you here for this
@@ -71,12 +70,12 @@ $('#useKey').onclick = () => { $('#settings').open = true; $('#apiKey').focus();
 // ---- your own chatbot ----
 let linked = false, bot = null;
 function showChat(r) {
-  if (r.error) { $('#chatNote').textContent = r.error; if (r.full) { $('#codeRow').hidden = false; $('#chatCode').value = ''; } return; }
+  if (r.error) { $('#chatNote').textContent = r.error; return; }
   linked = r.on; $('#chatNote').textContent = ''; $('#chatOffBox').hidden = r.on; $('#chatOnBox').hidden = $('#chatOnTag').hidden = !r.on; $('#chatLink').value = r.link || '';
   $('#chatUsed').textContent = r.used ? `last used ${ago(r.used)}.` : "no chatbot has used it yet.";
 }
 const copyLink = () => navigator.clipboard.writeText($('#chatLink').value);
-const flip = type => async e => { const b = e.currentTarget; b.disabled = true; $('#chatNote').textContent = 'one second...'; showChat(await send({ type, code: $('#chatCode').value })); b.disabled = false; describe(); };
+const flip = type => async e => { const b = e.currentTarget; b.disabled = true; $('#chatNote').textContent = 'one second...'; showChat(await send({ type })); b.disabled = false; describe(); };
 $('#chatTurnOn').onclick = flip('chatOn'); $('#chatTurnOff').onclick = flip('chatOff'); $('#chatLink').onfocus = e => e.target.select();
 $('#chatCopy').onclick = async () => { await copyLink(); $('#chatCopy').textContent = 'copied'; setTimeout(() => { $('#chatCopy').textContent = 'copy'; }, 1500); };
 for (const b of document.querySelectorAll('#bots button')) b.onclick = () => {

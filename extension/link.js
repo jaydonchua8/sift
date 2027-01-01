@@ -12,8 +12,3 @@ export const theBot = async () => { const { bot } = await chrome.storage.local.g
 export const useBot = bot => chrome.storage.local.set({ bot });
 export const FIRST = 'look at my sift board and my open tabs, use what you know about me, and grow my tree with what i should be working on. then tell me the first step.';
 export const PLAN = 'plan my sift';   // what they typed stays out of the address. claude reads it from the board
-// a friend's link looks like .../sift/#sift-abc123-abc123, so nobody has to type the code. only sift's own site is looked at, and only once they've said ok
-const CODE = /^https:\/\/jaydonchua8\.github\.io\/sift\/[^#]*#(sift-[a-z0-9]{6}-[a-z0-9]{6})$/;
-// nobody hands you a code in the chrome web store, so there sift brings its own. the server counts the people it lets in with it, and stops when it's full
-export const STORE = 'sift-chrome-web27x';
-export async function invite() { const own = 'update_url' in chrome.runtime.getManifest() ? STORE : ''; if ((await chrome.storage.local.get('agreed')).agreed !== 2) return own; for (const t of await chrome.tabs.query({}).catch(() => [])) { const m = (t.url || '').match(CODE); if (m) return m[1]; } return own; }
