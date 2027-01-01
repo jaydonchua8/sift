@@ -17,6 +17,7 @@
     <div><dt>it replaces</dt><dd>your new tab page, with your tree and the sites you open most. you can switch that off in settings.</dd></div>
     <div><dt>it sends</dt><dd>nothing, unless you add your own claude key or connect a chatbot. a key sends what it reads to anthropic to be sorted. a chatbot gets your to-dos, group names and tab titles.</dd></div>
   </dl>
+  <p class="note" id="asks" hidden></p>
   <button class="btn primary" id="agree" type="button">ok, sounds good</button>
 </section>
 <main hidden>
@@ -46,8 +47,10 @@
   <p class="note">let claude, chatgpt or gemini see your board, add to-dos and group your tabs. it already knows what you're working on.</p>
   <div id="chatOffBox">
     <p class="note">when it's on, your goals, to-dos, group names and tab titles go through sift's server to the chatbot you connect. page text and addresses never do. email, bank and health tabs only show up as "private tab".</p>
-    <label for="chatCode">invite code</label>
-    <input id="chatCode" type="text" maxlength="60" placeholder="sift-xxxxxx-xxxxxx" autocomplete="off" spellcheck="false">
+    <div id="codeRow">
+      <label for="chatCode">invite code</label>
+      <input id="chatCode" type="text" maxlength="60" placeholder="sift-xxxxxx-xxxxxx" autocomplete="off" spellcheck="false">
+    </div>
     <button class="btn primary" id="chatTurnOn" type="button">turn it on</button>
   </div>
   <div id="chatOnBox" hidden>

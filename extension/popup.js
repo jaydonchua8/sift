@@ -1,8 +1,9 @@
 import './fresh.js';
 import { chromeAIStatus, downloadChromeAI } from './ai.js';
-import { BOTS, useBot } from './link.js';
-import { everyTab, extras, why, PAGES } from './tabs.js';
+import { BOTS, useBot, invite, STORE } from './link.js';
+import { everyTab, extras, why, stayed, PAGES } from './tabs.js';
 import { toldExtras } from './extras.js';
+import { asks } from './ok.js';
 import * as vault from './vault.js';
 import { $, el, icon, s, wait, still, HEX, BALL, REST, perform, fold } from './toss.js';
 const send = msg => chrome.runtime.sendMessage(msg);
@@ -20,12 +21,13 @@ async function init() {
   $('#name').textContent = document.title = name;
   if (agreed === true) $('#hello h2').textContent = 'new: it reads your pages now';
   $('#hello').hidden = ok; $('main').hidden = $('#settings').hidden = $('#chat').hidden = !ok;
-  if (!ok) return;
+  if (!ok) { const next = await asks(); $('#asks').textContent = next; $('#asks').hidden = !next; return; }
   win = (await chrome.windows.getCurrent()).id;
   $('#apiKey').value = await vault.load('apiKey', '').catch(() => ''); $('#apiKey').onchange = save;
   const cfg = { provider: 'auto', auto: false, collapseOthers: false, ask: true, extras: false, ...(await chrome.storage.local.get(KEYS)) };
   for (const k of KEYS) { const x = $('#' + k); x.type === 'checkbox' ? (x.checked = !!cfg[k]) : (x.value = cfg[k]); x.onchange = save; }
   $('#pages').hidden = await chrome.permissions.contains(PAGES);
+  const own = await invite(); if (!$('#chatCode').value) $('#chatCode').value = own; $('#codeRow').hidden = own === STORE;
   const c = await send({ type: 'chatState' }); $('#chat').hidden = !c.live; showChat(c); await describe(); refresh();
   const now = await send({ type: 'state' });
   const { show: which } = await chrome.storage.session.get('show'); if (which) { chrome.storage.session.remove('show'); $('#useKey').onclick(); }   // the board sent you here for this
@@ -69,7 +71,7 @@ $('#useKey').onclick = () => { $('#settings').open = true; $('#apiKey').focus();
 // ---- your own chatbot ----
 let linked = false, bot = null;
 function showChat(r) {
-  if (r.error) { $('#chatNote').textContent = r.error; return; }
+  if (r.error) { $('#chatNote').textContent = r.error; if (r.full) { $('#codeRow').hidden = false; $('#chatCode').value = ''; } return; }
   linked = r.on; $('#chatNote').textContent = ''; $('#chatOffBox').hidden = r.on; $('#chatOnBox').hidden = $('#chatOnTag').hidden = !r.on; $('#chatLink').value = r.link || '';
   $('#chatUsed').textContent = r.used ? `last used ${ago(r.used)}.` : "no chatbot has used it yet.";
 }
@@ -194,7 +196,7 @@ async function toss(li, g) {
   if (!still) await perform(li, g, shown, step * n / shown.length, crossed);
   const r = await closing; tossing--;
   if (r.error) { $('#note').textContent = r.error; return refresh(); }
-  $('#note').textContent = g.extra ? toldExtras(r) : r.kept ? `${g.name}: ${r.closed} closed. ${r.kept} still open, chrome is asking about unsaved work there.` : `${g.name} is done, ${r.closed} tab${s(r.closed)} closed.`;
+  $('#note').textContent = g.extra ? toldExtras(r) : r.kept ? `${g.name}: ${r.closed} closed. ${r.kept} still open. ${stayed(r)}` : `${g.name} is done, ${r.closed} tab${s(r.closed)} closed.`;
   if (!still) await li.animate([{ height: li.offsetHeight + 'px', opacity: 0 }, { height: 0, opacity: 0 }], { duration: 200, easing: 'ease-out' }).finished;
   li.remove(); refresh();
 }

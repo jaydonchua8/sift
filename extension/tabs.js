@@ -20,6 +20,9 @@ export async function everyTab() {
   return tabs.filter(t => { const u = t.url || t.pendingUrl; return !t.incognito && !t.pinned && !blank(u) && !own(u) && !off.has(t.groupId); });
 }
 export const PAGES = { origins: ['http://*/*', 'https://*/*'] };
+// may sift look inside this page? from the chrome store it can only once they've allowed it, and chrome lets anybody switch it off again, for every site or for one
+export const mayLook = url => { try { const u = new URL(url); return chrome.permissions.contains({ origins: [`${u.protocol}//${u.hostname}/*`] }).catch(() => true); } catch { return Promise.resolve(true); } };
+export const BLIND = "i'm not allowed to look inside your tabs, so i can't tell if you typed something.", stayed = r => r.blind ? BLIND : r.typed ? 'you typed something there.' : 'chrome is asking about unsaved work there.';   // why a tab is still open
 
 // ---- extra tabs: a page that's already open in another tab, and empty new tabs ----
 // Addresses often differ only by tracking codes, the spot on the page, or where you came from. This boils one down to the page itself.

@@ -4,14 +4,15 @@ import * as T from './tree.js';
 import { getTree } from './focus-read.js';
 import { $, el, icon, HEX } from './toss.js';
 import { needed, askOk } from './ok.js';
+import { BLIND } from './tabs.js';
 import { guide, look } from './setup.js';
 const W = (await chrome.windows.getCurrent()).id, say = x => { $('#say').textContent = x || ''; };
 const act = async (type, more = {}) => { say(''); const r = await chrome.runtime.sendMessage({ type: 'tree:' + type, windowId: W, ...more }).catch(e => ({ error: e.message })); if (needed(r)) return await askOk() ? act(type, more) : r; if (r?.error) say(r.error); await draw(); return r; };
 const some = n => `${n} tab${n === 1 ? '' : 's'}`, HALF = "you typed something there, so it's still open, in the group called later.";
 const button = (cls, text, run) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = run; return b; }, bar = (...b) => { const d = el('div', 'bar'); d.append(...b); return d; }, tab = (x, run) => { const b = button('tab', '', run); b.title = x.title; b.append(icon(x.url), el('span', '', x.title)); return b; };
 let won = '';
-async function done(id) { const r = await act('done', { id }); if (r?.error) return; won = r.all ? '' : r.branches?.length ? `you finished ${r.branches.at(-1)}.` : ''; say(r.along ? `${some(r.along)} came along to this step.` : r.typed ? `you typed something in ${some(r.typed)}, so ${r.typed === 1 ? 'it' : 'they'} stayed open.` : ''); draw(); }
-const away = async (type, more) => { const r = await act(type, more); if (r?.typed) say(HALF); };
+async function done(id) { const r = await act('done', { id }); if (r?.error) return; won = r.all ? '' : r.branches?.length ? `you finished ${r.branches.at(-1)}.` : ''; say(r.blind ? `${some(r.typed)} stayed open. ${BLIND}` : r.along ? `${some(r.along)} came along to this step.` : r.typed ? `you typed something in ${some(r.typed)}, so ${r.typed === 1 ? 'it' : 'they'} stayed open.` : ''); draw(); }
+const away = async (type, more) => { const r = await act(type, more); if (r?.typed) say(r.blind ? `it's still open, in the group called later. ${BLIND}` : HALF); };
 let turn = 0; const sigs = new Map(), put = (box, sig, make) => { sig = JSON.stringify(sig); if (sigs.get(box) === sig) return; sigs.set(box, sig); box.replaceChildren(...make()); };   // only what changed is drawn, so a button never moves out from under a click
 async function draw() {
   const me = ++turn, [t, { strays = [], away: folded = [], putaway }, loose] = await Promise.all([getTree(), chrome.storage.session.get(['strays', 'away', 'putaway']), chrome.tabs.query({ windowId: W, groupId: -1, pinned: false })]), n = t.now && T.node(t, t.now), box = $('#step'), c = T.count(t), group = n?.group != null && await chrome.tabGroups.get(n.group).catch(() => null), open = group ? await chrome.tabs.query({ groupId: group.id }) : []; if (me !== turn) return;

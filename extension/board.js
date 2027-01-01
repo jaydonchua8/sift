@@ -4,6 +4,7 @@ import { listGroups, getTrash, editTrash, closeTab, closeTabs, finish, restore }
 import { everyTab, blank, extras, keep, ours } from './tabs.js';
 import { load, save } from './vault.js';
 import { bare } from './read.js';
+import { typedIn } from './typed.js';
 
 const COLORS = ['blue', 'red', 'green', 'orange', 'pink', 'cyan', 'yellow', 'purple', 'grey'], KEEP = 500, clean = s => bare(s).slice(0, 300).trim();
 const agreed = async () => (await chrome.storage.local.get('agreed')).agreed === 2, title = name => name.toLowerCase().slice(0, 40).trim(), empty = t => blank(t.url || t.pendingUrl);
@@ -53,7 +54,8 @@ async function later({ groupId, id, before }, here) {
   if (all.some(t => t.incognito)) throw new Error('incognito tabs are left alone');
   const was = (await getTodo()).find(x => isFor(x, g)), item = { id: was?.id || id || crypto.randomUUID(), name: was?.name || g.title || 'untitled', at: was?.at || Date.now(), ...(was?.bot ? { bot: true } : {}), ...(tabs.length || !was ? { color: g.color, tabs: tabs.map(t => ({ id: t.id, url: keep(t.url || t.pendingUrl), title: (t.title || '').slice(0, 300) })) } : {}) };
   await editTodo(list => put(list, item, before)); await stepOut(all, here);
-  return { id: item.id, name: item.name, ...(tabs.length ? await closeTabs(g, tabs) : { closed: 0, kept: 0 }) };
+  const typed = await typedIn(tabs), going = tabs.filter(t => !typed.has(t.id)), r = going.length ? await closeTabs(g, going) : { closed: 0, kept: 0 };   // a half-written page stays open here too
+  return { id: item.id, name: item.name, ...r, kept: r.kept + typed.size, typed: typed.size, blind: typed.blind };
 }
 
 // doing -> done, from the board or the popup

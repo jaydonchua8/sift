@@ -1,5 +1,5 @@
 // Closing extra tabs: copies of a page that's already open, and empty new tabs. What was open is saved in the trash first, so it can come back.
-import { extras, keep } from './tabs.js';
+import { extras, keep, mayLook, BLIND } from './tabs.js';
 import { isPrivate } from './read.js';
 import { editTrash, closeTab, wait } from './done.js';
 
@@ -11,10 +11,11 @@ function inUse() {
   const chat = /^\/(new|app|chat|c)?\/?$/.test(location.pathname) && !!document.querySelector('[data-testid="user-message"],[data-message-author-role="user"],user-query');
   return typed || chat || (drafts.length < 4 && drafts.some(e => e.textContent.trim()));
 }
+// .blind: how many it isn't allowed to look inside. those are kept, because nobody can tell
 export async function losing(tabs) {
-  const ask = t => Promise.race([chrome.scripting.executeScript({ target: { tabId: t.id }, func: inUse }).then(r => r[0]?.result === true, () => false), wait(1500).then(() => true)]);   // no answer counts as yes
+  let blind = 0; const ask = t => Promise.race([chrome.scripting.executeScript({ target: { tabId: t.id }, func: inUse }).then(r => r[0]?.result === true, async () => { const no = !await mayLook(t.url); blind += no; return no; }), wait(1500).then(() => true)]);   // no answer counts as yes
   const yes = await Promise.all(tabs.map(async t => /^https?:/.test(t.url || '') && !t.discarded && t.status !== 'unloaded' && !isPrivate(t.url) && await ask(t) ? t.id : 0));
-  return new Set(yes.filter(Boolean));
+  return Object.assign(new Set(yes.filter(Boolean)), { blind });
 }
 
 export async function closeExtras() {
@@ -25,6 +26,6 @@ export async function closeExtras() {
   for (const t of list) { const now = await chrome.tabs.get(t.id).catch(() => null); if (now && !now.active && (now.url || now.pendingUrl || '') === t.url) await closeTab(t.id); await wait(step); }   // you may have clicked on it meanwhile
   if (list.length) await wait(150);
   const kept = (await Promise.all(list.map(t => chrome.tabs.get(t.id).then(() => 1, () => 0)))).reduce((a, b) => a + b, 0);
-  return { id: copies.length ? id : null, name: 'extra tabs', closed: list.length - kept, kept, typed };
+  return { id: copies.length ? id : null, name: 'extra tabs', closed: list.length - kept, kept, typed, blind: used.blind };
 }
-export const toldExtras = r => [r.closed ? `${r.closed} extra tab${r.closed === 1 ? '' : 's'} closed.` : '', r.typed ? `${r.typed} left open, since closing ${r.typed === 1 ? 'it' : 'them'} would lose something you typed.` : '', r.kept ? `${r.kept} still open, chrome is asking about unsaved work there.` : ''].filter(Boolean).join(' ') || 'nothing extra is open.';
+export const toldExtras = r => [r.closed ? `${r.closed} extra tab${r.closed === 1 ? '' : 's'} closed.` : '', r.typed ? r.blind ? `${r.typed} left open. ${BLIND}` : `${r.typed} left open, since closing ${r.typed === 1 ? 'it' : 'them'} would lose something you typed.` : '', r.kept ? `${r.kept} still open, chrome is asking about unsaved work there.` : ''].filter(Boolean).join(' ') || 'nothing extra is open.';

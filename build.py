@@ -12,8 +12,8 @@ def pack(to, store=False):
             for f in sorted(files):
                 if f.startswith('.'): continue
                 path = os.path.join(folder, f); name = os.path.relpath(path, EXT); body = open(path, 'rb').read()
-                if name == 'manifest.json' and store:   # the chrome web store gives it its own id and refuses this field
-                    m = json.loads(body); m.pop('key', None); body = json.dumps(m, indent=2, ensure_ascii=False).encode()
+                if name == 'manifest.json' and store:   # the chrome web store gives it its own id and refuses the key. there, reading pages is asked for when somebody says ok, not when they install
+                    m = json.loads(body); m.pop('key', None); m['optional_host_permissions'] = m.pop('host_permissions'); body = json.dumps(m, indent=2, ensure_ascii=False).encode()
                 info = zipfile.ZipInfo(name, (2027, 1, 1, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED; info.external_attr = 0o644 << 16   # one fixed date, so the zip only changes when sift does
                 z.writestr(info, body)
 

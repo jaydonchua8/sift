@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Sift: give your tabs purpose",
   "short_name": "Sift",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "minimum_chrome_version": "123",
   "description": "Gives your tabs purpose. Say what you want to get done, do one step at a time, and clear away the tabs you don't need.",
   "icons": {

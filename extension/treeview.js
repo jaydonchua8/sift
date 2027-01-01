@@ -9,7 +9,8 @@ import { load, save } from './vault.js';
 import { BOTS, theBot, useBot, PLAN, invite } from './link.js';
 import { paint, snapshot, LIGHT } from './paint.js';
 import { KINDS } from './bloom.js';
-import { needed, askOk } from './ok.js';
+import { needed, askOk, allow } from './ok.js';
+import { BLIND } from './tabs.js';
 const send = m => chrome.runtime.sendMessage(m).catch(e => ({ error: e.message }));
 const mine = await chrome.tabs.getCurrent(), folded = new Set((await chrome.storage.local.get('folded')).folded || []); let t = { nodes: [], now: null, parked: [] }, last = null, typing = null, forest = [], old = null, asked = false;   // old: the finished tree you're looking back at
 // one line under everything else, and a way back when there is one
@@ -20,7 +21,7 @@ const button = (cls, text, run, label) => { const b = el('button', cls, text); b
 
 // starting a step opens the side panel too. chrome only allows that right inside the click
 async function start(id) { chrome.sidePanel?.open({ windowId: mine.windowId }).catch(() => {}); last = null; const r = await act('focus', { id }); if (!r?.error) endTour(); }
-async function done(id) { note(''); const r = await act('done', { id }); if (r?.error) return; last = r; await draw(); const said = [r.closed && `closed ${some(r.closed)}.`, r.along ? `${some(r.along)} came along to this step.` : r.typed ? `you typed something in ${some(r.typed)}, so ${r.typed === 1 ? 'it' : 'they'} stayed open.` : ''].filter(Boolean).join(' '); if (said) r.closed ? note(said, 'bring them back', () => act('reopen')) : note(said); }
+async function done(id) { note(''); const r = await act('done', { id }); if (r?.error) return; last = r; await draw(); const said = [r.closed && `closed ${some(r.closed)}.`, r.blind ? `${some(r.typed)} stayed open. ${BLIND}` : r.along ? `${some(r.along)} came along to this step.` : r.typed ? `you typed something in ${some(r.typed)}, so ${r.typed === 1 ? 'it' : 'they'} stayed open.` : ''].filter(Boolean).join(' '); if (said) r.blind ? note(said, 'let it look', allow) : r.closed ? note(said, 'bring them back', () => act('reopen')) : note(said); }
 // ready-made steps for one that's already there. with none for it, they type their own
 async function breakDown(id) { const r = await act('break', { id }); if (r?.error || r?.made) return; folded.delete(id); typing = id; await draw(); if (!listed) $('#outline').scrollIntoView({ block: 'nearest' }); note("i don't know the steps for that one. type the first one."); }
 
@@ -151,7 +152,7 @@ async function setUp(first = false) {
   which.append(...Object.keys(BOTS).map(n => { const b = button('btn', n, async () => { bot = n; await useBot(n); name(); nameBot(); }); b.dataset.bot = n; return b; })); name();
   go.onclick = async () => {
     say.textContent = ''; if (!label.hidden && !code.value.trim()) { say.textContent = 'paste the code you got with sift first. no code? you can do this later.'; return code.focus(); }
-    go.disabled = true; let c = await send({ type: 'chatOn', code: code.value }); if (needed(c)) c = await askOk() ? await send({ type: 'chatOn', code: code.value }) : {}; go.disabled = false; if (!c.link) { if (c.error) { say.textContent = c.error; label.hidden = false; } return; }
+    go.disabled = true; let c = await send({ type: 'chatOn', code: code.value }); if (needed(c)) c = await askOk() ? await send({ type: 'chatOn', code: code.value }) : {}; go.disabled = false; if (!c.link) { if (c.error) { say.textContent = c.error; label.hidden = false; if (c.full) code.value = ''; } return; }
     linked = true; await navigator.clipboard.writeText(c.link).catch(() => {}); const url = BOTS[bot].add(c.link), open = () => chrome.tabs.create({ url }), back = () => finish(bot); await chrome.storage.session.set({ guide: { bot, url, at: Date.now() } }); chrome.sidePanel?.open({ windowId: mine.windowId }).catch(() => {});
     box.replaceChildren(el('h2', '', `now in the ${bot} tab.`), guide(bot, { done: back, again: open })); open();
   };

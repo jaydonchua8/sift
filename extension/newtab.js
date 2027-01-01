@@ -2,7 +2,7 @@ import './fresh.js';
 import { readSaved, readOpen, split } from './board.js';
 import { getTree } from './focus-read.js';
 import { $, el, icon, s, wait, still, HEX, BALL, REST, perform, fold } from './toss.js';
-import { why } from './tabs.js';
+import { why, stayed } from './tabs.js';
 import { toldExtras } from './extras.js';
 import { chromeAIStatus, downloadChromeAI } from './ai.js';
 const send = msg => chrome.runtime.sendMessage(msg).catch(e => ({ error: e.message })), say = text => { $('#note').textContent = text || ''; clearTimeout(say.t); say.t = setTimeout(() => { $('#note').textContent = ''; }, 14000); };
@@ -168,7 +168,7 @@ async function start(li, x) {   // to do -> doing
 async function later(li, g, before) {   // doing -> to do
   const next = after(li), from = li.getBoundingClientRect(), was = saved.list.find(y => y.id === g.task), id = g.task || crypto.randomUUID(), x = { id, name: was?.name || g.name, at: Date.now(), ...(g.tabs.length || !was ? { color: g.color, tabs: g.tabs } : {}) };
   gone.add(g.id); li.remove(); say(''); const job = change(() => { saved.list = place(saved.list, x, before); }, { type: 'later', groupId: g.id, id, before }); fly(from, 't' + id); next();
-  const r = await job; gone.delete(g.id); await refresh(); if (!r.error) say(r.kept ? `${r.closed} saved and closed. ${r.kept} still open, chrome is asking about unsaved work there.` : r.closed ? `${g.name} is saved for later, ${many(r.closed)} closed.` : '');
+  const r = await job; gone.delete(g.id); await refresh(); if (!r.error) say(r.kept ? `${r.closed} saved and closed. ${r.kept} still open. ${stayed(r)}` : r.closed ? `${g.name} is saved for later, ${many(r.closed)} closed.` : '');
 }
 async function finish(li, g) {   // doing -> done, the same toss as in the popup
   const n = g.tabs.length, step = n ? Math.min(140, 900 / n) : 0, shown = g.tabs.slice(0, 6), next = after(li), air = { name: g.name, at: Date.now() };
@@ -178,7 +178,7 @@ async function finish(li, g) {   // doing -> done, the same toss as in the popup
   if (!still) await perform(li, g, shown, n ? step * n / shown.length : 0, step * n + 220);
   const r = await closing; if (!still && li.closest('ul')) await li.animate([{ height: li.offsetHeight + 'px', minHeight: 0, marginBottom: '10px' }, { height: 0, minHeight: 0, marginBottom: 0 }], { duration: 180, easing: 'ease-out' }).finished;
   letGo(li); gone.delete(g.id); hush.delete(air); await refresh(); next();
-  say(r.error || (g.extra ? toldExtras(r) : r.kept ? `${g.name}: ${r.closed} closed. ${r.kept} still open, chrome is asking about unsaved work there.` : r.closed ? `${g.name} is done, ${many(r.closed)} closed.` : ''));
+  say(r.error || (g.extra ? toldExtras(r) : r.kept ? `${g.name}: ${r.closed} closed. ${r.kept} still open. ${stayed(r)}` : r.closed ? `${g.name} is done, ${many(r.closed)} closed.` : ''));
 }
 async function tuck(li) {   // a card dropped on "done" lines up with the column before it's tossed
   const c = $('[data-col="done"]').getBoundingClientRect(), a = li.getBoundingClientRect(), top = Math.max(c.top + 100, Math.min(a.top, innerHeight - 260));

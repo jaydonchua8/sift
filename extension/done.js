@@ -32,10 +32,10 @@ export async function finish(groupId, hold = 0) {
   const start = Date.now(), g = await chrome.tabGroups.get(groupId), tabs = await chrome.tabs.query({ groupId });
   if (!tabs.length) throw new Error('that group is already gone');
   if (tabs.some(t => t.incognito)) throw new Error('incognito tabs are left alone');
-  const typed = await typedIn(tabs), going = tabs.filter(t => !typed.has(t.id)); if (!going.length) return { name: g.title || 'untitled', closed: 0, kept: tabs.length, typed: typed.size };   // a half-written page stays open
+  const typed = await typedIn(tabs), going = tabs.filter(t => !typed.has(t.id)); if (!going.length) return { name: g.title || 'untitled', closed: 0, kept: tabs.length, typed: typed.size, blind: typed.blind };   // a half-written page stays open
   const item = { id: crypto.randomUUID(), name: g.title || 'untitled', color: g.color, at: start, tabs: going.map(t => ({ id: t.id, url: keep(t.url || t.pendingUrl), title: (t.title || '').slice(0, 300) })) };
   await editTrash(trash => [item, ...trash]);   // saved before anything closes
-  const r = await closeTabs(g, going, start + hold); return { id: item.id, name: item.name, ...r, kept: r.kept + typed.size, typed: typed.size };
+  const r = await closeTabs(g, going, start + hold); return { id: item.id, name: item.name, ...r, kept: r.kept + typed.size, typed: typed.size, blind: typed.blind };
 }
 // until: when the tab you are looking at may close
 export async function closeTabs(g, tabs, until = 0) {

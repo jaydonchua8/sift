@@ -7,6 +7,7 @@ import { offLimits, bare, clean } from './read.js';
 import { load, save } from './vault.js';
 import * as T from './tree.js';
 import { getTree, editTree, finishStep, stepGroup } from './focus.js';
+import { STORE } from './link.js';
 
 const BASE = 'https://hzzvhjqxvmzicgxwquau.supabase.co', PUBLIC = 'sb_publishable_aK3ApL9-FtXqdv9Paiq6BA_2ANwpVW3';   // the public key only opens the doorbell. it can't read anything
 const board = msg => new Promise((ok, no) => boardMessages(msg, {}, r => r?.error ? no(new Error(r.error)) : ok(r)));
@@ -39,7 +40,7 @@ async function limit(what, n) {
   await chrome.storage.session.set({ leash: [...list, { at: Date.now(), what, n }] });
 }
 async function mayClose(groupId) {
-  const tabs = await chrome.tabs.query({ groupId }); if ((await losing(tabs)).size) throw new Error('something is typed in one of those tabs, and closing it would lose that. they can press done in sift when it is safe.');
+  const tabs = await chrome.tabs.query({ groupId }), l = await losing(tabs); if (l.size) throw new Error(l.blind ? "sift isn't allowed to look inside those tabs, so it can't tell if something is typed there. they can press done in sift." : 'something is typed in one of those tabs, and closing it would lose that. they can press done in sift when it is safe.');
   await limit('tabs', tabs.length);
 }
 const words = s => { const name = bare(s); if (!name) throw new Error('that has no words in it.'); return name; };
@@ -95,7 +96,7 @@ async function listen() {
 async function turnOn({ code } = {}) {
   if (!(await host.agreed())) throw new Error('say ok in the popup first');
   let c = await chat();
-  if (!c) { if (!String(code || '').trim()) throw new Error('type your invite code first.'); c = { token: short(crypto.getRandomValues(new Uint8Array(32))) }; await send('/on', c.token, { code: String(code).slice(0, 60) }); await save('chat', c); }
+  if (!c) { if (!String(code || '').trim()) throw new Error('type your invite code first.'); c = { token: short(crypto.getRandomValues(new Uint8Array(32))) }; await send('/on', c.token, { code: String(code).slice(0, 60) }).catch(e => { throw e.status === 403 && code === STORE ? Object.assign(new Error("sift can't connect more chatbots right now. got a code from a friend? paste it here. everything else works without one."), { full: true }) : e; }); await save('chat', c); }
   listen(); return state();
 }
 async function turnOff() { const c = await chat(); if (c) await send('/off', c.token); await chrome.storage.local.remove(['chat', 'chatUsed']); hangUp(); return state(); }
@@ -104,7 +105,7 @@ const state = async () => { const c = await chat(); return { on: !!c, link: c &&
 export function connectChat(from) {
   host = from;
   if (!LIVE) return chrome.runtime.onMessage.addListener((m, from, send) => { if (ours(from) && (m.type === 'chatState' || m.type === 'chatOff')) send({ on: false, live: false }); });
-  chrome.runtime.onMessage.addListener((msg, from, send) => { const run = { chatState: state, chatOn: turnOn, chatOff: turnOff }[msg.type]; if (!run || !ours(from)) return; run(msg).then(send, e => send({ error: e.message })); return true; });
+  chrome.runtime.onMessage.addListener((msg, from, send) => { const run = { chatState: state, chatOn: turnOn, chatOff: turnOff }[msg.type]; if (!run || !ours(from)) return; run(msg).then(send, e => send({ error: e.message, ...(e.full ? { full: true } : {}) })); return true; });
   chrome.alarms.onAlarm.addListener(a => { if (a.name === 'chat') listen(); });
   chrome.runtime.onStartup.addListener(listen);
   listen();
