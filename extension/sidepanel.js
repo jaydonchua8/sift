@@ -1,34 +1,271 @@
-// Beside every page: the step you're on, why, and the tabs that don't fit it.
+// Beside your pages while you're on a leaf: what you're doing, the tabs for it, and the ways out.
 import './fresh.js';
-import * as T from './tree.js';
-import { getTree } from './focus-read.js';
-import { $, el, icon, HEX } from './toss.js';
-import { needed, askOk } from './ok.js';
-import { BLIND } from './tabs.js';
+import {
+  $, el, button, tell, still, swap, cut, hostOf, siteIcon, openPage,
+  atChat, breakButton, breakLengths, countdown, timer, countOpen, doneWords, stayedOpen, wrong,
+} from './small.js';
+import { HEX, LEAF } from './grove.js';
+import { openBot } from './link.js';
 import { guide, look } from './setup.js';
-const W = (await chrome.windows.getCurrent()).id, say = x => { $('#say').textContent = x || ''; };
-const act = async (type, more = {}) => { say(''); const r = await chrome.runtime.sendMessage({ type: 'tree:' + type, windowId: W, ...more }).catch(e => ({ error: e.message })); if (needed(r)) return await askOk() ? act(type, more) : r; if (r?.error) say(r.error); await draw(); return r; };
-const some = n => `${n} tab${n === 1 ? '' : 's'}`, HALF = "you typed something there, so it's still open, in the group called later.";
-const button = (cls, text, run) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = run; return b; }, bar = (...b) => { const d = el('div', 'bar'); d.append(...b); return d; }, tab = (x, run) => { const b = button('tab', '', run); b.title = x.title; b.append(icon(x.url), el('span', '', x.title)); return b; };
-let won = '';
-async function done(id) { const r = await act('done', { id }); if (r?.error) return; won = r.all ? '' : r.branches?.length ? `you finished ${r.branches.at(-1)}.` : ''; say(r.blind ? `${some(r.typed)} stayed open. ${BLIND}` : r.along ? `${some(r.along)} came along to this step.` : r.typed ? `you typed something in ${some(r.typed)}, so ${r.typed === 1 ? 'it' : 'they'} stayed open.` : ''); draw(); }
-const away = async (type, more) => { const r = await act(type, more); if (r?.typed) say(r.blind ? `it's still open, in the group called later. ${BLIND}` : HALF); };
-let turn = 0; const sigs = new Map(), put = (box, sig, make) => { sig = JSON.stringify(sig); if (sigs.get(box) === sig) return; sigs.set(box, sig); box.replaceChildren(...make()); };   // only what changed is drawn, so a button never moves out from under a click
-async function draw() {
-  const me = ++turn, [t, { strays = [], away: folded = [], putaway }, loose] = await Promise.all([getTree(), chrome.storage.session.get(['strays', 'away', 'putaway']), chrome.tabs.query({ windowId: W, groupId: -1, pinned: false })]), n = t.now && T.node(t, t.now), box = $('#step'), c = T.count(t), group = n?.group != null && await chrome.tabGroups.get(n.group).catch(() => null), open = group ? await chrome.tabs.query({ groupId: group.id }) : []; if (me !== turn) return;
-  const why = id => T.path(t, id).slice(0, -1).map(x => x.name).join('  ›  '), parts = [];
-  if (n) {
-    const p = n.in ? T.count(t, n.in) : null, after = T.next(t, n.id); box.style.setProperty('--c', HEX[T.colorOf(t, n.id)]); parts.push(el('p', 'why', why(n.id) || 'right now'), el('h1', '', n.name));
-    if (p?.all > 1) { const k = el('div', 'track'), i = el('i'); i.style.width = p.done / p.all * 100 + '%'; k.title = `${p.done} of ${p.all} steps done`; k.append(i); parts.push(k); }
-    parts.push(bar(button('btn main', 'done', () => { won = ''; done(n.id); }), button('link', 'take a break', () => act('pause')))); if (after) parts.push(el('p', 'then', `then: ${after.name}`));
-  } else { const rest = t.paused && T.node(t, t.paused), next = rest && !rest.done ? rest : T.next(t, null); if (next) parts.push(el('p', 'why', next === rest ? "you're on a break" : won || why(next.id) || 'next up'), el('h1', '', next.name), el('p', 'hint', next === rest ? "open whatever you want, i won't ask about it." : 'press start, and the tabs you open stay with this step.'), bar(button('btn main', next === rest ? 'keep going' : 'start', () => { won = ''; act('focus', { id: next.id }); }))); else parts.push(el('h1', '', c.all ? 'you grew the whole tree.' : 'no steps yet'), bar(button('btn', c.all ? 'look at it' : 'plan something', () => chrome.runtime.sendMessage({ type: 'openBoard' })))); }
-  put(box, [t.nodes, t.now, t.paused, won], () => parts); const fresh = putaway && Date.now() - putaway.at < 10 * 60e3; $('#put').hidden = !fresh; if (fresh) { $('#put span').textContent = `closed ${some(putaway.n)}. `; $('#put button').onclick = () => act('reopen'); }
-  put($('#strays'), [!!n, strays], () => (n ? strays : []).slice(-3).reverse().map(x => { const d = el('div', 'stray'); d.append(tab(x, () => chrome.tabs.update(x.id, { active: true })), el('p', '', `do you need this right now? ${x.goal ? `it looks like it's for "${x.goal}"` : `it doesn't look like it's for "${T.path(t, n.id)[0].name}"`}.`), bar(x.goal ? button('btn main', 'no, save it there', () => away('shelve', { tabId: x.id, id: x.to })) : button('btn main', 'no, save it for later', () => away('park', { tabId: x.id })), button('btn', 'yes', () => act('keep', { tabId: x.id })))); return d; }));
-  $('#open').hidden = !open.length; put($('#open ul'), open.map(x => [x.id, x.url, x.title]), () => open.map(x => { const li = el('li'); li.append(tab({ url: x.url || '', title: x.title || 'new tab' }, () => chrome.tabs.update(x.id, { active: true })), button('link', 'take out', () => act('out', { tabId: x.id }))); return li; }));
-  const k = loose.filter(x => /^https?:/.test(x.url || '') && !x.active && !x.audible && !strays.some(s => s.id === x.id)).length, rest = $('#rest button'), out = !!folded.length && k < 3; $('#rest').hidden = !out && (!n || k < 3); rest.textContent = out ? 'put my other tabs back' : `fold my ${k} other tabs into one group`; rest.onclick = () => act(out ? 'unfold' : 'fold');
-  $('#parked').hidden = !t.parked.length; $('#parked h2 span').textContent = t.parked.length; put($('#parked ul'), t.parked, () => t.parked.slice(0, 30).map(x => { const li = el('li'); li.append(tab(x, () => act('unpark', { url: x.url, open: true })), button('link', 'remove', () => act('unpark', { url: x.url }))); return li; }));
+import { getForest, getTree } from './store.js';
+import { keep, pageKey } from './tabs.js';
+import { branchOf, count, next, node } from './tree.js';
+
+const windowId = (await chrome.windows.getCurrent()).id;
+const main = $('#main');
+const acts = (...buttons) => el('div', 'acts', ...buttons);
+const big = name => el('h1', name.length > 44 ? 'long' : '', name);
+const some = n => n === 1 ? '1 tab' : `${n} tabs`;
+
+// what to say about the last press, under the buttons. only words go away by themselves, something to press stays
+let forget = 0;
+function say(what = '') {
+  clearTimeout(forget);
+  $('#say').replaceChildren(what);
+  if (what && typeof what === 'string') forget = setTimeout(say, 15000);
 }
-// while a chatbot is being connected, its steps are the only thing here, next to the page they're about
-async function drawGuide() { const { guide: g } = await chrome.storage.session.get('guide'), on = !!g && Date.now() - g.at < 20 * 60e3, box = $('#guide'); document.body.classList.toggle('guiding', on); box.hidden = !on; if (!on) return box.replaceChildren(); if (box.dataset.at === String(g.at)) return; box.dataset.at = g.at; look(); box.replaceChildren(guide(g.bot, { again: () => chrome.tabs.create({ url: g.url }), done: async () => { await chrome.storage.session.remove('guide'); chrome.runtime.sendMessage({ type: 'openBoard' }); } })); }
-chrome.storage.onChanged.addListener((c, area) => { if (area === 'session' && c.guide) drawGuide(); }); drawGuide();
-let soon = 0; const later = () => { soon ||= setTimeout(() => { soon = 0; draw(); }, 80); }; chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' ? c.tree : c.strays || c.away || c.putaway) later(); }); for (const e of ['onCreated', 'onUpdated', 'onRemoved', 'onAttached', 'onActivated']) chrome.tabs[e].addListener(later); draw();
+
+// ---- what it shows, for each way things can be ----
+const notSetUp = () => [
+  big("sift sorts your open tabs by what you're working on."),
+  acts(button('btn main', 'set it up', openTree)),
+];
+
+const sortThem = () => acts(button('btn main', 'sort my tabs', () => openPage('newtab.html?open#sift')));
+// fresh: how many tabs there are to sort
+const emptyTree = fresh => [
+  big('your tree is empty.'),
+  el('p', 'quiet', fresh ? 'sift looks at the tabs you have open and puts them on it.' : 'open the tabs you need, and sift can put them on it.'),
+  fresh > 0 && sortThem(),
+];
+
+// next to the chatbot, with the words in its box already
+const inChat = ({ head, line }) => [big(head), el('p', 'quiet', line), acts(button('link', 'use another ai', () => openPage('newtab.html?ai')))];
+
+// they planted the last one. without these words it looked like everything was gone
+const newTree = fresh => [
+  big('ready for a new tree.'),
+  el('p', 'quiet', `the last one is in your forest. ${fresh ? "i'll put the tabs you have open on a new one." : "open the tabs you need, and i'll put them on a new one."}`),
+  fresh > 0 && sortThem(),
+];
+
+const allDone = () => [
+  big('every leaf on your tree is done.'),
+  acts(button('btn ink', 'open my tree', openTree)),
+];
+
+const notStarted = (tree, leaf) => [
+  chip(tree, leaf),
+  big(leaf.name),
+  el('p', 'quiet', 'this leaf is next. press start and its tabs come to the front.'),
+  acts(button('btn main', 'start', () => act('start', { id: leaf.id })), button('link', 'open my tree', openTree)),
+];
+
+const onLeaf = (tree, leaf, lengths, open, fresh) => [
+  chip(tree, leaf),
+  big(leaf.name),
+  el('ul', 'tabs'),   // filled in by showTabs
+  acts(
+    button('btn ink done', doneWords(open), () => finish(leaf)),
+    breakButton(lengths, minutes => act('breakStart', { minutes })),
+    Object.assign(button('link', 'stop for now', () => act('back')), { title: "its tabs stay open" }),
+  ),
+  fresh && el('p', 'quiet', 'open a new tab whenever you want to see your tree.'),
+];
+
+function onBreak(until, branch) {
+  const time = timer('p', 'time');
+  stop = countdown(until, now => { time.textContent = now; }, () => setTimeout(draw, 1200));
+  return [
+    el('p', 'quiet', 'your break ends in'),
+    time,
+    acts(button('btn main', `back to ${cut(branch, 22)} now`, () => act('breakEnd'))),
+  ];
+}
+
+function chip(tree, leaf) {
+  const branch = node(tree, leaf.in);
+  if (!branch) return null;
+  const p = el('p', 'chip', drawLeaf(), el('span', '', branch.name));
+  p.style.setProperty('--c', HEX[branch.color] || HEX.grey);
+  p.dataset.color = branch.color;
+  return p;
+}
+
+function drawLeaf() {
+  const draw = (tag, look) => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const name in look) e.setAttribute(name, look[name]);
+    return e;
+  };
+  const svg = draw('svg', { viewBox: '-18 -46 36 52', 'aria-hidden': 'true' });
+  svg.append(draw('path', { class: 'blade', d: LEAF }), draw('path', { class: 'vein', d: 'M0 6V-22' }));
+  return svg;
+}
+
+// ---- the tabs of this leaf ----
+const keyOf = address => pageKey(keep(address || ''));
+
+async function showTabs(leaf) {
+  const list = main.querySelector('.tabs'), [front] = await chrome.tabs.query({ active: true, windowId });
+  const tabs = leaf.tabs || [], isFront = tab => !!front && (tab.id === front.id || keyOf(front.url) === keyOf(tab.url));
+  const sig = JSON.stringify(tabs.map(tab => [tab.url, tab.title, isFront(tab)]));
+  if (!list || list.dataset.sig === sig) return;
+  list.dataset.sig = sig;
+  list.hidden = !tabs.length;
+  const focused = [...list.querySelectorAll('.tab')].indexOf(document.activeElement);
+  list.replaceChildren(...tabs.map((tab, i) => tabRow(tab, isFront(tab), i)));
+  list.querySelectorAll('.tab')[focused]?.focus();
+}
+function tabRow(tab, isFront, i) {
+  const title = tab.title || hostOf(tab.url), b = button('tab', '', () => goTo(tab)), row = el('li', '', b);
+  b.append(siteIcon(tab.url, 18), el('span', '', title));
+  b.title = title;
+  if (isFront) b.setAttribute('aria-current', 'page');
+  row.style.setProperty('--i', i);
+  return row;
+}
+async function goTo(tab) {
+  const all = await chrome.tabs.query({ windowType: 'normal' });
+  const open = all.find(t => t.id === tab.id) || all.find(t => keyOf(t.url || t.pendingUrl) === keyOf(tab.url));
+  if (!open) return void chrome.tabs.create({ windowId, url: tab.url });
+  await chrome.tabs.update(open.id, { active: true });
+  await chrome.windows.update(open.windowId, { focused: true });
+}
+
+// ---- what the buttons do ----
+const openTree = () => tell('openBoard');
+let busy = false;   // one thing at a time. a second press while it's working does nothing
+
+async function act(type, more = {}) {
+  if (busy) return;
+  busy = true;
+  say();
+  didThat();
+  const { error } = await tell(type, { windowId, ...more });
+  if (error) say(wrong(error));
+  await draw();
+  busy = false;
+}
+
+// the leaf fills in like it does on the tree, and its tabs leave one by one. then the next leaf comes
+async function finish(leaf) {
+  if (busy) return;
+  busy = true;
+  say();
+  main.classList.add('finishing');
+  const [r] = await Promise.all([tell('done', { id: leaf.id, windowId }), still || new Promise(go => setTimeout(go, 700))]);
+  busy = false;
+  if (r.error) say(wrong(r.error));
+  else {
+    say(told(r));
+    didThat(leaf);
+    await chrome.storage.local.set({ finished: true });   // from now on they know how it goes
+  }
+  await draw();
+}
+// over the next leaf, until they press something else. undo opens its tabs again
+let past = 0;
+function didThat(leaf) {
+  const undo = button('link', 'undo', async () => {
+    didThat();
+    const old = [].concat(await tell('trash')).find(x => x.leaf === leaf.id);
+    if (old) await act('restore', { id: old.id });
+    await act('start', { id: leaf.id });
+  });
+  clearTimeout(past);
+  $('#did').replaceChildren(...(leaf ? [el('span', '', 'done: ', el('b', '', cut(leaf.name, 44))), undo] : []));
+  if (leaf) past = setTimeout(didThat, 20000);
+}
+function told({ blind, typed }) {
+  if (blind) return stayedOpen(blind);
+  if (typed) return `you typed something in ${some(typed)}, so ${typed === 1 ? "it's" : "they're"} still open.`;
+  return '';
+}
+
+// done was pressed in the popup, and chrome closed that before it could say what stayed open. so it's said here
+async function sayWhatStayed() {
+  const { stayed } = await chrome.storage.session.get('stayed');
+  if (!stayed) return;
+  await chrome.storage.session.remove('stayed');
+  if (Date.now() - stayed.at < 60e3) say(told(stayed));
+}
+
+// ---- drawing it. only what changed is drawn, so a button never moves out from under a click ----
+let shown = '', ready = null, stop = () => {};
+let line = Promise.resolve();   // one drawing at a time, and each one looks at how things are right then
+const draw = () => line = line.then(drawNow).catch(e => console.warn('sift:', e.message));
+
+async function isSetUp() {
+  const state = await tell('state');
+  if (state.error) ready = null;   // no answer. it's asked again the next time
+  return !!state.error || !!state.ok && !!state.ai;
+}
+async function drawNow() {
+  ready ??= isSetUp();
+  const [isReady, tree, lengths, chat, { finished }] = await Promise.all([ready, getTree(), breakLengths(), atChat(), chrome.storage.local.get('finished')]);
+  if (busy && main.classList.contains('finishing')) return;   // not in the middle of that
+  const leaf = tree.now && node(tree, tree.now), until = tree.brk?.until > Date.now() ? tree.brk.until : 0;
+  const after = leaf ? null : next(tree, null), open = leaf ? await countOpen(leaf) : 0;
+  const fresh = leaf || after || count(tree).all ? 0 : (await tell('state')).fresh?.length || 0;
+  const [name, make] = !isReady ? ['setup', notSetUp]
+    : leaf && until ? [`break ${until}`, () => onBreak(until, branchOf(tree, leaf.id).name)]
+    : leaf ? [`leaf ${leaf.id} ${leaf.name}`, () => onLeaf(tree, leaf, lengths, open, !finished)]
+    : chat ? [`chat ${chat.head} ${chat.line}`, () => inChat(chat)]
+    : after ? [`next ${after.id} ${after.name}`, () => notStarted(tree, after)]
+    : count(tree).all ? ['done', allDone]
+    : (await getForest()).length ? [`new tree ${fresh > 0}`, () => newTree(fresh)] : [`empty ${fresh > 0}`, () => emptyTree(fresh)];
+  if (name !== shown) {
+    const first = !shown;
+    shown = name;
+    stop();
+    const parts = make().filter(Boolean);
+    if (first) main.replaceChildren(...parts);
+    else await swap(main, ...parts);
+  }
+  main.classList.remove('finishing');
+  if (!leaf || until) return;
+  const done = main.querySelector('.done'), says = doneWords(open);   // tabs come and go while you're on it
+  if (done.textContent !== says) done.textContent = says;
+  await showTabs(leaf);
+}
+
+// ---- connecting a chatbot: its guide sits next to the chatbot's own page ----
+async function drawGuide() {
+  const { guide: g } = await chrome.storage.session.get('guide'), box = $('#guide');
+  const on = !!g && Date.now() - g.at < 20 * 60e3;
+  document.body.classList.toggle('guiding', on);
+  box.hidden = !on;
+  if (!on) return box.replaceChildren();
+  if (box.dataset.at === String(g.at)) return void box.firstChild?.step(g.step);
+  box.dataset.at = g.at;
+  look();
+  box.replaceChildren(guide(g.bot, {
+    step: g.step,
+    again: () => openBot(g.url, true),
+    done: async () => {   // sift's page first, because that one goes on from here, and opens the chat
+      await openTree();
+      await chrome.storage.session.remove('guide');
+    },
+    other: async () => {   // the same, and that one asks which ai again
+      await openTree();
+      await chrome.storage.session.set({ guide: { gone: true, at: 0 } });
+    },
+  }));
+}
+
+// ---- keeping up with what happens everywhere else ----
+let soon = 0;
+const later = () => { soon ||= setTimeout(() => { soon = 0; draw(); }, 80); };
+chrome.storage.onChanged.addListener((changed, area) => {
+  if (area === 'session' && changed.guide) drawGuide();
+  if (area === 'session' && changed.asking) later();
+  if (area === 'session' && changed.stayed?.newValue) sayWhatStayed();
+  if (area !== 'local') return;
+  if (changed.ai || changed.agreed) ready = null;
+  if (changed.ai || changed.agreed || changed.tree || changed.breaks) later();
+});
+for (const event of ['onUpdated', 'onActivated', 'onRemoved']) chrome.tabs[event].addListener(later);
+drawGuide();
+sayWhatStayed();
+draw();

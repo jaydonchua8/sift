@@ -1,0 +1,147 @@
+/* your forest, and one finished tree. every class starts with forest-, so nothing else on the page gets in the way. see forest.js */
+.forest {
+  --forest-ink: #141210; --forest-mute: #6f6963; --forest-ground: #fff; --forest-sky: #a9d4f5; --forest-line: #e3ded8;
+  position: relative; isolation: isolate; overflow: clip; background: var(--forest-sky); color: var(--forest-ink);
+  -webkit-user-select: none; user-select: none;
+}
+.forest.forest-night { --forest-ink: #f4f1ee; --forest-mute: #a8a29b; --forest-ground: #0f0e0d; --forest-sky: #0f0e0d; --forest-line: #3a3531; }
+.forest-view { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* walking */
+.forest-steer { touch-action: none; }
+.forest-steer.forest-far { cursor: grab; }
+.forest-dragged, .forest-dragged .forest-tree > * { cursor: grabbing !important; }
+.forest-hint {
+  position: absolute; left: 50%; bottom: 10px; margin: 0; translate: -50% 0; padding: 4px 12px; border-radius: 99px;
+  background: var(--forest-ground); font-size: 15px; line-height: 22px; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity .4s;
+}
+.forest-steer.forest-far:not(.forest-walked, .forest-crowded) > .forest-hint { opacity: 1; transition-delay: 1s; }
+
+/* a button for every tree. it's 100 tall and then scaled to the size of its picture. --k undoes that for the ring around it */
+.forest-trees { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.forest-trees > li { display: contents; }
+.forest-tree {
+  position: absolute; left: 0; top: 0; width: var(--wide); height: 100px; margin: -100px 0 0 calc(-1 * var(--foot)); padding: 0;
+  transform-origin: var(--foot) 100%; border: 0; border-radius: 0; outline: 0; background: none;
+  color: inherit; font: inherit; text-align: center; pointer-events: none;
+}
+.forest-tree > * { cursor: pointer; pointer-events: auto; }
+.forest-off > * { pointer-events: none; }
+.forest-crown { position: absolute; inset: 0; }
+.forest-stem { position: absolute; left: var(--foot); bottom: 0; translate: -50% 0; }
+.forest-tree:focus-visible {
+  z-index: 1000 !important; outline: calc(2.5px / var(--k, 1)) solid var(--forest-ink);
+  outline-offset: calc(4px / var(--k, 1)); border-radius: calc(14px / var(--k, 1));
+}
+
+/* its name. only there when there's room for it */
+.forest-words {
+  position: absolute; left: var(--foot); top: 100%; transform-origin: 0 0; width: max-content; max-width: 210px;
+  padding: 2px 8px; border-radius: 8px; background: var(--forest-ground);
+  opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; pointer-events: none !important;
+}
+.forest-named > .forest-words { opacity: 1; visibility: visible; transition-delay: 0s; will-change: transform; }
+.forest-pointed { z-index: 999 !important; }
+.forest-words > b {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance;
+  font-size: 15px; line-height: 19px; font-weight: 650; letter-spacing: -.01em;
+}
+.forest-words > small {
+  display: block; overflow: hidden; color: var(--forest-mute); font-size: 14px; line-height: 19px; text-overflow: ellipsis; white-space: nowrap;
+}
+.forest-words > small:empty { display: none; }
+
+/* one tree, big */
+.forest-figure {
+  position: absolute; left: 40%; right: 3%; top: 4%; height: calc(var(--base) - 4% + 24px);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.forest-picture { display: block; max-width: 100%; max-height: 100%; overflow: visible; }
+.forest-about {
+  position: absolute; left: clamp(14px, 6vw - 6px, 90px); top: 0; width: min(432px, 35%); height: 66%; padding: 6px; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: safe center; align-items: flex-start; overflow: auto;
+  -webkit-user-select: text; user-select: text;
+}
+.forest-about h2 {
+  margin: 0; font-size: clamp(28px, 3.4vw, 48px); line-height: 1.04; font-weight: 700; letter-spacing: -.04em;
+  overflow-wrap: anywhere; text-wrap: balance;
+}
+.forest-about h2:focus { outline: 0; }
+.forest-about p { margin: 12px 0 0; font-size: 16px; line-height: 1.45; text-wrap: pretty; }
+.forest-about button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.forest-about button:focus-visible { outline: 2.5px solid var(--forest-ink); outline-offset: 3px; }
+.forest-about button:disabled { opacity: .6; }
+.forest-bar, .forest-more { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 24px; }
+.forest-more { gap: 6px 22px; margin-top: 16px; }
+.forest-about .forest-main, .forest-about .forest-btn {
+  min-height: 46px; padding: 0 22px; border: 1px solid var(--forest-ink); border-radius: 99px;
+  background: var(--forest-ink); color: #fff; font-size: 16px; font-weight: 650;
+}
+.forest-night .forest-about .forest-main { color: #0f0e0d; }
+.forest-about .forest-btn { background: var(--forest-ground); color: var(--forest-ink); border-color: var(--forest-line); }
+.forest-about .forest-btn:hover { border-color: var(--forest-ink); }
+.forest-about .forest-link { min-height: 32px; font-size: 16px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.forest-about .forest-link:hover { text-decoration-thickness: 2px; }
+.forest-about .forest-back { margin-bottom: 20px; }
+.forest-about .forest-say:empty { display: none; }
+@media (max-width: 699px) {
+  .forest-figure { left: 4%; right: 4%; }
+  .forest-about { left: 14px; right: 14px; top: calc(var(--base) + 34px); bottom: 6px; width: auto; height: auto; justify-content: flex-start; }
+  .forest-about .forest-back { margin-bottom: 8px; }
+  .forest-bar { margin-top: 16px; }
+}
+
+/* what a flower on the big tree was: point at it */
+.forest-leaf { cursor: default; outline: 0; }
+.forest-leaf circle { fill: transparent; }
+.forest-leaf:focus-visible circle { stroke: var(--forest-ink); stroke-width: 1.6; }
+.forest-tip {
+  position: absolute; z-index: 3; max-width: 240px; padding: 6px 12px; translate: -50% 0; border-radius: 10px; pointer-events: none;
+  background: var(--forest-ink); color: var(--forest-ground); font-size: 15px; line-height: 20px; text-align: center;
+}
+
+/* it comes from its place in the forest and goes back there, and everything around it fades */
+.forest-one { background: none; }
+.forest-coming > .forest-view { animation: forest-show .45s both; }
+.forest-coming > .forest-about > * { animation: forest-up .5s cubic-bezier(.3, .8, .25, 1) .18s both; }
+.forest-leaving > .forest-view, .forest-leaving > .forest-about { opacity: 0; transition: opacity .45s; }
+@keyframes forest-show { from { opacity: 0; } }
+@keyframes forest-up { from { opacity: 0; transform: translateY(14px); } }
+
+/* watch it grow. every limb comes when its first leaf got done, every leaf when it did, and at --from it turns to wood and blooms */
+.forest-young {
+  fill: var(--forest-ink);
+  animation: forest-rise .55s cubic-bezier(.3, .8, .25, 1) .05s both, forest-gone .4s calc(var(--from) + .7s) forwards;
+}
+.forest-limb {
+  fill: none; stroke: var(--forest-ink); stroke-linecap: round; stroke-dasharray: 1 2;
+  animation: forest-draw .34s ease-out var(--at) both, forest-gone .5s calc(var(--from) + 1.6s) forwards;
+}
+.forest-sprout {
+  animation: forest-sprout .5s cubic-bezier(.3, 1.5, .5, 1) var(--at) both, forest-wilt .3s ease-in calc(var(--from) + var(--late)) forwards;
+}
+.forest-again .forest-trunk { animation: forest-rise .6s cubic-bezier(.3, .8, .25, 1) var(--from) both; }
+.forest-again .forest-wood { stroke-dasharray: 1 1.2; animation: forest-climb .5s cubic-bezier(.35, .05, .6, .95) calc(var(--from) + .1s + var(--late)) both; }
+.forest-again .forest-grain { animation: forest-show .5s calc(var(--from) + .5s + var(--late)) both; }
+.forest-again .forest-puff { animation: forest-open .7s cubic-bezier(.3, 1.3, .5, 1) calc(var(--from) + .1s + var(--late)) both; }
+.forest-again .forest-flower { animation: forest-open .8s cubic-bezier(.3, 1.5, .5, 1) calc(var(--from) + .2s + var(--late)) both; }
+.forest-again .forest-fallen { animation: forest-show .8s calc(var(--from) + 2.6s) both; }
+.forest-petal { opacity: 0; animation: forest-fall 6s linear calc(var(--from) + var(--late)) both; }
+.forest-brushed { pointer-events: none; animation: forest-flutter 3.4s cubic-bezier(.35, .15, .7, 1) both; }
+@keyframes forest-draw { 0% { stroke-dashoffset: 1; opacity: 0; } 8% { opacity: 1; } }
+@keyframes forest-climb { 0% { stroke-dashoffset: 1.05; opacity: 0; } 5% { opacity: 1; } 100% { stroke-dashoffset: 0; } }
+@keyframes forest-rise { from { transform: scale(.7, 0); } }
+@keyframes forest-sprout { from { transform: scale(0) rotate(-40deg); } }
+@keyframes forest-wilt { to { transform: scale(0) rotate(70deg); } }
+@keyframes forest-gone { to { opacity: 0; } }
+@keyframes forest-open { from { transform: scale(0) rotate(-80deg); } }
+@keyframes forest-fall {
+  0% { opacity: 0; transform: none; } 8%, 75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), 620px) rotate(420deg); }
+}
+@keyframes forest-flutter {
+  0% { opacity: 0; transform: scale(.3); } 7% { opacity: 1; transform: none; } 75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), 560px) rotate(var(--spin)); }
+}
+@media (prefers-reduced-motion: reduce) { .forest *, .forest { animation: none !important; transition: none !important; } }

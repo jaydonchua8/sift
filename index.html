@@ -1,166 +1,114 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>sift - home</title>
-<link rel="icon" href="icon.png">
-<meta name="description" content="tell sift what you need to get done. it keeps the tabs for that together and puts the rest away for later.">
-<meta property="og:title" content="sift">
-<meta property="og:description" content="the chrome extension that gives your tabs purpose.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sift - organizes your tabs</title>
+<meta name="description" content="sift is a free chrome extension that uses ai to sort your open tabs by what you're working on, so you don't have a bunch of random stuff open.">
+<meta property="og:title" content="sift organizes your tabs">
+<meta property="og:description" content="a free chrome extension that uses ai to sort your open tabs by what you're working on, so you don't have a bunch of random stuff open.">
 <meta property="og:image" content="https://jaydonchua8.github.io/sift/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Home page of Sift, the Chrome extension that gives your tabs purpose. A black seed drops and becomes the dot in a giant name while leaves blow around it. Scrolling glides through five pages, from orange to peach, blue and black. Loose browser tabs blow around with the leaves. A tree with three branches, math hw, cooking and job apps, grows in a white card, an instagram tab gets put away for later, and on the last page the whole tree lights up orange on black, turns to wood and blooms like a cherry tree.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700;800&display=swap">
-<style>
-:root{color-scheme:light;--ink:#141210;--hot:#ff6a26;--f:"Host Grotesk",-apple-system,"Helvetica Neue","Segoe UI",sans-serif}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pinch-zoom}
-body{background:var(--hot);color:var(--ink);font:500 18px/1.35 var(--f);letter-spacing:-.015em;text-transform:lowercase;-webkit-font-smoothing:antialiased}
-button{font:inherit;letter-spacing:inherit;color:inherit;text-transform:inherit;cursor:pointer;border:0;background:none}
-:focus-visible{outline:3px solid currentColor;outline-offset:3px}
-a{color:inherit;text-underline-offset:4px}.pill{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:99px;background:var(--ink);color:#fff;font-size:16px;white-space:nowrap;transition:scale .35s cubic-bezier(.3,2,.5,1)}.pill:hover{scale:1.05}.pill:active{scale:.94}.pill.soft{background:#efece8;color:var(--ink)}
-#bg,#dots{position:fixed;inset:0}#dots{background:radial-gradient(currentColor 1px,transparent 1.5px) 0 0/36px 36px;opacity:.16}
-nav{position:fixed;z-index:30;top:20px;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between}
-#logo{display:flex;padding:0;transition:scale .35s cubic-bezier(.3,2,.5,1)}#logo:hover{scale:1.1 .92}#logo svg{width:46px;height:46px;display:block}
-.word{position:fixed;left:0;top:0;z-index:3;font-weight:800;line-height:1;letter-spacing:0;white-space:pre;will-change:transform;user-select:none}
-#seed{position:fixed;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;background:var(--ink);z-index:9;will-change:transform}
-#card{position:fixed;left:0;top:0;z-index:5;background:#fff;overflow:hidden;will-change:transform}
-.in{position:absolute;color:var(--ink);opacity:0;pointer-events:none}.in.on{pointer-events:auto}
-#tree{position:fixed;left:0;top:0;width:1px;height:1px;overflow:visible;z-index:7;transition:color .5s;pointer-events:none}#tree path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-dasharray:1 1.2}#tree .lit{stroke:var(--hot)}#tree text{fill:currentColor;font:700 27px var(--f);letter-spacing:-.03em}
-.leaf{position:fixed;left:0;top:0;width:0;height:0;z-index:8;will-change:transform;pointer-events:none}.leaf svg{display:block;width:1px;height:1px;overflow:visible}.leaf path{stroke-width:4;stroke-linejoin:round;transition:fill .45s,stroke .45s}
-.t{position:fixed;z-index:12;opacity:0;visibility:hidden}
-h1,h2{text-wrap:balance;font-weight:500;font-size:clamp(34px,3.7vw,60px);line-height:1.02;letter-spacing:-.045em}
-.r{text-wrap:pretty;font-size:clamp(17px,1.35vw,21px);line-height:1.35}#add2{background:var(--hot);color:var(--ink)}
-.t .pill{margin-top:20px}.lead{text-wrap:pretty;margin-top:14px;max-width:33em;font-size:clamp(17px,1.45vw,22px);line-height:1.35}#hint{position:fixed;right:24px;bottom:50px;z-index:12;display:flex;align-items:center;gap:10px;font-size:16px;pointer-events:none}#hint i{display:inline-block;margin-left:6px;font-style:normal;animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(6px)}}.swipe{display:none}@media(hover:none){.keys{display:none}.swipe{display:inline}}@media(prefers-reduced-motion:reduce){#hint i{animation:none}}.note{margin-top:12px;font-size:15px;min-height:1.4em}
-#how{margin-left:10px}.pill.clear{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor;gap:8px}
-.chip{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:11px 20px;border-radius:16px;background:#fff;color:#141210;font-weight:500;font-size:27px;line-height:1.2;letter-spacing:-.02em;white-space:nowrap;box-shadow:inset 0 0 0 2.500px #141210}
-#has{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;min-height:32px}#has span{padding:5px 12px;border-radius:10px;background:#efece8;font-size:15px;line-height:22px}#has .none{padding-left:0;background:none;color:#77716b}
-#c1 p,.why{font-size:15px;color:#77716b}#ask{text-wrap:balance}#c1 b{display:block;font-weight:500;font-size:18px;line-height:1.5;letter-spacing:-.025em}
-.step{font-size:28px;font-weight:700;letter-spacing:-.04em;line-height:1.1;margin:4px 0 12px;min-height:1.1em}
-.line{height:6px;border-radius:9px;background:#ebe7e2;overflow:hidden;margin-bottom:16px}.line i{display:block;height:100%;border-radius:9px;background:var(--hot);transition:width .6s cubic-bezier(.5,0,.2,1)}
-.two{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.two span{font-size:15px;color:#77716b}
-.tab{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:12px;background:#efece8;font-size:16px;margin-bottom:16px;transition:transform .6s cubic-bezier(.6,-.3,.4,1),opacity .5s}.tab svg{flex:none;width:18px;height:18px}
-.tab em{margin-left:auto;font-style:normal;font-size:14px;color:#77716b}.tab.later{opacity:.5;text-decoration:line-through}.tab.later em{text-decoration:none;display:inline-block}[hidden]{display:none!important}
-#c3 .step{font-size:25px;margin-bottom:18px}#c3 .tab{margin:8px 0 0}#c3 .tab+.step{margin-top:20px}#c3 .two{gap:10px}#c3 .pill{padding:0 20px}
-#pages{position:fixed;left:24px;right:24px;bottom:8px;z-index:30;display:flex;gap:6px;transition:opacity .5s}#pages button{flex:1;height:28px;padding:0}
-#pages span{display:block;height:5px;border-radius:9px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;transition:scale .2s}#pages button:hover span{scale:1 1.6}#pages i{display:block;height:100%;border-radius:9px;background:currentColor;transform-origin:0 50%}
-@media(max-width:899px){.r .w{display:none}nav{top:14px;left:18px;right:18px}#logo svg{width:40px;height:40px}nav .pill{min-height:42px;padding:0 18px}#pages{left:18px;right:18px}h1,h2{font-size:clamp(27px,8.1vw,48px)}.r{font-size:17px}}
-/* everything lit: then it turns to wood from the ground up, and every leaf turns into a flower. the same as in the tour and in sift itself (extension/bloom.js) */
-#bloom{position:fixed;left:0;top:0;width:1px;height:1px;overflow:visible;z-index:9;pointer-events:none}
-.bk,.gr{fill:none;stroke-linecap:round;opacity:0;transition:opacity .15s}.bk{stroke:#9a5f3e;stroke-dasharray:1 1.2;stroke-dashoffset:1.05}.gr{stroke:#74432a}.bloomed .bk{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .5s cubic-bezier(.35,.05,.6,.95) calc(.35s + var(--late)),opacity .05s calc(.35s + var(--late))}.bloomed .gr{opacity:1;transition:opacity .5s calc(.7s + var(--late))}
-.leaf svg{transition:transform .2s}.bloomed .leaf svg{transform:scale(0) rotate(70deg);transition:transform .3s ease-in calc(.25s + var(--late))}
-.fl{transform:scale(0) rotate(-80deg);transition:transform .15s}.bloomed .fl{transform:none;transition:transform .8s cubic-bezier(.3,1.55,.5,1) calc(.4s + var(--late))}
-.pt{opacity:0}.bloomed .pt{animation:fall 7s linear var(--late) infinite}@keyframes fall{0%{opacity:0;transform:none}8%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx),620px) rotate(420deg)}}
-#grace{position:fixed;z-index:12;left:calc(50% + 28px);bottom:47px;font-size:16px;color:#ffd3e0;opacity:0;pointer-events:none;transition:opacity .15s}.bloomed #grace{opacity:1;transition:opacity .8s 2.4s}@media(max-width:899px){#grace{left:calc(50% + 20px);font-size:14.5px}}
-@media(prefers-reduced-motion:reduce){.fl,.bk,.gr,.leaf svg,#grace{transition:none!important}.pt{animation:none!important}}
-</style></head><body>
-<div id="bg"></div><div id="dots" aria-hidden="true"></div>
-<nav><button id="logo" type="button" title="home" aria-label="sift, back to the start"><svg viewBox="0 0 92 92"><rect width="92" height="92" rx="24" fill="#141210"/><path d="M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z" fill="#fff"/><rect id="rim" x="1.5" y="1.5" width="89" height="89" rx="22.5" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3" opacity="0"/><g id="eyes"><ellipse cx="38" cy="48" rx="4.8" ry="7.6" fill="#141210"/><ellipse cx="55" cy="48" rx="4.8" ry="7.6" fill="#141210"/></g></svg></button><button class="pill" id="add" type="button">add to chrome</button></nav>
-<svg id="tree" aria-hidden="true"></svg><svg id="bloom" aria-hidden="true"><g></g></svg><p id="grace">a touch of grace</p><div id="seed" aria-hidden="true"></div>
-<div id="card">
- <div class="in" id="c1"><p>what do you want to get done?</p><b>math hw due friday<br>cook something besides ramen<br>apply to 3 jobs</b></div>
- <div class="in" id="c2"><p class="why" id="why"></p><p class="step" id="step" role="status"></p><div id="has"></div><div class="line"><i></i></div><div class="two"><button class="pill" id="done" type="button">done</button><span id="then"></span></div></div>
- <div class="in" id="c3"><p class="why">your step: <span id="mine"></span></p><div class="tab ok"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="4.5" fill="#141210"/><path d="M10 8.500v7l6-3.500z" fill="#fff"/></svg>math lecture, on youtube<em>stays</em></div><div class="tab" id="ig"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="none" stroke="#141210" stroke-width="2.400"/><circle cx="12" cy="12" r="4.600" fill="none" stroke="#141210" stroke-width="2.400"/></svg>instagram<em id="went"></em></div><p class="step" id="ask" role="status"></p><div class="two"><button class="pill" id="later" type="button">no, save it for later</button><button class="pill soft" id="keep" type="button">yes</button><button class="pill soft" id="redo" type="button" hidden>undo</button></div></div>
-</div>
-<div class="t" data-p="0" data-s="r"><h1>stay on one task.<br>sift handles the tabs.</h1><p class="lead">tell it what you need to get done. it keeps the tabs for that together, and puts the rest away for later.</p><button class="pill" id="add0" type="button">add to chrome</button><button class="pill clear" id="how" type="button">see how it works <span aria-hidden="true">↓</span></button></div>
-<p id="hint"><span class="keys">keep scrolling <i aria-hidden="true">↓</i></span><span class="swipe">swipe up <i aria-hidden="true">↑</i></span></p>
-<h2 class="t" data-p="1" data-s="l">say what you need to do.</h2><div class="t r" data-p="1" data-s="r">sift writes the steps for you. each branch is something to get done, and each leaf is one step. change any you don't like.</div>
-<h2 class="t" data-p="2" data-s="l">do one step at a time.</h2><div class="t r" data-p="2" data-s="r">press start, and the tabs you open stay with that step. press done, and they close and its leaf fills in.</div>
-<h2 class="t" data-p="3" data-s="l">it asks when you wander off.</h2><div class="t r" data-p="3" data-s="r">sift compares each new tab to your step. a math lecture on youtube stays. instagram gets a question.<br><br>want a break? press take a break, and it stops asking.</div>
-<h2 class="t" data-p="4" data-s="l">finish your steps and the tree blooms.</h2><div class="t r" data-p="4" data-s="r">you don't have to land the job. you just have to do the steps you picked. sift is free, and it can plan with your claude, chatgpt or gemini.<br><button class="pill" id="add2" type="button">add to chrome</button><p class="note"><a href="privacy.html">privacy</a></p></div>
-<div id="pages"></div>
-<script>{
-const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],L=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t),spring=t=>1+2.7*(t-1)**3+1.7*(t-1)**2,rnd=i=>{const x=Math.sin(i*127.1+3.3)*43758.5453;return x-Math.floor(x)};
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches,make=(c,h='')=>{const e=document.createElement('div');e.className=c;e.innerHTML=h;e.setAttribute('aria-hidden','true');document.body.append(e);return e};
-const HOT=[255,106,38],BG=[HOT,[255,223,203],[169,212,245],[15,14,13],[15,14,13]],INK=[[20,18,16],[20,18,16],[20,18,16],[255,255,255],[255,255,255]];
-// ---- the tree ----
-const JOIN=[300,400],LIMB=[[138,290],[300,214],[462,290]],SPOT=[[[22,336,-84],[12,244,-62],[50,166,-38],[126,134,-10]],[[196,90,-30],[258,32,-11],[342,32,11],[404,90,30]],[[474,134,10],[550,166,38],[588,244,62],[578,336,84]]].flat(),NAMES=[['math hw',84,373,'start'],['cooking',313,304,'start'],['job apps',532,373,'end']];
-const bend=([a,b],[x,y])=>`M${a} ${b}C${a+(x-a)*.12} ${b+(y-b)*.6} ${x-(x-a)*.2} ${y+(b-y)*.42} ${x} ${y}`;
-const WOOD=[[`M300 560C303 505 296 455 ${JOIN}`,19,0,.34],...LIMB.map((l,i)=>[bend(JOIN,l),11,.31,.62]),...SPOT.map((s,i)=>[bend(LIMB[i>>2],s),5,.6+i%4*.02,.92+i%4*.02])];
-$('#tree').innerHTML='<g>'+WOOD.map(w=>`<path d="${w[0]}" stroke-width="${w[1]}" pathLength="1"/>`).join('')+WOOD.map(w=>`<path class="lit" d="${w[0]}" stroke-width="${w[1]}" pathLength="1"/>`).join('')+NAMES.map(([n,x,y,a])=>`<text x="${x}" y="${y}" text-anchor="${a}">${n}</text>`).join('')+'</g>';const wood=all('#tree path:not(.lit)'),sap=all('#tree .lit'),names=all('#tree text'),bough=$('#tree g'),bed=$('#bloom g');
-import('./bloom.js').then(b=>{const c=b.bloom(wood.map((w,i)=>[w,i?i<4?1:2:0,i?i<4?'fork':'leaf':'']));c.late.forEach((s,i)=>leaves[i].e.style.setProperty('--late',s.toFixed(2)+'s'));for(const l of leaves)if(!l.at&&!l.tab&&l.i%4===0){l.e.innerHTML='<svg><g transform="scale(1.3)">'+b.FLOWERS.cherry.full+'</g></svg>'}bed.innerHTML=c.html+b.falling([[215,150],[572,300],[28,300],[262,110],[590,230],[60,200],[470,150]],[...names.map(t=>{const r=t.getBBox();return[r.x+r.width/2,r.y+r.height/2,r.width/2+6,r.height/2]}),[405,540,95,22]])}).catch(()=>{});
-const LOOSE=['youtube','shoes on sale','new tab','reddit','untitled doc','instagram','canvas','new tab','netflix','search: how to focus'];
-const TINT=['#141210','#fff','#ffc4a0'],leaves=[...Array(34)].map((_,i)=>({i,tab:i>11&&i%2?LOOSE[i-13>>1]:'',e:make('leaf','<svg><path d="M0 -1C-29 -17 -28 -53 0 -75C28 -53 29 -17 0 -1Z"/></svg>'),at:SPOT[i],x:rnd(i+1),y:rnd(i+50),sp:.5+rnd(i+90)*.8,k:.42+rnd(i+20)*.34,ox:0,oy:0,vx:0,vy:0}));
-for(const l of leaves){l.path=l.e.querySelector('path');if(l.tab){const b=document.createElement('b');b.className='chip';b.textContent=l.tab;l.e.replaceChildren(b);l.k=.62+rnd(l.i+20)*.16}}
-// ---- the giant name. the dot on the i is the seed ----
-const word=['s','ı','f','t'].map(c=>{const e=make('word');e.textContent=c;return e});
-// ---- example steps ----
-const STEPS=[['watch the lecture','canvas','math lecture'],['do problems 1 to 5','problem set 4','matrix calculator'],['check my answers','problem set 4','my notes'],['turn it in','gradescope'],['all done']],GOAL='math hw';let at=1;
-function showStep(){const [s,...tabs]=STEPS[at],end=at===STEPS.length-1;$('#why').textContent=GOAL;$('#step').textContent=s;$('#mine').textContent=STEPS[Math.min(at,3)][0];$('#has').replaceChildren(...(end?['its tabs are closed.']:tabs).map(t=>{const e=document.createElement('span');e.textContent=t;e.className=end?'none':'';return e}));$('.line i').style.width=at*25+'%';$('#then').textContent=end?'':at<3?'then: '+STEPS[at+1][0]:'last one';$('#done').textContent=end?'start over':'done'}
-$('#done').onclick=()=>{at=(at+1)%STEPS.length;showStep();dirty=true};
-const ig=$('#ig'),answer=k=>{ig.className='tab '+k;$('#went').textContent={keep:'stays',later:'saved'}[k]||'';$('#ask').textContent={keep:'ok, it stays open.',later:'closed, and saved for later.'}[k]||'do you need this right now?';for(const b of['#later','#keep'])$(b).hidden=!!k;$('#redo').hidden=!k};$('#keep').onclick=()=>answer('keep');$('#later').onclick=()=>answer('later');$('#redo').onclick=()=>answer('');answer('');
-// ---- layout ----
-const T=all('.t').map(e=>({e,p:+e.dataset.p,s:e.dataset.s})),C=[];let W,H,nar,D={},tr=[],dirty=true;
-function layout(){W=innerWidth;H=innerHeight;nar=W<900;const pad=nar?18:24,g=document.createElement('canvas').getContext('2d');
-  const face='800 100px '+getComputedStyle(document.body).fontFamily;g.font=face;const m=c=>g.measureText(c),JOINED=3,at0={s:0,'ı':m('s').width-4},up=m('f').actualBoundingBoxAscent,x=m('ı').actualBoundingBoxAscent,tall=m('i').actualBoundingBoxAscent;
-  edge=c=>{g.canvas.width=300;g.canvas.height=2;g.font=face;g.fillText(c,100,x*.93);const d=g.getImageData(0,0,300,1).data;let a=-1,b=0;for(let i=0;i<300;i++)if(d[i*4+3]>128){if(a<0)a=i;b=i+1}return[a-100,b-100]};
-  at0.f=at0['ı']+edge('ı')[1]-JOINED-edge('f')[0];at0.t=at0.f+edge('f')[1]-JOINED-edge('t')[0]; // measured along the crossbar. i, f and t overlap a little there, so no gap shows
-  const head=T[0].e.style,hw=nar?W-36:Math.min(690,W*.5);head.width=hw+'px';head.left=(nar?18:W-pad-hw)+'px';head.top=(nar?84:88)+'px';const under=T[0].e.offsetTop+T[0].e.offsetHeight+22;
-  const wide=at0.t+m('t').width,base=H-(nar?H*.13:52),most=Math.min((W-pad*2)/wide,(H*(nar?.36:.5))/up),f=nar||pad+wide*most>W-pad-hw-24?Math.min(most,Math.max((base-under)/up,nar?0:(W-pad*2-hw-24)/wide)):most;const X=nar?(W-wide*f)/2:pad;
-  word.forEach((e,i)=>{const c='sıft'[i];e.style.fontSize=f*100+'px';const a=m(c);D[c]={x:X+at0[c]*f,w:a.width*f}});
-  const asc=(()=>{word[0].style.transform='none';const r=document.createRange();const s=document.createElement('span');s.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';word[0].append(s);const y=s.getBoundingClientRect().bottom-word[0].getBoundingClientRect().top;s.remove();return y})();
-  D.y=base-asc;const r=(tall-x)*f*.4;D.dot={x:D['ı'].x+D['ı'].w/2,y:base-x*f-(tall-x)*f*.53,r};
-  // the card in the middle, page by page
-  const mid=W/2,cw=nar?Math.min(W-36,430):Math.min(430,W*.33),top=nar?Math.max(...T.filter(t=>t.s==='l').map(t=>{t.e.style.width=W-36+'px';return t.e.offsetHeight}))+Math.max(...T.filter(t=>t.s==='r'&&t.p).map(t=>{t.e.style.width=W-36+'px';return t.p<4?t.e.offsetHeight:0}))+96:0;
-  const room=nar?H-top-46:H*.8,cy=nar?top+room/2:H/2+4,h1=Math.min(room,nar?620:640);
-  C[1]={x:mid,y:cy,w:cw,h:h1,r:40};C[2]={x:mid,y:cy,w:cw,h:Math.min(room,nar?560:600),r:40};$('#c3').style.width=cw-48+'px';const h3=$('#c3').offsetHeight+48;C[3]={x:mid,y:nar?H-46-h3/2:H*.7,w:cw,h:h3,r:34};C[4]={x:mid,y:H+h3*.7,w:cw,h:h3,r:34};C[0]={x:mid,y:H+h1*.62,w:cw,h:h1,r:40};
-  const fit=(w,h)=>Math.min(w/700,h/575),c1=C[1],c2=C[2],c3=C[3],up3=c3.y-h3/2-(nar?top:80);
-  tr[1]={x:mid,y:c1.y+c1.h/2-26,s:fit(cw-20,c1.h-172)};tr[2]={x:mid,y:c2.y+c2.h/2-262,s:fit(cw-60,c2.h-292)};tr[3]={x:mid,y:c3.y-h3/2+2,s:fit(Math.min(cw*1.1,W-30),up3)};
-  tr[4]=nar?{x:mid,y:H-44,s:fit(W-40,H-T.filter(t=>t.p===4).reduce((a,t)=>a+t.e.offsetHeight,0)-160)}:{x:mid,y:H-46,s:1};tr[0]={...tr[1],y:tr[1].y};
-  const pin=(e,w,pd)=>{const q=$(e).style;q.left=pd+'px';q.width=cw-pd*2+'px'};pin('#c1',0,28);pin('#c2',0,28);pin('#c3',0,24);$('#c1').style.top='26px';$('#c2').style.bottom='26px';$('#c3').style.top='22px';
-  const side=nar?W-36:Math.min(330,(W-cw)/2-pad-40);
-  for(const t of T){const s=t.e.style;if(t.p===0)continue;
-    s.width=(t.p===4&&!nar?Math.min(side+20,(W-W*.42)/2-14):side)+'px';if(nar){s.left='18px';s.top=t.s==='l'?'80px':80+T.find(q=>q.p===t.p&&q.s==='l').e.offsetHeight+10+'px'}else{const w=parseFloat(s.width);s.left=(t.s==='l'?pad:W-pad-w)+'px';s.top=(H-t.e.offsetHeight)/2+'px'}}
-  {const h=T[0].e.getBoundingClientRect();D.head={l:h.left,r:h.right,t:T[0].e.offsetTop,b:T[0].e.offsetTop+T[0].e.offsetHeight}}
-  if(!nar){const edge=(e,side)=>{const q=document.createRange();q.selectNodeContents(e);return q.getBoundingClientRect()[side]},[a,b]=['l','r'].map(q=>T.find(t=>t.p===4&&t.s===q).e),half=Math.min(mid-edge(a,'right'),b.offsetLeft-mid)-26;tr[4].s=Math.min(half/355,(H-120)/600)}
-  {const h=$('#hint').getBoundingClientRect();D.hint={l:h.left,r:h.right,t:h.top,b:h.bottom}}dirty=true}
-// ---- pages: a small scroll only leans, a bigger one glides ----
-const LAST=4,TIME=[1700,1300,1300,1500],INTRO=2300;let cur=0,page=0,glide=null,pull=0,locked=false,rush=false,lastWheel=0,lastSize=0,calm=0,turned=0,opening=still?INTRO:0;
-const smooth=t=>t<.5?4*t**3:1-(2-2*t)**3/2,target=()=>glide?L(glide.from,page,smooth(cl(glide.t/glide.time))):page+pull;
-function go(to){to=cl(to,0,LAST);pull=0;if(to===page&&Math.abs(cur-to)<.01)return;const far=Math.abs(to-cur);page=to;rush=true;glide=still?null:{from:cur,t:0,time:far>1.3?1500+far*350:TIME[Math.round(Math.min(cur,to))]??1400}}
-function lean(a,line){const way=Math.sign(a),end=way>0?page===LAST:page===0;if(Math.abs(a)>=line&&!end){go(page+way);return true}pull=still?0:way*Math.min(1,Math.abs(a)/line)*(end?.02:.08);return false}
-addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();rush=true;const d=(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:0)*(e.deltaMode===1?18:e.deltaMode===2?innerHeight:1),size=Math.abs(d),gap=e.timeStamp-lastWheel;lastWheel=e.timeStamp;
-  if(opening<INTRO||glide){locked=true;lastSize=size;return}if(locked){const fresh=gap>110||size>lastSize*1.6+12;lastSize=size;if(!fresh)return;locked=false;turned=0}
-  if(Math.sign(d)!==Math.sign(turned))turned=0;turned+=d;lastSize=size;clearTimeout(calm);if(lean(turned,70)){locked=true;turned=0}else calm=setTimeout(()=>{turned=pull=0},220)},{passive:false});
-let finger=null;addEventListener('touchstart',e=>{rush=true;finger=e.touches.length===1?e.touches[0].clientY:null},{passive:true});
-addEventListener('touchmove',e=>{if(finger===null||e.touches.length>1)return;if(e.cancelable)e.preventDefault();if(glide||opening<INTRO)return;if(lean(finger-e.touches[0].clientY,42))finger=null},{passive:false});
-for(const n of['touchend','touchcancel'])addEventListener(n,()=>{finger=null;pull=0});
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,to=k==='ArrowDown'||k==='PageDown'||(k===' '&&!e.shiftKey)?page+1:k==='ArrowUp'||k==='PageUp'||k===' '?page-1:k==='Home'?0:k==='End'?LAST:null;if(to===null||(k===' '&&e.target.closest?.('button')))return;e.preventDefault();if(!glide)go(to)});
-$('#pages').innerHTML=['the name','plan','one step','later','done'].map(n=>`<button type="button" aria-label="${n}"><span><i></i></span></button>`).join('');const marks=all('#pages button');marks.forEach((b,i)=>b.onclick=()=>go(i));
-$('#logo').onclick=()=>go(0);const STORE='',add=()=>{location.href=STORE||'install.html'}; // put the chrome web store link in STORE once it's live, and every button goes there
-$('#add').onclick=$('#add0').onclick=$('#add2').onclick=add;$('#how').onclick=()=>{rush=true;opening=INTRO;go(1)}
-const mouse={x:-1e4,y:-1e4};addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;const r=$('#logo').getBoundingClientRect(),a=Math.atan2(e.clientY-r.top-23,e.clientX-r.left-23);$('#eyes').setAttribute('transform',`translate(${(Math.cos(a)*5).toFixed(1)} ${(Math.sin(a)*4).toFixed(1)})`)});document.documentElement.addEventListener('pointerleave',()=>mouse.x=-1e4);
-// ---- draw ----
-const mix=(a,b,t)=>{const o={};for(const k in a)o[k]=L(a[k],b[k],t);return o},rgb=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(L(v,b[i],t))).join()})`,near=(p,i,w=.34)=>cl((.5-Math.abs(p-i))/w);
-function draw(p,time,dt){const i=Math.min(LAST-1,Math.floor(p)),k=p-i,q=ease(k),O=opening;
-  $('#bg').style.background=rgb(BG[i],BG[i+1],ease(cl(k*1.25)));const tone=q,col=rgb(INK[i],INK[i+1],tone);document.body.style.color=col;$('#add').style.background=col;$('#add').style.color=rgb([255,255,255],[20,18,16],i===2?tone:i===3?1:0);
-  // the name falls away letter by letter
-  word.forEach((e,j)=>{const c='sıft'[j],rise=O>=INTRO?1:spring(cl((O-520-j*90)/620)),off=ease(cl((p-j*.05)/.42));e.style.visibility=p>.65||O<500?'hidden':'visible';e.style.transform=`translate(${D[c].x.toFixed(1)}px,${(D.y+(1-rise)*H*.95+off*H*1.05).toFixed(1)}px) rotate(${(off*(j%2?14:-12)).toFixed(1)}deg)`});
-  // seed: drops in, sits on the i, then falls into the card and grows
-  const fall=O>=INTRO?1:cl(O/420),hit=O>=INTRO?0:Math.sin(cl((O-420)/170)*Math.PI),hop=O>=INTRO?0:Math.sin(cl((O-600)/520)*Math.PI)*H*.14,s1=ease(cl(p/.62)),gy=L(D.dot.y-hop,tr[1].y,s1*s1),land=H-60;let sy=O<420?L(-80,D.dot.y,fall*fall):gy;const sr=L(D.dot.r,9,s1),sd=$('#seed').style;sd.visibility=p>.72?'hidden':'visible';sd.transform=`translate(${L(D.dot.x,tr[1].x,s1).toFixed(1)}px,${sy.toFixed(1)}px) scale(${(sr/50*(1+hit*.3)).toFixed(4)},${(sr/50*(1-hit*.3)).toFixed(4)})`;
-  // card
-  const c=mix(C[i],C[i+1],q),ce=$('#card').style;ce.visibility=p<.04?'hidden':'visible';ce.width=c.w+'px';ce.height=c.h+'px';ce.borderRadius=c.r+'px';ce.transform=`translate(${(c.x-c.w/2).toFixed(1)}px,${(c.y-c.h/2).toFixed(1)}px)`;
-  [[1,'#c1'],[2,'#c2'],[3,'#c3']].forEach(([n,s])=>{const e=$(s),o=near(p,n,.22);e.style.opacity=o;e.style.visibility=o?'visible':'hidden';e.classList.toggle('on',o>.8)});
-  // tree
-  const g=ease(cl((p-.6)/.4)),t=mix(tr[i],tr[i+1],q);const room=cl((t.s-.1)/.05);bough.style.opacity=room;{const at=`translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) scale(${t.s.toFixed(4)}) translate(-300 -560)`;bough.setAttribute('transform',at);if(p>3)bed.setAttribute('transform',at)}document.body.classList.toggle('bloomed',glow>=1&&p>3.6);
-  wood.forEach((w,j)=>{const[,,a,z]=WOOD[j],v=ease(cl((g-a)/(z-a)));w.style.strokeDashoffset=(1-v).toFixed(4);w.style.opacity=v<.004?0:1});$('#tree').style.color=p>2.6?'#fff':'#141210';$('#rim').style.opacity=cl((p-2.5)/.4);const size=Math.max(27,Math.min(33,12.5/t.s)).toFixed(1)+'px';names.forEach(e=>{e.style.opacity=cl((p-.92)/.08)*cl((t.s-.25)/.05);e.style.fontSize=size});
-  // the last page: orange runs up the trunk, out along every branch, and the leaves pop on one after the other
-  sap.forEach((w,j)=>{const[a,z]=j===0?[0,.3]:j<4?[.24+j*.02,.52+j*.02]:[.48+(j-4)*.012,.7+(j-4)*.012],v=ease(cl((glow-a)/(z-a)));w.style.strokeDashoffset=(1-v).toFixed(4);w.style.opacity=v<.004?0:1;if(v>.999)wood[j].style.opacity=0});
-  const on=n=>glow>LIT(n)||p>1.5&&n<Math.min(at,4);
-  for(const l of leaves){const e=l.e.style,n=l.i,slow=time/1000*l.sp,gone=ease(cl((p-.04-rnd(n+7)*.12)/(l.at?.72:.45)));
-    // blowing across the cover
-    let x=((l.x+slow*.028)%1.16-.08)*W,y=((l.y+slow*.017)%1.16-.08)*H+Math.sin(slow*1.3+n)*16,r=slow*38+n*70,s=l.k*(nar?.62:1);
-    if(dt&&p<.3){const dx=x+l.ox-mouse.x,dy=y+l.oy-mouse.y,d=Math.hypot(dx,dy)||1,f=d<150?(1-d/150)*90:0,h=Math.min(dt,33)/1000;l.vx+=((dx/d*f-l.ox)*40-l.vx*7)*h;l.vy+=((dy/d*f-l.oy)*40-l.vy*7)*h;l.ox+=l.vx*h;l.oy+=l.vy*h}
-    x+=l.ox*(1-gone);y+=l.oy*(1-gone);const pop=O>=INTRO?1:spring(cl((O-1150-n*22)/420));let vis=pop>0&&O>=1150+n*22||O>=INTRO;
-    if(p<.3){const off=q=>Math.hypot(Math.max(q.l-x,0,x-q.r),Math.max(q.t-y,0,y-q.b)),far=Math.min(off(D.head),off(D.hint)+10)-(l.tab?(l.w||=l.e.firstChild.offsetWidth/2)*s:0);s*=L(cl((far-14)/50),1,cl(p/.3))}if(l.tab)r=Math.sin(slow*.6+n)*13; // no leaves on top of the sentence
-    if(l.at){const[a,b,q0]=l.at,X=t.x+(a-300)*t.s,Y=t.y+(b-560)*t.s,sway=still?0:Math.sin(time/1100+n*1.7)*2.4;const turn=((r%360)+540)%360-180;x=L(x,X,gone);y=L(y,Y,gone)-Math.sin(gone*Math.PI)*40;r=L(turn,q0+sway,gone);s=L(s,t.s,gone)*(1+.22*Math.sin(cl((glow-LIT(n))/.12)*Math.PI))}
-    else{y+=gone*H*1.2;if(gone>.98)vis=false}
-    if(l.at&&p>.9)e.opacity=room;else e.opacity=1;e.visibility=vis?'visible':'hidden';if(!vis)continue;e.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg) scale(${(s*Math.max(.001,pop)).toFixed(3)})`;
-    const free=p<.5||!l.at,yes=on(n),here=p>1.5&&p<3.6&&n===at&&at<4,ink=p>2.6?'#fff':'#141210',fill=free?TINT[n%3]:yes?'#ff6a26':'transparent',edge=free?'transparent':yes?fill:here?'#ff6a26':ink;if(l.f!==fill+edge){l.f=fill+edge;l.path.style.fill=fill;l.path.style.stroke=edge}}
-  // words
-  for(const w of T){const d=p-w.p,o=(w.p===0?cl((.22-p)/.16)*(O>=INTRO?1:cl((O-1300)/400)):near(p,w.p,.2)),s=w.e.style,live=o>.6;s.opacity=o.toFixed(3);s.visibility=o?'visible':'hidden';s.transform=`translateY(${(-Math.sign(d)*(1-o)*-28*-1).toFixed(1)}px)`;s.pointerEvents=live?'auto':'none'}
-  marks.forEach((b,j)=>{b.firstChild.firstChild.style.transform=`scaleX(${cl(cur+1-j).toFixed(3)})`;j===page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});$('#pages').style.opacity=O>1700?1:0;$('#hint').style.opacity=O>1700?cl((.2-p)/.15):0}
-let last=performance.now(),glow=0;const LIT=n=>.7+n*.014;
-function tick(now){const dt=cl(now-last,0,50);last=now;if(opening<INTRO)opening=Math.min(INTRO,opening+dt*(rush?4:1));if(glide)glide.t+=dt;const w=target();cur=still||glide?w:Math.abs(w-cur)<.0004?w:L(cur,w,1-Math.exp(-dt/130));if(glide&&glide.t>=glide.time)glide=null;
-  {const to=cur>3.9?1:0,was=glow;glow=still?to:to?Math.min(1,glow+dt/2000):cur<3.5?0:Math.max(0,glow-dt/300);if(glow!==was)dirty=true}
-  if(!still||dirty||cur!==tick.was){dirty=false;tick.was=cur;draw(cur,now,dt)}requestAnimationFrame(tick)}
-showStep();layout();addEventListener('resize',layout);document.fonts?.ready.then(layout);requestAnimationFrame(tick);window.__s={get page(){return page},get cur(){return cur},go,get glow(){return glow},set t(v){opening=v}};
-}</script></body></html>
+<link rel="icon" href="icon.png">
+<link rel="preload" href="font.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="home.css">
+</head>
+<body data-bg="hot">
+<a class="skip" href="#how">skip to how it works</a>
+<header>
+  <a id="logo" href="#top" aria-label="sift, back to the top"><svg viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" rx="24" fill="#141210"/><path d="M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z" fill="#fff"/><rect class="rim" x="1.5" y="1.5" width="89" height="89" rx="22.5" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3"/><g id="eyes"><ellipse cx="38" cy="48" rx="4.8" ry="7.6" fill="#141210"/><ellipse cx="55" cy="48" rx="4.8" ry="7.6" fill="#141210"/></g></svg><span>sift</span></a>
+  <nav aria-label="on this page"><a href="#why">why sift</a><a href="#how">how it works</a><a href="#ai">which ai</a><a href="#questions">questions</a></nav>
+  <a class="btn" data-add href="install.html">get sift</a>
+</header>
+
+<main id="top">
+  <div id="story">
+    <section class="part first" data-scene="sort" data-bg="hot"><div class="in">
+      <h1>sift organizes your tabs.</h1>
+      <p>it's a chrome extension that uses ai to sort your open tabs by what you're working on, so you don't have a bunch of random stuff open. you finish them one at a time. each tab closes when you press done, and sites like instagram stay blocked until then.</p>
+      <div class="row"><a class="btn big" data-add href="install.html">get sift</a><a class="btn big line" href="#how">see how it works <span aria-hidden="true">↓</span></a></div>
+      <small>free, for chrome on a computer. it isn't in the chrome web store yet, so you add it yourself. it takes about two minutes, and we show you every click.</small>
+    </div></section>
+
+    <div id="stick">
+      <div id="window">
+        <div id="stage" role="img" aria-label="a browser window that shows what sift does"></div>
+        <div id="film" role="img" aria-label=""></div>
+        <noscript><img src="media/sort.jpg" alt="20 tabs sorted onto a tree with three branches: math homework, make dinner and summer job"></noscript>
+      </div>
+      <div id="under"><ol id="marks"></ol><small id="note">example tabs</small><button id="pause" type="button">pause</button></div>
+    </div>
+
+    <section class="part" id="why" data-scene="mess" data-bg="peach"><div class="in">
+      <h2>you forget what your tabs are for.</h2>
+      <p>you open a few for homework, a few for dinner and a few for an application. by the end of the day there are 20 of them, the titles are cut off, and you can't tell which ones still matter.</p>
+      <p>so you leave them all open just in case. then you go looking for your homework and end up on something else.</p>
+    </div></section>
+    <section class="part" id="how" data-scene="connect" data-clip="connect" data-bg="sky" data-name="pick ai"><div class="in">
+      <h2><i>1</i>pick an ai to sort your tabs.</h2>
+      <p>if you use claude, chatgpt or gemini, connect that one. it already knows a bit about you, like your classes or your job, so it's good at telling what each tab is for.</p>
+      <p>if you don't, there's a free one built into chrome. you only do this once, and you can <a href="#ai">see which one fits you</a>.</p>
+      <img class="still" src="media/connect.jpg" alt="" width="1664" height="1152" loading="lazy">
+    </div></section>
+    <section class="part" data-scene="tree" data-clip="sort" data-bg="peach" data-name="sort"><div class="in">
+      <h2><i>2</i>it puts your 20 tabs on a tree.</h2>
+      <p>each branch is something you're trying to get done, like math homework. each leaf is one website and what you need to finish there.</p>
+      <p>you see the tree every time you open a new tab. tabs that aren't for anything wait in a pile for later, and extra copies get closed. if you don't like it, press undo.</p>
+      <img class="still" src="media/sort.jpg" alt="" width="1664" height="1152" loading="lazy">
+    </div></section>
+    <section class="part" data-scene="lock" data-clip="lock" data-bg="sky" data-name="start"><div class="in">
+      <h2><i>3</i>pick one and press start.</h2>
+      <p>that website opens with sift next to it, which says what you're finishing. your other tabs fold up into their groups, so they're out of the way.</p>
+      <p>you stay on that one until you press done or take a break.</p>
+      <img class="still" src="media/lock.jpg" alt="" width="1664" height="1152" loading="lazy">
+    </div></section>
+    <section class="part" data-scene="hold" data-clip="hold" data-bg="night" data-name="focus"><div class="in">
+      <h2><i>4</i>if you open instagram, sift stops you.</h2>
+      <p>it keeps you focused on the one thing you're doing. about 290 sites like instagram, tiktok, netflix and online games stay closed until you're done. google, youtube and everything else you might need still work.</p>
+      <p>when you want a break, pick 5, 10 or 15 minutes. sift brings you back when it's over.</p>
+      <img class="still" src="media/hold.jpg" alt="" width="1664" height="1152" loading="lazy">
+    </div></section>
+    <section class="part" data-scene="done" data-clip="done" data-bg="peach" data-name="done"><div class="in">
+      <h2><i>5</i>press done, and the tab closes.</h2>
+      <p>its leaf fills in and the next one opens. once they're all done the tree gets flowers, and it goes in your forest with the other ones you've finished.</p>
+      <div class="row"><a class="btn big" data-add href="install.html">get sift</a></div>
+      <img class="still" src="media/done.jpg" alt="" width="1664" height="1152" loading="lazy">
+    </div></section>
+  </div>
+
+  <section id="forest" aria-labelledby="hForest"><div id="land"><h2 id="hForest">every tree you finish goes in your forest.</h2><p>it's everything you got done this semester. keep scrolling to walk into it.</p><div id="trees"></div></div></section>
+
+  <section id="ai" aria-labelledby="hAi">
+    <h2 id="hAi">which ai does the sorting?</h2>
+    <dl>
+      <div><dt>if you use claude, chatgpt or gemini</dt><dd>connect that one. you do it once, and it uses what it remembers about you. it gets the titles of your open tabs and the names on your tree, and nothing else. the free plans of claude and chatgpt are enough. gemini needs a personal google account, not a school or work one.</dd></div>
+      <div><dt>if you don't use any of them</dt><dd>pick the one that's built into chrome. it's free, you don't need an account, and it runs on your own computer, so nothing gets sent anywhere. chrome downloads it the first time, and it needs 22 gb of free space, and 16 gb of memory or a good graphics card. sift checks that for you. if your computer can't run it, a free claude account works too.</dd></div>
+      <div><dt>if you have a claude api key</dt><dd>paste it in, and sift uses that. anthropic gets the titles, the addresses and the first lines of each page, and charges you for what it uses.</dd></div>
+    </dl>
+  </section>
+
+  <section id="questions" aria-labelledby="hQ">
+    <h2 id="hQ">questions</h2>
+    <details><summary>is it free?</summary><p>yes. the ai built into chrome is free, and so is connecting claude or chatgpt on a free plan. if you use a claude api key, anthropic charges you for what it uses.</p></details>
+    <details><summary>what does it see?</summary><p>nothing until you say ok. then sift reads the title, the address and the first lines of each tab, and that happens on your computer. what leaves it depends on <a href="#ai">the ai you pick</a>. when it recognizes a site as email, a bank, a health site or a sign-in page, an ai outside your computer only sees the words "private tab". sift's server passes messages between your chatbot and your browser and doesn't keep your tabs, so jaydon doesn't see them either. the <a href="privacy.html">privacy page</a> has the details.</p></details>
+    <details><summary>why not just use tab groups?</summary><p>you can, if you keep them tidy yourself. sift makes the groups for you, says what's left to do in each one, and closes the tabs when you press done.</p></details>
+    <details><summary>will it close tabs i still need?</summary><p>it only closes a leaf's tabs when you press done, plus extra copies of the same tab when it sorts. everything it closes stays in sift's trash can for 30 days, so you can get it back. if you typed something on a page, that page stays open.</p></details>
+    <details><summary>what if i don't like how it sorted them?</summary><p>press undo, and every tab goes back where it was. you can also rename a leaf, move it to another branch or take it off the tree.</p></details>
+    <details><summary>what if i need youtube for homework?</summary><p>youtube works, and so do google, docs and news. sift has a list of about 290 sites like instagram, tiktok, netflix and games. if you really need one of those, press "i need it for this", and you can change the list in settings.</p></details>
+    <details><summary>why isn't it in the chrome web store?</summary><p>it hasn't been through google's review yet. until then you download a zip, turn on developer mode and drag the zip into chrome, and the install page shows you every click. developer mode is only a switch that lets chrome add extensions that aren't from its store. you can <a href="https://github.com/jaydonchua8/sift">read the code</a> first.</p></details>
+    <details><summary>does it work on my phone?</summary><p>no, it's for chrome on a computer. edge, brave and other browsers built on chromium work too.</p></details>
+    <details><summary>how do i get rid of it?</summary><p>right-click the sift icon and pick "remove from chrome". your tabs stay open. if you connected a chatbot, disconnect it in sift's settings first.</p></details>
+  </section>
+
+  <section id="get">
+    <svg viewBox="0 0 92 92" aria-hidden="true"><path d="M0 92V60C14 60 12 28 32 28H60C80 28 78 60 92 60V92Z" fill="#fff"/><g class="eyes"><ellipse cx="38" cy="48" rx="4.8" ry="7.6" fill="#141210"/><ellipse cx="55" cy="48" rx="4.8" ry="7.6" fill="#141210"/></g></svg>
+    <h2>add sift to chrome.</h2>
+    <ol><li>download the zip.</li><li>go to chrome://extensions.</li><li>turn on developer mode there.</li><li>drag the zip onto that page.</li><li>sift opens by itself, and you press "sort my tabs".</li></ol>
+    <div class="row"><a class="btn big" data-add href="install.html">get sift</a></div>
+    <p>it takes about two minutes, and the next page shows you every click. developer mode is only a switch that lets chrome add extensions that aren't from its store.</p>
+  </section>
+</main>
+<footer><span>sift is made by <a href="https://jaydonchua8.github.io/">jaydon chua</a>.</span><nav aria-label="more"><a class="again" href="#why">why sift</a><a class="again" href="#how">how it works</a><a class="again" href="#ai">which ai</a><a class="again" href="#questions">questions</a><a href="privacy.html">privacy</a><a href="https://github.com/jaydonchua8/sift">the code</a></nav></footer>
+<script type="module" src="home.js"></script>
+</body>
+</html>

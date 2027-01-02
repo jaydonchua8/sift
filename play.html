@@ -1,35 +1,13 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>sift - try it</title>
-<meta name="description" content="Play with the real sift right here, on pretend tabs. Nothing to install, and nothing leaves the page.">
-<meta name="claude:search" content="Sift, the chrome extension that gives your tabs purpose, running in this page so you can try it without installing anything. It's the real extension on a pretend chrome: type what you want to get done, get steps from a pretend claude, do them one at a time, open pretend tabs and watch it ask if you need them, and grow a tree that blooms. Nothing you type is sent anywhere.">
+<title>sift - how it works</title>
+<meta name="robots" content="noindex">
 <link rel="icon" href="icon.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="play.css">
+<link rel="canonical" href="https://jaydonchua8.github.io/sift/">
+<noscript><meta http-equiv="refresh" content="0; url=./#how"></noscript>
+<script>location.replace('./#how');   // this moved to the home page, and old links still come here</script>
 </head>
-<body>
-<header>
-  <a id="logo" href="index.html" title="home" aria-label="sift, home"><img src="icon.png" alt=""></a>
-  <div id="tabs" role="group" aria-label="pretend tabs"></div>
-  <button id="more" type="button" title="open a pretend tab"><b aria-hidden="true">+</b> <span>open a tab</span></button>
-  <div id="menu" hidden><button type="button" data-own hidden></button><button type="button" data-url="https://youtube.com/">youtube</button><button type="button" data-url="https://instagram.com/">instagram</button><button type="button" data-url="https://shoes.example/">a sale on shoes</button><button type="button" data-url="https://news.example/">the news</button></div>
-  <a class="add" href="install.html">add to chrome</a>
-</header>
-<main>
-  <iframe id="page" title="sift"></iframe>
-  <div id="other" hidden>
-    <section id="fake"><h1></h1><p>this is a pretend page. only sift is real here.</p></section>
-    <section id="chat" hidden aria-live="polite"></section>
-    <iframe id="side" title="sift's side panel" hidden></iframe>
-  </div>
-</main>
-<footer><p>this is the real sift on pretend tabs. nothing you type leaves this page.</p><button id="grown" type="button">show me a forest</button><button id="over" type="button">start over</button></footer>
-<noscript>this page needs javascript, because the whole extension runs in it.</noscript>
-<script type="module" src="play.js"></script>
-</body>
+<body><p>this is on the home page now. <a href="./#how">see how sift works</a></p></body>
 </html>

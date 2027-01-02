@@ -1,0 +1,126 @@
+/* What install.html and privacy.html share. The bar on top, the type and the buttons are the same as on the home page
+   (home.css), so if one changes there, change it here too. */
+@font-face {
+  font-family: "Host Grotesk";
+  src: url(font.woff) format("woff");
+  font-weight: 300 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --ink: #141210;
+  --hot: #ff6a26;
+  --peach: #ffdfcb;
+  --sky: #a9d4f5;
+  --mute: #6f6963;
+  --line: #e3ded8;
+  --blue: #1a73e8;
+  --bg: #fff;
+  --top: 72px;
+  --foot: 76px;
+  --edge: clamp(18px, 3vw, 44px);
+  --ease: cubic-bezier(.3, .8, .25, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0 }
+[hidden] { display: none !important }
+html { -webkit-text-size-adjust: 100% }
+
+body {
+  min-height: 100svh;
+  padding-top: var(--top);
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 19px/1.45 "Host Grotesk", -apple-system, "Helvetica Neue", "Segoe UI", sans-serif;
+  letter-spacing: -.012em;
+  text-transform: lowercase;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 { font-weight: 600; letter-spacing: -.045em; line-height: 1.02; text-wrap: balance }
+p { text-wrap: pretty }
+b { font-weight: 700 }
+a { color: inherit; text-underline-offset: 4px }
+button { border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 8px }
+
+/* one black button per screen. the one with only a line around it is for what you don't have to press */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform .2s var(--ease), background-color .3s, color .3s, box-shadow .3s;
+}
+.btn:hover { transform: translateY(-2px) }
+.btn:active { transform: none }
+.btn:focus-visible { outline-color: var(--ink); border-radius: 99px }
+.btn.big { min-height: 56px; padding: 0 28px; font-size: 19px }
+.btn.line { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor }
+
+/* the bar on top */
+header {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: var(--top);
+  padding: 0 var(--edge);
+  background: var(--bg);
+}
+#logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-right: auto;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -.05em;
+  text-decoration: none;
+}
+#logo svg { width: 42px; height: 42px }
+header nav { display: flex; gap: 26px; font-size: 17px }
+header nav a { text-decoration: none }
+header nav a:hover { text-decoration: underline }
+
+/* the bar at the bottom */
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 30px;
+  min-height: var(--foot);
+  padding: 20px var(--edge);
+  background: var(--ink);
+  color: #fff;
+  font-size: 16px;
+}
+footer nav { display: flex; gap: 24px }
+
+@media (max-width: 899px) {
+  :root { --top: 60px }
+  body { font-size: 18px }
+  header { gap: 14px }
+  header nav { display: none }
+  header .btn { min-height: 42px; padding: 0 18px; font-size: 16px }
+  #logo { font-size: 23px }
+  #logo svg { width: 36px; height: 36px }
+  .btn.big { min-height: 52px; padding: 0 22px; font-size: 18px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}

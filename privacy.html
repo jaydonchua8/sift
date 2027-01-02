@@ -1,113 +1,151 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>sift - privacy</title>
-<link rel="icon" href="icon.png">
-<meta name="description" content="what sift reads, what it keeps and what gets sent. nothing leaves your computer unless you add your own claude key or connect a chatbot.">
-<meta property="og:title" content="sift - privacy">
-<meta property="og:description" content="the chrome extension that gives your tabs purpose.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sift - privacy policy</title>
+<meta name="description" content="what sift reads and why, who gets it, how long it's kept and how to delete it. it reads nothing until you say ok, and only the ai you pick gets any of it.">
+<meta property="og:title" content="sift - privacy policy">
+<meta property="og:description" content="what sift reads and why, who gets it, how long it's kept and how to delete it.">
 <meta property="og:image" content="https://jaydonchua8.github.io/sift/share.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Privacy policy of Sift, a Chrome extension that organizes your tabs. A table says what leaves your computer with each AI you can pick: nothing with the one built into Chrome, tab titles with Claude, ChatGPT or Gemini, and titles, addresses and the start of each page with a Claude API key. Then what it reads and why, what its server does, how long everything is kept, what Chrome asks, and how to delete it all.">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="font.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="pages.css">
 <style>
-:root{color-scheme:light dark;--page:light-dark(#fff,#0c0c0d);--ink:light-dark(#111,#f3f3f3);--mute:light-dark(#5c5c60,#a8a9ad);--line:light-dark(#d9dade,#3a3b3f);--dot:light-dark(#d8d8da,#27282a);--rim:light-dark(#c4c4c4,#4b4b4b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--page) radial-gradient(var(--dot) 1px,transparent 1.4px) 0 0/24px 24px;color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",system-ui,sans-serif;text-transform:lowercase;overflow-x:clip}
-main{max-width:700px;margin:0 auto;padding:clamp(56px,11vh,120px) 24px 120px;background:var(--page);box-shadow:0 0 40px 40px var(--page)}
-h1{margin:0;font-size:clamp(40px,8vw,64px);line-height:1;letter-spacing:-.042em}
-h2{margin:64px 0 12px;font-size:24px;line-height:1.2;letter-spacing:-.025em}
-p{margin:0 0 14px}
-.meta{margin:16px 0 40px;color:var(--mute);font-size:15px}
-.lead{font-size:clamp(20px,3.2vw,24px);line-height:1.4;letter-spacing:-.012em}
-a{color:inherit;text-underline-offset:3px}
-#home{position:fixed;top:20px;left:24px;z-index:9;border-radius:12px}#home img{display:block;width:46px;height:46px;border-radius:12px;outline:1px solid var(--rim)}@media(max-width:899px){#home{position:absolute;top:14px;left:18px}#home img{width:40px;height:40px;border-radius:10.5px}main{padding:96px 18px 120px}}
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px}
-</style></head><body><a id="home" href="index.html" title="home" aria-label="sift, home"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cpath d='M0 62V24A24 24 0 0 1 24 0H68A24 24 0 0 1 92 24V62Z' fill='%23141210'/%3E%3Cpath d='M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z' fill='%23fff'/%3E%3Cellipse cx='38' cy='48' rx='4.8' ry='7.6' fill='%23141210'/%3E%3Cellipse cx='55' cy='48' rx='4.8' ry='7.6' fill='%23141210'/%3E%3C/svg%3E" alt=""></a><main>
-<h1>Privacy policy</h1>
-<p class="meta">For Sift, the Chrome extension that gives your tabs purpose. Last updated January 1, 2027.</p>
-<p class="lead">It reads your open tabs, including the start of each page, so it can tell what you're working on and group them. None of it leaves your computer unless you add your own Claude key or connect a chatbot.</p>
+main { max-width: calc(980px + 2 * var(--edge)); margin: 0 auto; padding: clamp(28px, 6vh, 64px) var(--edge) 110px }
+main > p, main > ul, main > dl { max-width: 700px }
+h1 { margin: 12px 0 22px; font-size: clamp(36px, 4.6vw, 66px) }
+h2 { margin: 72px 0 16px; font-size: clamp(25px, 2.4vw, 34px); scroll-margin-top: calc(var(--top) + 16px) }
+p + p, ul + p, dl + p, table + p { margin-top: 14px }
+ul { margin-top: 12px; padding-left: 1.15em }
+li + li { margin-top: 6px }
+.when { color: var(--mute); font-size: 16px }
+.lead { font-size: clamp(20px, 1.7vw, 24px); line-height: 1.4 }
 
-<style>
-#map{display:grid;grid-template-columns:minmax(0,1fr) 128px 132px;align-items:center;margin:44px 0 0;padding:0;font-size:15px;line-height:1.35}
-#map div{border:1.5px solid var(--ink);border-radius:12px;padding:16px;background:var(--page)}
-#map b{display:block;margin-bottom:10px}
-#map ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:10px}
-#map li{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
-#map li:first-child{flex:1.15}
-#map li+li{position:relative;margin-left:14px}
-#map li+li::before{content:"→";position:absolute;left:-22px;top:50%;translate:0 -52%;color:var(--mute)}
-#map .out{border-style:dashed;text-align:center;padding-block:26px}
-#map .out b{margin:0}
-#map span{position:relative;align-self:center;padding:0 10px 10px;color:var(--mute);font-size:13px;text-align:center;border-bottom:1.5px dashed var(--ink);translate:0 -50%}
-#map span::after{content:"";position:absolute;right:1px;bottom:-5.5px;width:8px;height:8px;border:solid var(--ink);border-width:1.5px 1.5px 0 0;rotate:45deg}
-@media(max-width:620px){#map{grid-template-columns:minmax(0,1fr)}#map span{justify-self:center;translate:none;border:0;border-left:1.5px dashed var(--ink);padding:14px 0 14px 14px;margin-left:120px;text-align:left}#map span::after{right:auto;left:-5.2px;bottom:1px;rotate:135deg}#map .out{padding-block:16px}}
+/* who gets what, all of it at once */
+table { width: 100%; margin: 44px 0 30px; border-collapse: collapse; text-align: left }
+th, td { padding: 20px 28px 20px 0; border-top: 1.5px solid var(--ink); vertical-align: top; text-wrap: pretty }
+thead th { padding: 0 28px 10px 0; border: 0; color: var(--mute); font-size: 16px; font-weight: 500 }
+tbody th { width: 27%; font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -.03em }
+td:nth-child(2) { width: 40% }
+tbody tr:last-child > * { border-bottom: 1.5px solid var(--ink) }
+
+/* what it reads and why, and what it keeps and how long */
+dl { margin-top: 18px; border-top: 1px solid var(--line) }
+dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 32px; padding: 14px 0; border-bottom: 1px solid var(--line) }
+dt { text-wrap: pretty }
+dd { color: var(--mute); text-wrap: pretty }
+
+@media (max-width: 760px) {
+  table, tbody, tr, th, td { display: block }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  tbody tr { padding: 20px 0; border-top: 1.5px solid var(--ink) }
+  tbody tr:last-child { border-bottom: 1.5px solid var(--ink) }
+  tbody th, td, td:nth-child(2) { width: auto; padding: 0; border: 0 !important }
+  td { margin-top: 10px }
+  td::before { content: attr(data-what); display: block; color: var(--mute); font-size: 15px }
+  dl div { grid-template-columns: minmax(0, 1fr) }
+  h2 { margin-top: 56px }
+}
 </style>
-<figure id="map" role="img" aria-label="The title, address and start of each open page are sorted into groups on your computer. They only go to Anthropic if you add your own Claude key.">
-  <div><b>Your computer</b><ol><li>Title, address and start of each page</li><li>Sorted into groups</li></ol></div>
-  <span>Only with your own key</span>
-  <div class="out"><b>Anthropic</b></div>
-</figure>
+</head>
+<body>
+<header>
+  <a id="logo" href="./" aria-label="sift, home"><svg viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" rx="24" fill="#141210"/><path d="M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z" fill="#fff"/><rect x="1" y="1" width="90" height="90" rx="23" fill="none" stroke="#141210" stroke-width="2"/><ellipse cx="38" cy="48" rx="4.8" ry="7.6" fill="#141210"/><ellipse cx="55" cy="48" rx="4.8" ry="7.6" fill="#141210"/></svg><span>sift</span></a>
+  <nav aria-label="the home page"><a href="./#why">why sift</a><a href="./#how">how it works</a><a href="./#ai">which ai</a><a href="./#questions">questions</a></nav>
+  <a class="btn" href="install.html">get sift</a>
+</header>
 
-<style>ul{margin:0 0 14px;padding-left:1.15em}li{margin:0 0 6px}#map li{margin-bottom:0}</style>
-<h2>What it reads</h2>
-<p>For each open tab, in all of your windows:</p>
-<ul>
-  <li>The title and web address.</li>
-  <li>The start of the page, meaning its headings, its description and about the first 1,500 characters of text.</li>
-  <li>In a chat with an AI, a few of the messages you sent, because they say what the chat is for.</li>
-</ul>
-<p>It also reads the names and colors of your tab groups. It doesn't read any of this until you say ok the first time you open it.</p>
-<p>While you're on a step, it reads each new page you open the same way, to tell whether it goes with that step. That's decided on your computer.</p>
-<p>On email, messages, banking, health and password sites it only uses the title and address. It recognizes those sites by their address, so it could miss a small one.</p>
-<p>It skips the boxes and forms you type in, and it never reads your passwords or cookies. Before it closes a page, it checks whether you typed something there, so nothing half written gets lost. It only finds out yes or no, never what you typed. If it isn't allowed to look at a page, it leaves that page open. Pinned tabs and incognito tabs are left alone.</p>
-<p>The new tab page shows icons for the sites you open most. Chrome gives it that list, and the list isn't saved or sent.</p>
-<p>When you add it from the Chrome Web Store, Chrome says it can "read your browsing history," which here means the titles and addresses of your open tabs, and "replace the page you see when opening a new tab," which is your tree. After you say ok, Chrome asks if it can also "read and change all your data on all websites." It uses that to read the start of each page and to check if you typed something, and it never changes anything on a page. You can say no, and then it goes by titles and addresses. If you add it from this website instead, Chrome allows all of that up front. Either way, it doesn't read any tab until you say ok.</p>
+<main>
+  <p class="when">privacy policy for sift, the chrome extension. last changed january 1, 2027.</p>
+  <h1>what sift reads, and who gets it</h1>
+  <p class="lead">sift reads nothing until you say ok. then it reads your open tabs to work out what each one is for, and only the ai you pick gets any of that.</p>
+  <p>sift shows your tabs as a tree. each branch is something you're working on, and each leaf is one website.</p>
 
-<style>
-dl{margin:18px 0 0;border-top:1px solid var(--line)}
-dl div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4px 28px;padding:13px 0;border-bottom:1px solid var(--line)}
-dt{font-weight:600}dd{margin:0;color:var(--mute)}
-.after{margin-top:18px}
-@media(max-width:560px){dl div{grid-template-columns:minmax(0,1fr)}}
-</style>
-<h2>What it keeps</h2>
-<p>All of this is saved on your computer, in the extension's own storage. Everything except your settings is encrypted.</p>
-<dl>
-  <div><dt>Your settings</dt><dd>Until you delete them</dd></div>
-  <div><dt>Your goals and steps, your to-dos, and the tabs you saved for them or put away for later</dt><dd>Until you delete them</dd></div>
-  <div><dt>The finished trees in your forest: the names of their steps, and the day each one got done</dt><dd>Until you remove them</dd></div>
-  <div><dt>Groups and to-dos you finish and extra tabs you close, with the titles and full addresses of the tabs, so you can bring them back</dt><dd>The last 100 of each, for up to 30 days</dd></div>
-  <div><dt>Your Claude key, if you add one</dt><dd>Until you delete it</dd></div>
-</dl>
-<p class="after">The text of a page is never saved. It's used to sort your tabs and then dropped. Until you close Chrome, it also remembers where your tabs were, which page each tab of your step was on, which sites you said yes to, what you typed for your newest plan, and what you last took off your tree, so it can put things back and doesn't ask twice.</p>
-<p class="after">Sift's website has a page where you can <a href="play.html">try it without installing it</a>. What you type there stays in your browser, and "start over" deletes it.</p>
+  <table>
+    <thead><tr><th scope="col">the ai you pick</th><th scope="col">what leaves your computer</th><th scope="col">where it goes</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">chrome's own ai</th><td data-what="what leaves your computer">nothing.</td><td data-what="where it goes">it runs on your computer. chrome downloads it from google the first time.</td></tr>
+      <tr><th scope="row">claude, chatgpt or gemini</th><td data-what="what leaves your computer">the titles of your open tabs, and the names on your tree. it never gets an address or the text of a page.</td><td data-what="where it goes">through sift's server, to the one you connected.</td></tr>
+      <tr><th scope="row">a claude api key</th><td data-what="what leaves your computer">the title, the address and the start of each page, and the names on your tree.</td><td data-what="where it goes">straight to anthropic, the company that makes claude.</td></tr>
+    </tbody>
+  </table>
+  <p>on sites that sift recognizes as email, messages, a bank, a health site or a sign-in page, all that leaves your computer is the words "private tab", whichever ai you pick. a name on your tree that came from one of those goes out as "private" too. sift goes by the address of the site, and no list knows every bank, so it can miss one.</p>
 
-<h2>What gets sent</h2>
-<p>Without a Claude key or a connected chatbot, nothing it reads is sent anywhere. The sorting happens on your computer, by matching words or with Chrome's built-in AI. If you turn on the built-in AI, Chrome downloads it from Google once.</p>
-<p>If you add your own Anthropic API key, these go to Anthropic over an encrypted connection so Claude can sort your tabs:</p>
-<ul>
-  <li>Each open tab's title, site and the start of its address. Anything after a "?" or "#" is removed first.</li>
-  <li>The start of each page, or some of your messages if it's an AI chat.</li>
-  <li>Your group names.</li>
-  <li>Your key, so Anthropic knows whose account it is.</li>
-</ul>
-<p>That happens when you group your tabs, and when auto-sort is on and you open a new page. Anthropic handles it under your own agreement with them and their <a href="https://www.anthropic.com/legal/privacy">privacy policy</a>.</p>
+  <h2 id="reads">what it reads, and why</h2>
+  <p>before you say ok, sift only counts how many tabs you have open. after that, this is what it reads:</p>
+  <dl>
+    <div><dt>the title and the address of every open tab</dt><dd>to work out what each one is for, and which ones go together</dd></div>
+    <div><dt>the start of each page, which is its description, its headings and up to 1,500 characters of text</dt><dd>because a title often doesn't say what you opened it for</dd></div>
+    <div><dt>in a chat with an ai, up to four of the messages you sent</dt><dd>because they say what the chat is about</dd></div>
+    <div><dt>the names of your tab groups</dt><dd>because you may have sorted some of them yourself</dd></div>
+    <div><dt>the title and address of each tab you open or go to while you're on a leaf</dt><dd>to stop distracting sites, and to keep the tab with that leaf</dd></div>
+    <div><dt>if you typed something on a page. it only finds out yes or no</dt><dd>so it doesn't close something you're in the middle of</dd></div>
+  </dl>
+  <p>it reads the text of pages only when you ask it to sort your tabs, and not while you browse. it skips the boxes you type in, so it never gets a password, and it doesn't read your cookies. it doesn't touch incognito windows, and it doesn't sort pinned tabs.</p>
+  <p>it never reads the text of a page that it recognizes as email, messages, a bank, a health site or a sign-in page, or of anything on your own network. it only uses the title and the name of the site, on your computer.</p>
 
-<p>If you connect a chatbot, like Claude, ChatGPT or Gemini, these go to it through Sift's server when it asks for them: your goals and steps, what you typed that you want to get done, your to-dos, what you finished today, your group names and your tab titles. The text and addresses of pages are never sent. Tabs Sift recognizes as email, banking, health or sign-in pages only show up as "private tab", though it could miss one. It's off until you turn it on, and turning it off kills the link.</p>
-<p>The server passes each request along and deletes it once it's answered. It keeps scrambled copies of your link and of invite codes, so it can tell which ones are real, and it doesn't know who you are. A change made while Chrome is closed waits there, encrypted, for up to 7 days. The server's short-lived request logs can include your IP address and your secret link, so treat that link like a password. The chatbot's company handles what it receives under your agreement with them.</p>
+  <h2 id="distractions">how it stops distracting sites</h2>
+  <p>once you press start on a leaf, sift compares the address of each tab you open or go to with a list of distracting sites, like instagram. if it's on the list, you see sift's own page in that tab until you're done or on a break. this happens on your computer, and nobody gets told. you can change the list in settings.</p>
 
-<p>The search box on the new tab page sends what you type to the search engine you already use in Chrome, the same way the address bar does.</p>
+  <h2 id="bots">if you connect claude, chatgpt or gemini</h2>
+  <p>when it looks at your tabs, it gets their titles, the names of your branches and leaves, which ones are done, which one you're on, and what you finished today. it can also sort your tabs, change your tree and finish a leaf for you, which closes its tabs.</p>
+  <p>it stays connected until you disconnect it in settings, even if you pick another ai later. claude is made by anthropic, chatgpt by openai and gemini by google, and what they do with what they get is in the privacy policies of <a href="https://www.anthropic.com/legal/privacy">anthropic</a>, <a href="https://openai.com/policies/privacy-policy/">openai</a> and <a href="https://policies.google.com/privacy">google</a>.</p>
 
-<h2>What it's used for</h2>
-<p>Sorting your tabs and showing your tasks, and nothing else. It's never sold, and it's never used for ads or credit checks. There are no accounts, analytics or trackers. The only server is the one that connects your chatbot, and it's only used if you turn that on.</p>
-<p>Sift's use of the data it gets from Chrome follows the Chrome Web Store User Data Policy, including its <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Limited Use requirements</a>.</p>
+  <h2 id="server">what sift's server does</h2>
+  <p>a chatbot can't reach your chrome directly, so sift has a small server that passes messages between them. it's only used if you connect claude, chatgpt or gemini. to connect, sift gives your chatbot a private link. anybody who has that link can do what your chatbot can do, so don't share it. it deletes each message once it's answered. if chrome is closed, something you asked your chatbot to change waits there for up to 7 days, encrypted.</p>
+  <p>what stays on the server is a scrambled copy of that link, when you connected it and when it was last used. it has no names, no accounts and no tabs, so jaydon can't look up who you are or what you have open.</p>
+  <p>the server runs at supabase, a company that hosts servers. its request logs can show your ip address and your private link for a short time. once you disconnect, the link doesn't work any more.</p>
 
-<h2>How to delete it</h2>
-<p>Open the extension, go to settings and click "forget everything it saved," then confirm. That deletes your key, your settings, your to-dos and the trash right away. Removing the extension from Chrome deletes everything too.</p>
-<p>You can also empty just the trash, clear just the key, or switch back to Chrome's own new tab page.</p>
+  <h2 id="key">if you use a claude api key</h2>
+  <p>when you ask sift to sort your tabs, this goes to anthropic over an encrypted connection:</p>
+  <ul>
+    <li>the title of each tab, and its address without anything after a "?" or a "#".</li>
+    <li>up to 700 characters from the start of each page, or of what you asked if it's a chat with an ai.</li>
+    <li>the names of your tab groups, and the names that are already on your tree.</li>
+    <li>your key, so anthropic knows whose account to charge.</li>
+  </ul>
+  <p>anthropic handles it under your agreement with them and their <a href="https://www.anthropic.com/legal/privacy">privacy policy</a>.</p>
 
-<h2>If this changes</h2>
-<p>If it ever starts reading, keeping or sending something new, the extension will tell you first and this page will be updated.</p>
+  <h2 id="keeps">what it keeps, and for how long</h2>
+  <p>all of this stays on your computer, in the storage chrome gives to sift. everything except your settings is encrypted.</p>
+  <dl>
+    <div><dt>your settings, like which ai you picked, the sites you put on the list, and when your chatbot last looked</dt><dd>until you change them</dd></div>
+    <div><dt>your tree, with the titles and addresses of the tabs on it</dt><dd>until you take them off, or the tree goes in your forest</dd></div>
+    <div><dt>your forest, which is the names on each finished tree and when you finished them</dt><dd>until you remove a tree</dd></div>
+    <div><dt>the titles and addresses of tabs that sift closed, so you can get them back</dt><dd>30 days, or until you empty the trash can</dd></div>
+    <div><dt>your claude api key, or the private link for your chatbot</dt><dd>until you take it out in settings</dd></div>
+  </dl>
+  <p>the text of a page is never saved. sift uses it to sort your tabs, and then it's gone. until you close chrome, it also remembers where your tabs were before the last sort, the last thing you changed, and the addresses of the distracting sites that are waiting, so they can come back.</p>
 
-<h2>Questions</h2>
-<p>Email <a href="mailto:jaydonchua2026+sift@gmail.com">jaydonchua2026+sift@gmail.com</a>.</p>
-</main></body></html>
+  <h2 id="chrome">what chrome lets it do</h2>
+  <p>for now you add sift yourself, and then chrome allows all of this from the start. sift still reads nothing until you say ok.</p>
+  <ul>
+    <li>"read your browsing history". for sift that's the titles and addresses of the tabs you have open.</li>
+    <li>"replace the page you see when opening a new tab". that's where your tree is, and you can turn it off in settings.</li>
+    <li>"view and manage your tab groups". each branch gets a tab group.</li>
+    <li>"read and change all your data on all websites". sift uses that to read the start of each page and to check if you typed something. it never changes anything on a page.</li>
+  </ul>
+  <p>once sift is in the chrome web store, chrome tells you about the first three when you add it, and asks about the last one after you say ok. you can say no to that. then sift goes by titles and addresses, and it leaves tabs open when it can't check them.</p>
+
+  <h2 id="use">what it's used for</h2>
+  <p>sift uses all of this to sort your tabs and to keep you on the one you started, and for nothing else. nobody at sift reads it. it's never sold, it only goes to the ai you picked, and it's never used for ads or credit checks.</p>
+  <p>there are no analytics and no trackers in sift or on this website. github hosts the website, so github can see your ip address, like any website can. the search box on sift's new tab page sends what you type to the search engine you already use in chrome.</p>
+  <p>sift's use of the data it gets from chrome follows the chrome web store user data policy, including its <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">limited use requirements</a>.</p>
+
+  <h2 id="delete">how to delete it</h2>
+  <p>open sift's settings and press "forget everything". that erases your tree, your forest, the trash can, your key and every setting, and it disconnects your chatbot.</p>
+  <p>removing sift from chrome also deletes everything it kept on your computer. if you connected a chatbot, disconnect it in settings first, because sift can't do that once it's gone.</p>
+
+  <h2 id="changes">if this changes</h2>
+  <p>if sift ever starts reading, keeping or sending something new, it tells you first, and this page says so too.</p>
+
+  <h2 id="who">who makes sift</h2>
+  <p>sift is made by <a href="https://jaydonchua8.github.io/">jaydon chua</a>. everything except the small server is <a href="https://github.com/jaydonchua8/sift">on github</a>, so anybody can check what this page says. if you have a question, email <a href="mailto:jaydonchua2026+sift@gmail.com">jaydonchua2026+sift@gmail.com</a>.</p>
+</main>
+
+<footer><span>sift is made by <a href="https://jaydonchua8.github.io/">jaydon chua</a>.</span><nav aria-label="more"><a href="privacy.html" aria-current="page">privacy</a><a href="https://github.com/jaydonchua8/sift">sift on github</a></nav></footer>
+</body>
+</html>

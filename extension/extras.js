@@ -1,31 +1,49 @@
-// Closing extra tabs: copies of a page that's already open, and empty new tabs. What was open is saved in the trash first, so it can come back.
-import { extras, keep, mayLook, BLIND } from './tabs.js';
-import { isPrivate } from './read.js';
-import { editTrash, closeTab, wait } from './done.js';
+// Closing copies: pages that are already open in another tab, and empty new tabs. What was open goes in the trash first, so it can come back.
+import { addressOf, blank, busy, findExtras, samePages } from './tabs.js';
+import { node, onTree } from './tree.js';
+import { closeTabs, saved, toTrash } from './done.js';
+import { losing } from './typed.js';
 
-// Runs inside a page and only answers yes or no: would closing this lose something? That's text you typed, or a chat that has no address of its own yet.
-function inUse() {
-  const box = e => !e.disabled && !e.readOnly && !/^(hidden|submit|button|reset|image|search)$/.test(e.type) && !/^(q|query|search\w*|keywords?|s)$/i.test(e.name || '') && !/search/i.test(`${e.id} ${e.placeholder || ''} ${e.getAttribute('aria-label') || ''} ${e.getAttribute('role') || ''}`);
-  const typed = [...document.querySelectorAll('input,textarea')].some(e => box(e) && (/^(checkbox|radio)$/.test(e.type) ? e.checked !== e.defaultChecked : e.value !== e.defaultValue));
-  const drafts = [...document.querySelectorAll('[contenteditable="true"]')].filter(e => !e.parentElement?.closest('[contenteditable="true"]'));
-  const chat = /^\/(new|app|chat|c)?\/?$/.test(location.pathname) && !!document.querySelector('[data-testid="user-message"],[data-message-author-role="user"],user-query');
-  return typed || chat || (drafts.length < 4 && drafts.some(e => e.textContent.trim()));
+// the open tabs, and the groups nobody should touch: one claude works in, and the one of the leaf you're on.
+// stay: the page where somebody is waiting for a chatbot to grow their tree
+async function openTabs(tree) {
+  const [tabs, groups, { waiting }] = await Promise.all([
+    chrome.tabs.query({ windowType: 'normal' }), chrome.tabGroups.query({}), chrome.storage.session.get('waiting'),
+  ]);
+  const now = new Set(node(tree, tree.now)?.tabs?.map(x => x.id));
+  const off = new Set([...groups.filter(busy).map(g => g.id), ...tabs.filter(t => now.has(t.id) && t.groupId !== -1).map(t => t.groupId)]);
+  return { tabs, off, stay: new Set([waiting]) };
 }
-// .blind: how many it isn't allowed to look inside. those are kept, because nobody can tell
-export async function losing(tabs) {
-  let blind = 0; const ask = t => Promise.race([chrome.scripting.executeScript({ target: { tabId: t.id }, func: inUse }).then(r => r[0]?.result === true, async () => { const no = !await mayLook(t.url); blind += no; return no; }), wait(1500).then(() => true)]);   // no answer counts as yes
-  const yes = await Promise.all(tabs.map(async t => /^https?:/.test(t.url || '') && !t.discarded && t.status !== 'unloaded' && !isPrivate(t.url) && await ask(t) ? t.id : 0));
-  return Object.assign(new Set(yes.filter(Boolean)), { blind });
+// "close copies of the same tab when it sorts" in the settings. if they turned it off, copies stay open and get sorted like any other tab.
+// empty new tabs close either way, because there's nothing in them
+const closesCopies = async () => (await chrome.storage.local.get('closeCopies')).closeCopies !== false;
+
+// which tabs are copies right now, and which ones are empty. a tab that's on the tree never is
+export async function findCopies(tree) {
+  const [{ tabs, off, stay }, too] = await Promise.all([openTabs(tree), closesCopies()]), mine = onTree(tree);
+  return findExtras(tabs, off, stay).filter(t => !mine.has(t.id) && (too || t.empty));
 }
 
-export async function closeExtras() {
-  const first = await extras(), ids = new Set(first.flatMap(t => t.empty ? [] : [t.id, t.keep])), used = await losing((await chrome.tabs.query({})).filter(t => ids.has(t.id))), list = used.size ? await extras(used) : first;
-  const typed = first.length - list.length, copies = list.filter(t => !t.empty), id = crypto.randomUUID(), was = new Map((await chrome.tabGroups.query({})).map(g => [g.id, { group: g.title, color: g.color }]));
-  if (copies.length) await editTrash(trash => [{ id, name: 'extra tabs', color: 'grey', at: Date.now(), extra: true, tabs: copies.map(t => ({ id: t.id, url: keep(t.url), title: (t.title || '').slice(0, 300), windowId: t.windowId, ...was.get(t.groupId) })) }, ...trash]);
-  const step = Math.min(140, 900 / Math.max(1, list.length));
-  for (const t of list) { const now = await chrome.tabs.get(t.id).catch(() => null); if (now && !now.active && (now.url || now.pendingUrl || '') === t.url) await closeTab(t.id); await wait(step); }   // you may have clicked on it meanwhile
-  if (list.length) await wait(150);
-  const kept = (await Promise.all(list.map(t => chrome.tabs.get(t.id).then(() => 1, () => 0)))).reduce((a, b) => a + b, 0);
-  return { id: copies.length ? id : null, name: 'extra tabs', closed: list.length - kept, kept, typed, blind: used.blind };
+// ids: the copies to close. a lot can happen between finding them and closing them, so each one is looked at again: the same page still has to be open
+// somewhere else, and nothing can be typed in this one.
+// -> { id: where they are in the trash, closed: how many, empty: how many of those were empty new tabs, stayed: the copies that are still open, typed and blind: why }
+export async function closeCopies(tree, ids) {
+  const wanted = new Set(ids);
+  if (!wanted.size) return { id: null, closed: 0, empty: 0, stayed: [], typed: 0, blind: 0 };
+  const [{ tabs, off, stay }, too] = await Promise.all([openTabs(tree), closesCopies()]), mine = onTree(tree);
+  const mayGo = t => wanted.has(t.id) && !mine.has(t.id) && !off.has(t.groupId) && !t.active && !t.pinned && !t.audible;
+  const twice = !too ? [] : samePages(tabs, off).flatMap(set => {
+    const going = set.filter(mayGo);
+    return going.length < set.length ? going : going.slice(1);   // one of them always stays
+  });
+  const used = await losing(twice), pages = twice.filter(t => !used.has(t.id));
+  const spare = new Set(findExtras(tabs, off, stay).filter(t => t.empty).map(t => t.id)), empty = tabs.filter(t => mayGo(t) && spare.has(t.id));
+  const where = t => ({ ...saved(t), was: t.id, windowId: t.windowId });
+  const id = pages.length ? await toTrash({ name: 'copies', color: 'grey', extra: true, tabs: pages.map(where) }) : null;
+  const gone = await closeTabs([...pages, ...empty]);
+  const closed = new Set(gone.map(t => t.id));
+  return {
+    id, closed: gone.length, empty: gone.filter(t => blank(addressOf(t))).length,
+    stayed: twice.filter(t => !closed.has(t.id)), typed: used.size - used.blind.size, blind: used.blind.size,
+  };
 }
-export const toldExtras = r => [r.closed ? `${r.closed} extra tab${r.closed === 1 ? '' : 's'} closed.` : '', r.typed ? r.blind ? `${r.typed} left open. ${BLIND}` : `${r.typed} left open, since closing ${r.typed === 1 ? 'it' : 'them'} would lose something you typed.` : '', r.kept ? `${r.kept} still open, chrome is asking about unsaved work there.` : ''].filter(Boolean).join(' ') || 'nothing extra is open.';

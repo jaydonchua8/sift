@@ -1,19 +1,77 @@
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#111,#f1f1f1);--mute:light-dark(#666,#9b9b9b);--line:light-dark(#dedede,#2f2f2f)}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;padding:22px 18px;display:grid;gap:22px;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;text-transform:lowercase}
-h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}button{font:inherit;color:inherit;border:0;padding:0;background:none;text-transform:lowercase;cursor:pointer;text-align:left}
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
-.why{color:var(--mute);font-size:13px;overflow-wrap:anywhere}h1{margin:4px 0 14px;font-size:24px;line-height:1.2;letter-spacing:-.025em;overflow-wrap:anywhere}
-.track{height:5px;margin-bottom:16px;border-radius:3px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;border-radius:3px;background:var(--c);transition:width .5s}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.btn{height:40px;padding:0 16px;border:1px solid var(--line);border-radius:11px;font-size:14px;font-weight:600}.btn:hover{border-color:var(--ink)}.btn.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.link{color:var(--mute);font-size:14px}.link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.then{margin-top:14px;color:var(--mute);font-size:14px}
-h2{margin-bottom:6px;font-size:14px;font-weight:650}h2 span{color:var(--mute);font-weight:400}
-#strays{display:grid;gap:10px}#strays:empty{display:none}.stray{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px}
-.stray .bar{gap:8px}.stray .btn{flex:1 0 auto;padding:0 12px;text-align:center}
-.tab{display:flex;align-items:center;gap:9px;width:100%;min-height:30px;font-size:14px}.tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab:hover span{text-decoration:underline;text-underline-offset:3px}
-#open li,#parked li{display:flex;align-items:center;gap:10px}#open .tab,#parked .tab{flex:1}#open li .link,#parked li .link{flex:none;opacity:0;font-size:13px;transition:opacity .12s}:is(#open,#parked) li:is(:hover,:focus-within) .link{opacity:1}@media(hover:none){#open li .link,#parked li .link{opacity:1}}#put{color:var(--mute);font-size:14px}#put .link{color:var(--ink);text-decoration:underline;text-underline-offset:4px}img{flex:none;width:16px;height:16px;border-radius:3px}
-#say{color:var(--mute);font-size:14px}#say:empty{display:none}
+/* Beside your pages while you're on a leaf. 320 to 480 wide, so it's one column. */
+body { padding: 24px 20px; background: var(--bg); }
+main { display: grid; gap: 20px; max-width: 440px; }
 
-.hint{margin:-6px 0 14px;color:var(--mute);font-size:14px}body.guiding>:not(#guide){display:none}
+/* what you just finished */
+#did { display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 440px; margin-bottom: 20px; padding: 6px 14px; border-radius: 14px; background: var(--soft); font-size: 15px; }
+#did:empty { display: none; }
+#did .link { flex: none; color: var(--ink); text-decoration-color: currentcolor; }
+
+/* the branch, in the color of its tab group. its leaf fills in when you press done */
+.chip {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 7px;
+  max-width: 100%;
+  padding: 5px 10px 5px 8px;
+  border-radius: 8px;
+  background: var(--c);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.chip[data-color=orange] { color: #141210; }   /* white isn't readable on this one */
+.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip svg { flex: none; width: 13px; height: 18px; margin-right: 2px; overflow: visible; rotate: 38deg; }
+.chip path {
+  fill: currentcolor;
+  fill-opacity: 0;
+  stroke: currentcolor;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: fill-opacity .3s, stroke .3s;
+}
+.finishing .blade { fill-opacity: 1; }
+.finishing .vein { stroke: var(--c); }
+.finishing .chip svg { animation: fill .55s var(--move); }
+@keyframes fill { 40% { scale: 1.5; rotate: 20deg; } }
+
+.chip + h1 { margin-top: -8px; }
+h1 { font-size: clamp(29px, 9.4vw, 38px); font-weight: 500; letter-spacing: -.04em; line-height: 1.06; }
+h1.long { font-size: clamp(22px, 6.8vw, 28px); line-height: 1.14; }
+
+.tabs { max-height: 41vh; overflow: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); scrollbar-width: thin; }
+.tabs li + li { border-top: 1px solid var(--line); }
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  text-align: left;
+  transition: background-color .2s;
+}
+.tab:hover { background: var(--soft); }
+.tab:focus-visible { outline-offset: -4px; border-radius: 16px; }
+.tab img { flex: none; width: 18px; height: 18px; border-radius: 4px; }
+.tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab[aria-current] { font-weight: 700; }
+.finishing .tabs { overflow: hidden; }
+.finishing .tab { animation: leave .4s calc(.12s + var(--i) * .08s) var(--move) forwards; }
+@keyframes leave { to { opacity: 0; translate: 22px 0; } }
+
+.time { margin: -6px 0 -4px; font-size: clamp(96px, 34vw, 148px); font-weight: 500; letter-spacing: -.06em; line-height: .95; }
+#say { max-width: 440px; margin-top: 18px; }
+#say:empty { display: none; }
+
+/* while a chatbot is being connected, its guide is the only thing here */
+.guiding > :not(#guide) { display: none; }
+.why { color: var(--mute); font-size: 15px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }

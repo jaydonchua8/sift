@@ -1,44 +1,650 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>sift - install</title>
-<link rel="icon" href="icon.png">
-<meta name="description" content="download sift and add it to chrome. it's free and takes about two minutes.">
-<meta property="og:title" content="sift - install">
-<meta property="og:description" content="the chrome extension that gives your tabs purpose.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sift - get it</title>
+<meta name="description" content="sift isn't in the chrome web store yet, so you add it by hand. it's free, and it takes about two minutes.">
+<meta property="og:title" content="get sift">
+<meta property="og:description" content="a free chrome extension that organizes your tabs. this page shows you how to add it, one click at a time.">
 <meta property="og:image" content="https://jaydonchua8.github.io/sift/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Download and setup page for Sift, a Chrome extension that turns goals into a tree. One big download button, then three short steps shown one at a time on a white card, next to a tree whose leaves fill in as each step is done. Orange page with a little black and white mascot.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700;800&display=swap">
+<meta name="claude:search" content="How to get Sift, a Chrome extension that organizes your tabs. It isn't in the Chrome Web Store yet, so five short screens with back and next show how to add it by hand: download the zip, open chrome://extensions, turn on developer mode, and drag the zip onto that page. Then Sift opens by itself. Edge, Opera and Chromebooks get a longer way, with a folder. Each screen has a drawing of Chrome that shows what to click. On a phone it sends the page to your computer.">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="font.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="pages.css">
+<script src="pages.js"></script>
 <style>
-:root{color-scheme:light;--ink:#141210;--hot:#ff6a26}*{box-sizing:border-box;margin:0}
-body{min-height:100vh;background:var(--hot) radial-gradient(rgb(20 18 16/.16) 1px,transparent 1.5px) 0 0/36px 36px;color:var(--ink);font:500 19px/1.45 "Host Grotesk",-apple-system,"Helvetica Neue","Segoe UI",sans-serif;letter-spacing:-.015em;text-transform:lowercase}
-button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer}a{color:inherit;text-underline-offset:4px}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-nav{position:absolute;top:20px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;font-size:16px}nav a{border-radius:12px}nav img{display:block;width:46px;height:46px}
-main{min-height:100vh;max-width:1180px;margin:auto;padding:96px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center}
-#tree{width:100%;max-height:70vh;overflow:visible}.w{fill:none;stroke:var(--ink);stroke-linecap:round}.lf path{fill:transparent;stroke:var(--ink);stroke-width:4;stroke-linejoin:round;transition:fill .4s}.lf.on path{fill:var(--ink)}.lf{transition:scale .4s cubic-bezier(.3,2,.5,1);transform-origin:0 0}.lf.now{scale:1.14}
-#card{background:#fff;border-radius:34px;padding:clamp(26px,3.4vw,44px);min-height:430px;display:grid;align-items:center}
-.s{display:none}.s.at{display:block;animation:in .5s cubic-bezier(.2,.9,.3,1.2)}@keyframes in{from{opacity:0;transform:translateY(16px)}}
-h1{font-weight:500;font-size:clamp(36px,4.4vw,58px);line-height:1;letter-spacing:-.045em;margin-bottom:16px}p{margin-bottom:14px}.n{color:#6f6962;font-size:16.5px}
-code{font:600 .87em ui-monospace,Menlo,monospace;background:#efece8;border-radius:8px;padding:.15em .45em;overflow-wrap:anywhere}img.p{display:block;margin:4px 0 18px;border-radius:12px;max-width:100%;border:1px solid #e6e1db}
-.b{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border:0;border-radius:99px;background:var(--ink);color:#fff;font-size:18px;text-decoration:none;transition:scale .35s cubic-bezier(.3,2,.5,1)}.b:hover{scale:1.05}.b:active{scale:.93}.b.soft{background:#efece8;color:var(--ink)}.r{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-#bars{display:flex;gap:6px;margin-top:26px}#bars button{flex:1;height:26px;border:0;padding:0;background:none}#bars i{display:block;height:5px;border-radius:9px;background:#e6e1db}#bars .on i{background:var(--ink)}
-#phone{display:none}@media(min-width:1200px){main{max-width:1240px;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}}@media(max-width:899px){nav{top:14px;left:18px;right:18px}nav img{width:40px;height:40px}main{padding-inline:18px}}@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding-top:84px;gap:20px;align-content:start}#tree{max-height:30vh}#card{min-height:0}}@media(hover:none) and (max-width:820px){#phone{display:block}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
-<nav><a href="index.html" title="home" aria-label="sift, home"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cpath d='M0 62V24A24 24 0 0 1 24 0H68A24 24 0 0 1 92 24V62Z' fill='%23141210'/%3E%3Cpath d='M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z' fill='%23fff'/%3E%3Cellipse cx='38' cy='48' rx='4.8' ry='7.6' fill='%23141210'/%3E%3Cellipse cx='55' cy='48' rx='4.8' ry='7.6' fill='%23141210'/%3E%3C/svg%3E" alt=""></a><a href="tour.html">see how it works</a></nav>
-<main><svg id="tree" viewBox="-52 0 728 592" aria-hidden="true"></svg>
-<div id="card" aria-live="polite"><div>
-<section class="s"><h1>get sift</h1><p id="phone"><b>sift runs in chrome on a computer.</b> send yourself this page and open it there.</p><p>it's free and takes about two minutes.</p><p class="n">use a normal chrome window. chrome turns extensions off in incognito.</p><div class="r"><a class="b" id="get" href="sift.zip" download>download sift</a></div></section>
-<section class="s"><h1>unzip it</h1><p>open your downloads and double-click <code>sift.zip</code>. on windows, right-click it and pick extract all.</p><p class="n">keep the folder it makes. chrome runs sift from it.</p><div class="r"><button class="b" type="button">done</button></div></section>
-<section class="s"><h1>open chrome's extensions</h1><p>paste <code>chrome://extensions</code> in the address bar, then turn on developer mode in the top right. leave it on, or chrome switches sift off.</p><img class="p" src="dev.webp" width="178" height="45" alt="the developer mode switch, turned on"><div class="r"><button class="b soft" id="copy" type="button">copy the address</button><button class="b" type="button">done</button></div></section>
-<section class="s"><h1>load it</h1><p>press <b>load unpacked</b> in the top left and pick the <code>sift</code> folder.</p><p>a tab opens and says hey. it takes it from there.</p><p class="n">if it says the manifest is missing, pick the folder that has manifest.json right inside it. updating? do the same steps, and don't remove the old sift first, because that erases your goals.</p><div class="r"><button class="b" type="button">it said hey</button></div></section>
-<section class="s"><h1>that's it</h1><p>the sift tab shows you the rest.</p><p class="n">something broken? email <a href="mailto:jaydonchua2026+sift@gmail.com">jaydonchua2026+sift@gmail.com</a>.</p></section>
-<div id="bars"></div></div></div></main>
-<script>{
-const $=s=>document.querySelector(s),all=[...document.querySelectorAll('.s')],L=[200,335],R=[415,345],F=[310,455],T=[[52,322,-70],[66,205,-42],[150,118,-15],[250,140,14],[362,132,-14],[462,106,12],[553,196,42],[572,318,70]],c=([a,b],[x,y])=>`M${a} ${b}C${a+(x-a)*.15} ${b+(y-b)*.6} ${x-(x-a)*.2} ${y+(b-y)*.4} ${x} ${y}`,w=(d,n)=>`<path class="w" d="${d}" stroke-width="${n}"/>`;
-$('#tree').innerHTML=w(`M310 580C312 530 306 500 ${F}`,22)+w(c([306,455],L),14)+w(c([314,455],R),14)+T.map((p,i)=>w(c(i<4?L:R,p),7)).join('')+T.map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})"><g class="lf"><path d="M0 -2C-36 -22 -34 -64 0 -90C34 -64 36 -22 0 -2Z"/></g></g>`).join('');
-$('#bars').innerHTML='<button type="button"><i></i></button>'.repeat(4);const bars=[...document.querySelectorAll('#bars button')],lf=[...document.querySelectorAll('.lf')];let at=0,far=0;
-const go=n=>{at=n;far=Math.max(far,n);all.forEach((e,i)=>e.classList.toggle('at',i===at));bars.forEach((b,i)=>{b.classList.toggle('on',i<=at);b.setAttribute('aria-label',`step ${i+1}`)});lf.forEach((e,i)=>{e.classList.toggle('on',(i>>1)<far);e.classList.toggle('now',(i>>1)===at)})};
-bars.forEach((b,i)=>b.onclick=()=>go(i));const get=$('#get');if(matchMedia('(hover:none) and (max-width:820px)').matches){get.textContent='send it to my computer';get.removeAttribute('download');get.href=location.href;get.onclick=e=>{e.preventDefault();const u=location.href,copy=()=>navigator.clipboard.writeText(u).then(()=>{get.textContent='link copied'},()=>{get.textContent='hold this link to copy it'});if(navigator.share)navigator.share({title:'sift',url:u}).catch(x=>{if(x.name!=='AbortError')copy()});else copy();setTimeout(()=>get.textContent='send it to my computer',4000)}}else get.addEventListener('click',()=>setTimeout(()=>go(1),700));all.forEach((e,i)=>{const b=e.querySelector('.b:not(.soft):not(#get)');if(b)b.onclick=()=>go(i+1)});
-$('#copy').onclick=e=>{const b=e.currentTarget;navigator.clipboard.writeText('chrome://extensions').then(()=>b.textContent='copied',()=>b.textContent='select it and copy').finally(()=>setTimeout(()=>b.textContent='copy the address',1800))};go(0);
-}</script></body></html>
+:root { --bg: var(--peach) }
+
+/* the same two columns as the home page: words on the left, a browser window on the right */
+#both {
+  display: grid;
+  grid-template-columns: minmax(330px, 35%) minmax(0, 1fr);
+  column-gap: clamp(28px, 4vw, 72px);
+  align-items: center;
+  max-width: 1640px;
+  min-height: calc(100svh - var(--top) - var(--foot));
+  margin: 0 auto;
+  padding: 12px var(--edge) 32px;
+  overflow-x: clip;   /* the next screen waits a little to the right */
+}
+
+/* ---- the words ---- */
+.screen { margin-bottom: 64px }   /* without javascript they're a list, one under the other */
+.screen h1 { margin-bottom: 18px; font-size: clamp(34px, 3.7vw, 58px) }
+.screen h1 span { white-space: nowrap }
+.screen p + p { margin-top: 14px }
+.screen .btn { margin-top: 26px }
+.small { font-size: 16px }
+.screen .btn + .small { margin-top: 18px }
+.count { margin-bottom: 14px; font-size: 17px }
+.sign { width: 1.2em; height: 1.2em; margin: 0 -.06em; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.24em }   /* what a button in chrome looks like */
+#phone, #other { display: none }
+
+/* with it they all sit in the same place and take turns, so that place is always as tall as the tallest one and nothing under it moves */
+.js #screens { display: grid }
+.js .screen { grid-area: 1 / 1; margin: 0; visibility: hidden; opacity: 0; transform: translateX(-26px); transition: opacity .3s, transform .45s var(--ease), visibility 0s .3s }
+.js .screen.at { visibility: visible; opacity: 1; transform: none; transition-delay: 0s }
+.js .screen.ahead { transform: translateX(26px) }
+[data-on=phone] .screen:not(#phone), [data-on=other] .screen:not(#other) { display: none }
+[data-on=phone] #phone, [data-on=other] #other { display: block }
+
+/* what goes wrong most on this screen, folded away until somebody needs it */
+details { margin-top: 18px; font-size: 16px }
+details + details { margin-top: 10px }
+summary { display: inline; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; list-style: none }
+summary::-webkit-details-marker { display: none }
+details p { margin-top: 8px }
+
+/* back, how far you are, and next */
+#move { display: none; align-items: center; justify-content: space-between; gap: 12px; margin-top: 30px }
+[data-on=computer] #move { display: flex }
+#move .btn { min-width: 92px }
+#move .gone { visibility: hidden }
+#leaves { display: flex; gap: 8px }
+#leaves svg { flex: none; width: 17px; height: 23px; overflow: visible }
+#leaves path { fill: transparent; stroke: var(--ink); stroke-width: 3; transition: fill .4s }
+#leaves .done path { fill: var(--ink) }
+#leaves .now path { fill: var(--hot) }
+
+/* every computer gets its own words. data-for says which ones something is for, and without javascript it's all there */
+.js [data-for] { display: none }
+[data-os=mac] [data-for~=mac], [data-os=windows] [data-for~=windows], [data-os=chromebook] [data-for~=chromebook], [data-os=linux] [data-for~=linux] { display: revert }
+html:not(.js) [data-for]::before { content: " on " attr(data-for) ": " }
+html:not(.js) #desk [data-for] { display: none }
+.js:not([data-browser=edge]) .in-edge, [data-browser=edge] .in-chrome { display: none }
+
+/* in chrome you drop the zip on its page. edge, opera and chromebooks get the longer way, with a folder */
+html:not([data-way=folder]) .by-folder, [data-way=folder] .by-drop { display: none }
+
+/* somebody is dropping the zip on this page */
+#wrong { position: fixed; inset: 0; z-index: 40; display: grid; place-content: center; justify-items: center; gap: 10px; background: #ffdfcbf2; text-align: center; pointer-events: none }
+#wrong b { font-size: clamp(34px, 5vw, 72px); font-weight: 600; letter-spacing: -.045em; line-height: 1.05 }
+#wrong span { font-size: 22px }
+
+/* ---- the drawing: chrome in plain shapes. everything in it is sized in em, so it grows with the window ---- */
+#side { position: relative; --wide: min(100%, calc(min(720px, 100svh - var(--top) - var(--foot) - 92px) * 1.4444)) }
+#desk { position: relative; container: desk / size; width: var(--wide); margin: 0 auto; aspect-ratio: 1664 / 1152 }
+#desk > div { position: absolute; font-size: clamp(14px, 2cqw, 17.5px); line-height: 1.25; letter-spacing: 0; text-transform: none; user-select: none }
+#desk :is(div, span, i) { transition: opacity .35s, transform .5s var(--ease), background-color .3s, color .3s }
+.window { overflow: hidden; display: flex; flex-direction: column; border: 1.5px solid var(--ink); border-radius: 16px; background: #fff }
+
+/* the recording on the last screen, and its pause button */
+#film { inset: 0; z-index: 5; opacity: 0; visibility: hidden }
+#film.on { opacity: 1; visibility: visible }
+#film video { display: block; width: 100%; height: 100% }
+#pause { position: absolute; right: calc((100% - var(--wide)) / 2); top: calc(100% + 12px); min-height: 34px; padding: 0 12px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px currentColor; font-size: 15px }
+#note { position: absolute; left: calc((100% - var(--wide)) / 2); top: calc(100% + 19px); font-size: 14px }
+.icon { flex: none; width: 1.3em; height: 1.3em; fill: none; stroke: #5f6368; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+
+/* what to press gets an orange ring, and a number when there's more than one thing to press */
+.press { position: relative }
+.press::after { content: ""; position: absolute; inset: -.4em; border: 3px solid var(--hot); border-radius: .9em; opacity: 0; transform: scale(1.25); transition: opacity .3s, transform .45s var(--ease); pointer-events: none }
+.press.round::after { border-radius: 99px }
+.press.lit::after { opacity: 1; transform: none }
+.press[data-n]::before { content: attr(data-n); position: absolute; z-index: 2; left: -1.2em; top: -1.2em; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--hot); color: var(--ink); font: 700 1em/1.7em "Host Grotesk", sans-serif; text-align: center; opacity: 0; transition: opacity .3s }
+.press.lit[data-n]::before { opacity: 1 }
+#pointer { position: absolute; z-index: 9; left: 0; top: 0; width: 32px; height: 32px; overflow: visible; transition: transform .6s var(--ease), opacity .3s }
+#pointer path { fill: var(--ink); stroke: #fff; stroke-width: 1.7; stroke-linejoin: round; transform-origin: 4px 3px; transition: transform .14s }
+#pointer.tap path, #desk.dropping #pointer path { transform: scale(.78) }
+#desk > #carried { display: flex; align-items: center; gap: .4em; z-index: 8; left: 30px; top: 6px; padding: .2em .6em .2em .3em; border-radius: 6px; background: #fff; box-shadow: 0 1px 6px #0003; opacity: 0; transition: transform .6s var(--ease), opacity .2s }
+#desk.dropping > #carried { opacity: 1 }
+#carried svg { width: 1.5em; height: 1.5em }
+
+/* the browser, the same as on the home page */
+#browser { inset: 0 }
+.strip { display: flex; align-items: flex-end; gap: .3em; flex: none; height: 2.8em; padding: 0 .7em; background: #d3e3fd }
+.strip > svg { flex: none; align-self: center; width: 2em; height: 2em; margin-right: .5em; padding: .5em; border-radius: .65em; background: #f3f7ff; fill: none; stroke: #1f1f1f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+[data-os=mac] .strip > svg { order: 1; margin: 0 0 0 auto }   /* on a mac that button is on the other side */
+.dots, .caption { flex: none; align-self: center; line-height: 1; white-space: nowrap }
+.dots { margin-right: .5em }
+.dots u { display: inline-block; width: .75em; height: .75em; margin-right: .45em; border-radius: 50%; background: #ff5f57 }
+.dots u:nth-child(2) { background: #febc2e }
+.dots u:nth-child(3) { background: #28c840 }
+.caption { margin-left: auto }
+.caption svg { width: .72em; height: .72em; margin: 0 .55em 0 1em; fill: none; stroke: #1f1f1f; stroke-width: 1.1 }
+.tab { display: flex; align-items: center; gap: .5em; flex: 0 1 11em; max-width: 11em; height: 2.3em; padding: 0 .9em; overflow: hidden; border-radius: 10px 10px 0 0; color: #474b50; white-space: nowrap; transition: max-width .45s var(--ease), padding .45s var(--ease), opacity .3s, background-color .3s !important }
+.tab img { width: 1.15em; height: 1.15em }
+.tab.front { background: #fff; color: var(--ink) }
+.tab.shut { max-width: 0; padding: 0; opacity: 0 }
+.tab.press { position: relative }
+.tab.press::after { inset: .12em .12em .18em; border-radius: .65em }   /* inside it, because whatever sticks out of a tab gets cut off */
+.tab.press[data-n]::before { left: auto; right: .45em; top: .42em; width: 1.45em; height: 1.45em; line-height: 1.45em }
+.bar { display: flex; align-items: center; gap: .9em; flex: none; height: 2.8em; padding: 0 .9em; border-bottom: 1px solid #dcdee3 }
+#url { flex: 1; height: 2em; padding: 0 1em; border-radius: 99px; background: #eff0f3; color: #474b50; line-height: 2em; white-space: nowrap }
+#url::after { inset: -.25em }
+#url > span { display: block; overflow: hidden; text-overflow: ellipsis }
+#toolbarSift { flex: none; width: 1.45em; height: 1.45em; margin-right: .5em; transition: opacity .35s, transform .5s var(--ease), margin .5s var(--ease) }
+#desk:not(.pinned) #toolbarSift { margin-right: -2.35em; opacity: 0; transform: scale(.4) }
+.page { position: relative; flex: 1 }
+.page > div { position: absolute; inset: 0; opacity: 0; transform: translateY(.8em) }
+#desk.ours #ours, #desk.extensions #extensions, #desk.dropping #dropHere, #desk.opened #sift { opacity: 1; transform: none }
+
+/* this very page. it has no words, so nobody takes its button for the real one */
+#ours { display: grid; grid-template-columns: 35% 1fr; gap: 6%; align-items: center; padding: 0 5% }
+#ours i { display: block; height: .8em; margin-bottom: .7em; border-radius: 99px; background: #e9e4de }
+#ours i:first-child { width: 78%; height: 1.9em; margin-bottom: 1.3em }
+#ours i:nth-child(3) { width: 86% }
+#ours .press { display: block; width: 8.5em; height: 2.9em; margin-top: 1.5em; border-radius: 99px; background: var(--ink) }
+#ours > div:last-child { height: 62%; border: 1.5px solid #e9e4de; border-radius: 12px }
+
+/* what drops down from the bar */
+.drop { position: absolute; z-index: 3; top: 5.2em; right: .7em; width: min(18em, 100% - 1.4em); padding: 1em; border: 1.5px solid var(--ink); border-radius: 14px; background: #fff; opacity: 0; transform: translateY(-.8em) }
+.drop .row { display: flex; align-items: center; gap: .8em; margin-top: .8em }
+.drop .row > span:not(.press) { flex: 1 }
+.drop small { display: block; color: var(--mute); font-size: 1em }
+.drop .big { width: 2.1em; height: 2.1em }
+.drop img { width: 1.7em; height: 1.7em }
+#desk.saved #saved, #desk.menu #menu { opacity: 1; transform: none }
+#desk.ours #saved b { display: none }   /* right after a download, chrome shows the list without its title */
+#desk.ours #saved .row { margin-top: 0 }
+#desk.pinned #pinIt .icon { fill: var(--blue); stroke: var(--blue) }
+
+/* chrome://extensions */
+.head { display: flex; align-items: center; gap: 1em; height: 3.6em; padding: 0 1.3em }
+.head strong { font-size: 1.3em; font-weight: 600 }
+.find { flex: 1; max-width: 17em; height: 2.2em; margin: 0 auto; padding: 0 1em; overflow: hidden; border-radius: 99px; background: #eff0f3; color: #5f6368; line-height: 2.2em; white-space: nowrap }
+#switch { display: flex; align-items: center; gap: .7em; white-space: nowrap }
+#switch i { width: 2.5em; height: 1.4em; padding: .2em; border-radius: 99px; background: #b9b3ac }
+#switch i::before { content: ""; display: block; width: 1em; height: 1em; border-radius: 50%; background: #fff; transition: transform .35s var(--ease) }
+#desk.developer #switch i { background: var(--blue) }
+#desk.developer #switch i::before { transform: translateX(1.1em) }
+.tools { display: flex; gap: .8em; padding: .35em 1.3em 1em; opacity: 0; transform: translateY(-.8em) }
+#desk.developer .tools { opacity: 1; transform: none }
+.tools span { padding: .5em 1.05em; border: 1px solid #b9d0f3; border-radius: 99px; color: #1558b8; font-weight: 600; white-space: nowrap }
+.list { display: grid; grid-template-columns: 1fr 1fr; gap: .9em; padding: 1.1em 1.3em; border-top: 1px solid #dcdee3; transition: transform .5s var(--ease) }
+#desk:not(.developer) .list { transform: translateY(-3.3em) }
+.list i { position: relative; height: 8em; border: 1px solid #dcdee3; border-radius: 10px }
+.list i::before, .list i::after { content: ""; position: absolute; left: 1.2em; top: 1.2em; width: 2em; height: 2em; border-radius: 50%; background: #eff0f3 }
+.list i::after { left: 4em; top: 1.8em; width: 45%; height: .8em; border-radius: 99px }
+
+/* edge has the switch in the menu on its left, and the buttons in the top right */
+[data-browser=edge] #extensions { padding-left: 12em; border-left: 0 }
+[data-browser=edge] #extensions::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 12em; border-right: 1px solid #dcdee3; background: #f7f8fa }
+[data-browser=edge] .head strong { position: absolute; left: .95em; top: .75em }
+[data-browser=edge] #switch { position: absolute; left: .9em; bottom: 1.5em; gap: .45em }
+[data-browser=edge] .tools { justify-content: flex-end }
+
+/* what chrome shows while you drag a zip over that page */
+#dropHere { display: grid; place-content: center; background: #fffffff0 }
+#target { display: grid; justify-items: center; gap: .3em; padding: .5em 1.3em 1.1em; font-weight: 600 }
+#target .icon { width: 2.6em; height: 2.6em; fill: #5f6368 }
+
+/* the window where you pick the folder */
+#picker { right: 4%; bottom: 5%; z-index: 4; width: min(24em, 82%); padding: 1em 1.1em; opacity: 0; transform: translateY(2em) }
+#desk.picker #picker { opacity: 1; transform: none }
+.rows { margin: .7em 0 1em; padding: .3em; border: 1px solid #dcdee3; border-radius: 9px }
+.rows span { display: flex; align-items: center; gap: .7em; padding: .45em .7em; border-radius: 7px }
+.rows svg { width: 1.7em; height: 1.4em }
+.rows .press::after { inset: -2px; border-radius: 9px }
+#desk.picked #siftFolder { background: #dce9fc }
+.ends { display: flex; justify-content: flex-end; gap: 1em }
+.ends span { padding: .5em 1.1em; border: 1px solid #cfcac4; border-radius: 9px }
+#desk.picked #select { border-color: var(--blue); background: var(--blue); color: #fff }
+
+/* the downloads folder */
+#files { inset: 9% 8%; opacity: 0; transform: translateY(2em) }
+.title { display: flex; align-items: center; gap: .4em; flex: none; height: 2.7em; padding: 0 1em; border-bottom: 1px solid #dcdee3; background: #f4f5f7 }
+#desk.files #files { opacity: 1; transform: none }
+#desk.files #browser { opacity: 0; transform: scale(.97) }
+.things { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 15%; padding-bottom: 1em }
+.thing { display: grid; justify-items: center; gap: .6em; padding: .5em 1em }
+.thing svg { width: 5.6em; height: 5.6em }
+#folder { opacity: 0; transform: translateX(-7em) scale(.4) }
+#desk.unzipped #folder { opacity: 1; transform: none }
+#options { position: absolute; z-index: 3; left: calc(50% - 6.5em); top: calc(50% - .6em); width: 11.5em; padding: .4em; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; opacity: 0; transform: translateY(-.6em) }
+#options span { display: block; padding: .45em .8em; border-radius: 7px }
+#options .press::after { inset: 0 }
+#desk.options #options { opacity: 1; transform: none }
+#desk:is(.options, .options-next) .things { gap: 32% }
+
+/* sift's own page, with the tree */
+#sift { background: radial-gradient(#dad6d1 1px, transparent 1.4px) 0 0 / 24px 24px }
+#sift svg { position: absolute; left: 0; top: 0; overflow: visible }
+#sift b { position: absolute; padding: .3em .65em; border-radius: 8px; color: #fff; font-size: 14px; line-height: 1.1; text-transform: lowercase; white-space: nowrap; transform: translate(-50%, -50%) }
+
+@container desk (max-width: 520px) {
+  #carried { padding: .2em }
+  #carried span, .caption { display: none !important }
+  #desk.dropping #saved { opacity: 0 }   /* there isn't room for both */
+  #desk.opened #tabOurs { display: none }
+  .tab { padding: 0 .6em }
+  .dots { margin-right: 0 }
+  .dots u { margin-right: .35em }
+  .find, .tools span:last-child, .skip { display: none }
+  .head { padding: 0 1em }
+  #switch { margin-left: auto }
+  .tools, .list { padding-inline: 1em }
+  .list i { height: 5em }
+  .thing svg { width: 4.4em; height: 4.4em }
+}
+@container desk ((max-width: 520px) or (max-height: 340px)) {
+  #picker { bottom: 3%; padding: .7em .8em }
+  #picker > b, .rows span:first-child { display: none }
+  .rows { margin: 0 0 .7em }
+  #files { inset: 3% 2% }
+}
+@container desk (max-height: 250px) {
+  .thing svg { width: 3.4em; height: 3.4em }
+  .things { padding: 0 0 .6em 1.5em }
+  #options span:last-child { display: none }
+}
+
+/* a small laptop */
+@media (min-width: 900px) and (max-height: 760px) {
+  body { font-size: 17px }
+  .count { margin-bottom: 8px; font-size: 16px }
+  .screen h1 { margin-bottom: 14px }
+  .screen .btn { margin-top: 20px }
+  #move { margin-top: 22px }
+}
+@media (min-width: 900px) and (max-width: 1150px) {
+  #leaves { gap: 5px }
+  #leaves svg { width: 15px; height: 20px }
+}
+
+/* a narrow window: the drawing on top and the words under it */
+@media (max-width: 899px) {
+  #both { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding-bottom: 0 }
+  html:not([data-on=computer]) #both { padding-bottom: 36px }
+  #side { order: -1; flex: none; margin-bottom: 20px }
+  #desk { width: 100%; height: clamp(212px, 37svh, 380px); aspect-ratio: auto }
+  main { flex: 1; display: flex; flex-direction: column }
+  #move { position: sticky; bottom: 0; z-index: 5; margin-top: auto; padding: 12px 0 16px; background: var(--bg) }
+  #move .btn { min-width: 84px }
+  .screen .btn { margin-top: 20px }
+}
+@media (max-width: 899px) and (max-height: 560px) {
+  #side { order: 1; margin: 24px 0 0 }
+  #desk { height: 300px }
+  #move { position: static }
+}
+@media (max-width: 380px) {
+  body { font-size: 17px }
+  .screen h1 { margin-bottom: 12px; font-size: 30px }
+  .count { margin-bottom: 8px }
+  #move .btn { min-width: 0; padding: 0 20px }
+  #leaves { gap: 5px }
+  #leaves svg { width: 13px; height: 18px }
+}
+</style>
+</head>
+<body>
+<header>
+  <a id="logo" href="./" aria-label="sift, home"><svg viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" rx="24" fill="#141210"/><path d="M0 68V60C14 60 12 28 32 28H60C80 28 78 60 92 60V68A24 24 0 0 1 68 92H24A24 24 0 0 1 0 68Z" fill="#fff"/><ellipse cx="38" cy="48" rx="4.8" ry="7.6" fill="#141210"/><ellipse cx="55" cy="48" rx="4.8" ry="7.6" fill="#141210"/></svg><span>sift</span></a>
+  <nav aria-label="the home page"><a href="./#why">why sift</a><a href="./#how">how it works</a><a href="./#ai">which ai</a><a href="./#questions">questions</a></nav>
+</header>
+
+<div id="both">
+<main>
+  <div id="screens" aria-live="polite">
+    <section class="screen at" id="download">
+      <p class="count"></p>
+      <h1>download the zip</h1>
+      <p>sift hasn't been through google's review yet, so it isn't in the chrome web store. until then you download a zip, turn on developer mode and <span class="by-drop">drag the zip into chrome</span><span class="by-folder">load the folder</span>. it takes about two minutes.</p>
+      <a class="btn big" id="get" href="sift.zip" download>download sift.zip</a>
+      <p class="small">it reads nothing until you say ok. it's made by <a href="https://jaydonchua8.github.io/">jaydon chua</a>, and you can <a href="https://github.com/jaydonchua8/sift">read the extension's code on github</a> first.</p>
+      <details><summary>what can it read, and who gets that?</summary><p>once you say ok, it reads the title, the address and the first lines of each tab. only the ai you pick gets any of that, and the <a href="privacy.html">privacy page</a> says what each one gets.</p></details>
+      <details><summary>how do i get rid of it?</summary><p>right-click the sift icon in chrome and pick "remove from chrome". your tabs stay open, and everything sift saved is deleted. if you connected a chatbot, disconnect it in sift's settings first.</p></details>
+      <details><summary>already have sift?</summary><p>do this again and you get the newest one. don't remove the old one first, because that deletes your tree.</p></details>
+    </section>
+
+    <section class="screen by-folder" id="unzip">
+      <p class="count"></p>
+      <h1>open the zip</h1>
+      <p><span data-for="mac">double-click <b>sift.zip</b> in your downloads folder. you get a folder called <b>sift</b> right next to it.</span>
+        <span data-for="windows">go to your downloads folder, right-click <b>sift.zip</b> and pick <b>extract all</b>. then press <b>extract</b>, and you get a folder called <b>sift</b>.</span>
+        <span data-for="chromebook">open the files app, right-click <b>sift.zip</b> and pick <b>extract all</b>. you get a folder called <b>sift</b> right next to it.</span>
+        <span data-for="linux">go to your downloads folder, right-click <b>sift.zip</b> and pick <b>extract here</b>. you get a folder called <b>sift</b> right next to it.</span></p>
+      <p>keep that folder. <span class="in-chrome">chrome</span><span class="in-edge">edge</span> runs sift from it, so sift stops working if you delete it.</p>
+      <details><summary>can't find it?</summary><p>press <span data-for="mac">command, shift and j</span><span data-for="windows chromebook linux">control and j</span> in chrome to see your downloads. the folder button next to sift.zip shows you where it is.</p></details>
+    </section>
+
+    <section class="screen" id="open">
+      <p class="count"></p>
+      <h1>go to chrome://extensions</h1>
+      <p>a website isn't allowed to open that page for you. copy the address, open a new tab, paste it there and press enter. then come back to this tab.</p>
+      <button class="btn big" id="copy" type="button">copy chrome://extensions</button>
+      <details><summary>it searched for it instead?</summary><p>there's another way. press the three dots in the top right, then extensions, then manage extensions.</p></details>
+    </section>
+
+    <section class="screen" id="developer">
+      <p class="count"></p>
+      <h1>turn on developer mode</h1>
+      <p>go to your extensions tab. the switch is <span class="in-chrome">in the top right of that page.</span><span class="in-edge">on the left side of that page.</span> it only lets <span class="in-chrome">chrome</span><span class="in-edge">edge</span> add extensions that aren't from its store, and you can remove sift any time.</p>
+      <p>leave it on, because sift only works while it's on.</p>
+      <details><summary>is the switch grey?</summary><p>then a school or a job controls this <span class="in-chrome">chrome</span><span class="in-edge">edge</span>, and they turned it off. you'd need one that's yours.</p></details>
+    </section>
+
+    <section class="screen by-drop" id="drop">
+      <p class="count"></p>
+      <h1>drag the zip onto the extensions page</h1>
+      <p>go to your extensions tab. press the download button <svg class="sign" aria-hidden="true"><use href="#iDown"/></svg> in the top right of chrome, and drag <b>sift.zip</b> from there to the middle of that page. let go when it says "drop to install".</p>
+      <details><summary>is there no download button?</summary><p>chrome hides it after a while. <a href="sift.zip" download>download sift.zip again</a> and it comes back.</p></details>
+      <details><summary>did it only download again?</summary><p>then you dropped it on another tab, or developer mode is off. it has to be the extensions page, with that switch on.</p></details>
+      <details><summary>can't drag it?</summary><p><span data-for="mac">double-click <b>sift.zip</b> in your downloads folder.</span><span data-for="windows">right-click <b>sift.zip</b> in your downloads folder, pick <b>extract all</b> and press <b>extract</b>.</span><span data-for="linux">right-click <b>sift.zip</b> in your downloads folder and pick <b>extract here</b>.</span> then press <b>load unpacked</b> in the top left of the extensions page, pick the <b>sift</b> folder and press <b data-for="mac">select</b><b data-for="windows">select folder</b><b data-for="linux">open</b>. keep that folder, because chrome runs sift from it.</p></details>
+    </section>
+
+    <section class="screen by-folder" id="load">
+      <p class="count"></p>
+      <h1>press <span>"load unpacked"</span> and pick the folder</h1>
+      <p>go to your extensions tab. the button is in the <span class="in-chrome">top left</span><span class="in-edge">top right</span>. pick the <b>sift</b> folder in your downloads, then press <b data-for="mac">select</b><b data-for="windows">select folder</b><b data-for="chromebook linux">open</b>.</p>
+      <details><summary>does it say the manifest file is missing?</summary><p>then you picked the folder around it. press load unpacked again, open that folder, and pick the sift folder that's inside.</p></details>
+    </section>
+
+    <section class="screen" id="pin">
+      <p class="count"></p>
+      <h1>sift opens by itself</h1>
+      <p>it's in a new tab. press "sort my tabs" there, and pick which ai does it. if you're not sure, <a href="./#ai">see which one fits you</a>.</p>
+      <p>its icon goes in the top right of <span class="in-chrome">chrome</span><span class="in-edge">edge</span>. if you don't see it there, press the puzzle piece <svg class="sign" aria-hidden="true"><use href="#iPuzzle"/></svg> and then <span class="in-chrome">the pin <svg class="sign" aria-hidden="true"><use href="#iPin"/></svg> next to sift.</span><span class="in-edge">the button next to sift that shows it in the toolbar.</span></p>
+      <p class="in-chrome">the first time you open a new tab, chrome may ask if you want to change back to google. press "keep it", because the other button turns sift off.</p>
+      <details><summary>nothing opened?</summary><p>open a new tab, because sift shows up there too. if it doesn't, go back and <span class="by-drop">drag the zip in</span><span class="by-folder">load the folder</span> again. if that doesn't work either, email <a href="mailto:jaydonchua2026+sift@gmail.com">jaydonchua2026+sift@gmail.com</a> and say what you see.</p></details>
+    </section>
+
+    <section class="screen" id="phone">
+      <h1>sift runs in chrome on a computer</h1>
+      <p>send yourself this page and open it there. it's free, and it takes about two minutes to add.</p>
+      <a class="btn big" id="send" href="install.html">send it to my computer</a>
+    </section>
+
+    <section class="screen" id="other">
+      <h1>sift needs chrome</h1>
+      <p>you're in <span id="browserName">another browser</span> right now. sift only works in chrome, edge, brave or another browser built on chromium, so open this page in one of those.</p>
+      <button class="btn big" id="copyPage" type="button">copy the link to this page</button>
+      <p class="small">you can get chrome at <a href="https://www.google.com/chrome/">google.com/chrome</a>.</p>
+    </section>
+  </div>
+
+  <div id="move">
+    <button class="btn line" id="back" type="button">back</button>
+    <div id="leaves" aria-hidden="true"></div>
+    <button class="btn" id="next" type="button">next</button>
+  </div>
+</main>
+
+<div id="side">
+<div id="desk" aria-hidden="true">
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="iBack" viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></symbol>
+    <symbol id="iReload" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/></symbol>
+    <symbol id="iPuzzle" viewBox="0 0 24 24"><path d="M4 8h4.5a2.7 2.7 0 1 1 4 0H17v4.5a2.7 2.7 0 1 1 0 4V21H4z"/></symbol>
+    <symbol id="iDown" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="iMore" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3"/></symbol>
+    <symbol id="iPin" viewBox="0 0 24 24"><path d="M9 4h6l-.8 6 2.8 2.5V14H7v-1.5L9.8 10zM12 14v6.5"/></symbol>
+    <symbol id="iFolder" viewBox="0 0 48 40"><path d="M2 8a5 5 0 0 1 5-5h11l5 6h18a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z" fill="#a9d4f5" stroke="#141210" stroke-width="1.5"/></symbol>
+    <symbol id="iZip" viewBox="0 0 48 48"><path d="M10 2h19l11 11v29a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4zM29 2v7a4 4 0 0 0 4 4h7" fill="#fff" stroke="#141210" stroke-width="1.5"/><path d="M18 4v22" stroke="#141210" stroke-width="5" stroke-dasharray="2.5 2.5"/><rect x="14" y="27" width="8" height="11" rx="2.5" fill="#141210"/></symbol>
+  </svg>
+
+  <div class="window" id="browser">
+    <div class="strip">
+      <span class="dots" data-for="mac"><u></u><u></u><u></u></span>
+      <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+      <span class="tab" id="tabOurs"><img src="icon.png" alt=""><span>get sift</span></span>
+      <span class="tab press" id="tabNew"><span>New Tab</span></span>
+      <span class="tab" id="tabSift"><img src="icon.png" alt=""><span>sift</span></span>
+      <span class="caption" data-for="windows"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg><svg viewBox="0 0 10 10"><path d="M.6.6h8.8v8.8H.6z"/></svg><svg viewBox="0 0 10 10"><path d="M.4.4l9.2 9.2M9.6.4L.4 9.6"/></svg></span>
+    </div>
+    <div class="bar">
+      <svg class="icon"><use href="#iBack"/></svg>
+      <svg class="icon skip"><use href="#iReload"/></svg>
+      <div id="url" class="press round"><span></span></div>
+      <img id="toolbarSift" src="icon.png" alt="">
+      <span class="press" id="puzzle"><svg class="icon" style="display:block"><use href="#iPuzzle"/></svg></span>
+      <span class="press" id="downloads"><svg class="icon" style="display:block"><use href="#iDown"/></svg></span>
+      <svg class="icon skip"><use href="#iMore"/></svg>
+    </div>
+    <div class="page">
+      <div id="ours"><div><i></i><i></i><i></i><span class="press round" id="ourButton"></span></div><div></div></div>
+      <div id="extensions">
+        <div class="head"><strong>Extensions</strong><span class="find">Search extensions</span><span class="press" id="switch">Developer mode <i></i></span></div>
+        <div class="tools"><span class="press round" id="loadUnpacked">Load unpacked</span><span>Pack extension</span><span>Update</span></div>
+        <div class="list"><i></i><i></i></div>
+      </div>
+      <div id="dropHere"><span class="press" id="target"><svg class="icon"><use href="#iPuzzle"/></svg>Drop to install</span></div>
+      <div id="sift"></div>
+    </div>
+    <div class="drop" id="saved"><b>Recent download history</b><div class="row press" id="file"><svg class="big"><use href="#iZip"/></svg><span>sift.zip<small>Done</small></span></div></div>
+    <div class="drop" id="menu"><b>Extensions</b><div class="row"><img src="icon.png" alt=""><span>Sift</span><span class="press" id="pinIt"><svg class="icon" style="display:block"><use href="#iPin"/></svg></span><svg class="icon"><use href="#iMore"/></svg></div></div>
+  </div>
+
+  <div class="window" id="picker">
+    <b>Select the extension directory</b>
+    <div class="rows"><span><svg><use href="#iFolder"/></svg>photos</span><span><svg><use href="#iFolder"/></svg>school</span><span class="press" id="siftFolder"><svg><use href="#iFolder"/></svg>sift</span></div>
+    <div class="ends"><span>Cancel</span><span class="press" id="select">Select</span></div>
+  </div>
+
+  <div class="window" id="files">
+    <div class="title"><span class="dots" data-for="mac"><u></u><u></u><u></u></span><b>Downloads</b><span class="caption" data-for="windows"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg><svg viewBox="0 0 10 10"><path d="M.6.6h8.8v8.8H.6z"/></svg><svg viewBox="0 0 10 10"><path d="M.4.4l9.2 9.2M9.6.4L.4 9.6"/></svg></span></div>
+    <div class="things">
+      <div class="thing press" id="zip"><svg><use href="#iZip"/></svg>sift.zip</div>
+      <div class="thing" id="folder"><svg><use href="#iFolder"/></svg>sift</div>
+      <div id="options"><span>Open</span><span class="press" id="extract">Extract All...</span><span>Copy</span></div>
+    </div>
+  </div>
+
+  <div class="window" id="film"></div>
+  <div id="carried"><svg><use href="#iZip"/></svg><span>sift.zip</span></div>
+  <svg id="pointer" viewBox="0 0 24 24"><path d="M4 2.5v17l4.6-4.1 3 6.4 3-1.4-3-6.3 6.2-.5z"/></svg>
+</div>
+<button id="pause" type="button" hidden>pause</button>
+<small id="note" hidden>example tabs, sped up</small>
+</div>
+</div>
+
+<div id="wrong" role="alert" hidden><b>not on this page.</b><span>drop it on your extensions tab.</span></div>
+
+<footer><span>sift is made by <a href="https://jaydonchua8.github.io/">jaydon chua</a>.</span><nav aria-label="more"><a href="privacy.html">privacy</a><a href="https://github.com/jaydonchua8/sift">sift on github</a></nav></footer>
+
+<script>
+// Once sift is in the chrome web store, put its link in here. Then this page sends everybody there, whichever button they came from
+const STORE = '';
+if (STORE) location.replace(STORE);
+
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- who is here ----
+const on = onPhone ? 'phone' : isChromium ? 'computer' : 'other', browser = /\bedg\//i.test(agent) ? 'edge' : /\bopr\//i.test(agent) ? 'opera' : 'chrome';
+const way = browser === 'chrome' && computer !== 'chromebook' ? 'drop' : 'folder';   // only chrome itself is known to take a zip that's dropped on its page
+Object.assign(document.documentElement.dataset, { on, os: computer, browser, way });
+$('#browserName').textContent = /firefox/i.test(agent) ? 'firefox' : /safari/i.test(agent) ? 'safari' : 'another browser';
+$('#select').textContent = { mac: 'Select', windows: 'Select Folder' }[computer] || 'Open';
+$('#extract').textContent = { windows: 'Extract All...', chromebook: 'Extract all' }[computer] || 'Extract Here';
+
+// ---- the screens, one at a time ----
+const screens = on === 'computer' ? $$(`.screen:not(#phone, #other, .by-${way === 'drop' ? 'folder' : 'drop'})`) : [$('#' + on)], last = screens.length - 1;
+let at = 0;
+screens.forEach((s, i) => { const count = s.querySelector('.count'); if (count) count.textContent = `${i + 1} of ${last + 1}`; });
+$('#leaves').innerHTML = '<svg viewBox="-17 -45 34 46"><path d="M0 0C-20 -6 -22 -30 0 -44C22 -30 20 -6 0 0Z"/></svg>'.repeat(last + 1);
+
+function show(n) {
+  at = Math.max(0, Math.min(last, n));
+  for (const s of $$('.screen')) {
+    const i = screens.indexOf(s);
+    s.classList.toggle('at', i === at);
+    s.classList.toggle('ahead', i > at);
+    if (i !== at) for (const d of s.querySelectorAll('details')) d.open = false;
+  }
+  $$('#leaves svg').forEach((leaf, i) => { leaf.classList.toggle('done', i < at); leaf.classList.toggle('now', i === at); });
+  $('#back').classList.toggle('gone', at === 0);
+  $('#next').classList.toggle('gone', at === last);
+  lead();
+  scene();
+  scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });   // in a small window somebody may have scrolled down to read the one before it
+}
+
+// one black button at a time: the one on the screen first, and next once that one has been pressed
+const pressed = new Set();
+function lead() {
+  const own = screens[at].querySelector('.btn'), first = !!own && !pressed.has(own);
+  own?.classList.toggle('line', !first);
+  $('#next').classList.toggle('line', first);
+}
+const did = button => { pressed.add(button); lead(); };
+
+// every screen is a stop in the browser's history, so chrome's own back button works like ours, and a reload stays on the same one
+history.scrollRestoration = 'manual';
+const next = () => { if (at < last) { history.pushState({ at: at + 1 }, ''); show(at + 1); } };
+$('#next').onclick = next;
+$('#back').onclick = () => history.back();
+addEventListener('popstate', () => show(history.state?.at || 0));
+
+$('#get').onclick = () => setTimeout(() => { did($('#get')); if (at === 0) next(); }, 1100);   // long enough to see the download start
+$('#copy').onclick = async e => { if (await copy(e.target, 'chrome://extensions', { no: 'copy it from the title above' })) did(e.target); };
+$('#copyPage').onclick = e => copy(e.target, location.href, { no: 'copy it from the address bar' });
+sendFrom($('#send'));
+
+// ---- what's next to the words: a drawing, and on the last screen a recording of sift in a real chrome window ----
+// on a phone its words would be too small to read, so the drawing plays there too. and it plays when the recording won't load
+const wide = matchMedia('(min-width: 900px)'), pause = $('#pause');
+let film = null, paused = false;   // the recording. it's false once it turned out that it won't load
+function recording() {
+  if (!wide.matches) return null;
+  if (film === null) {
+    film = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: still ? 'none' : 'auto', poster: 'media/first.jpg' });
+    for (const type of ['webm', 'mp4']) film.append(Object.assign(document.createElement('source'), { src: 'media/first.' + type, type: 'video/' + type }));
+    const missing = () => { film.remove(); film = false; if (at === last) scene(); };
+    film.lastChild.onerror = missing;
+    if (still) Object.assign(new Image(), { onerror: missing, src: film.poster });   // without movement only its picture is needed
+    $('#film').append(film);
+  }
+  return film;
+}
+function scene() {
+  const name = screens[at].id;
+  if (on === 'computer' && at >= last - 2) recording();   // it loads while somebody is busy with the screens before it
+  const shown = name === 'pin' && recording(), box = $('#film');
+  if (shown && !box.classList.contains('on')) film.currentTime = 0;
+  box.classList.toggle('on', !!shown);
+  pause.hidden = !shown || still;
+  $('#note').hidden = !shown;
+  if (!shown) { if (film) film.pause(); play(name); return; }
+  playing++;   // the drawing stops
+  look(LOOKS.pin[0]);
+  pointer.style.opacity = 0;
+  if (paused || still) film.pause(); else film.play().catch(() => {});
+}
+pause.onclick = () => { paused = !paused; pause.textContent = paused ? 'play' : 'pause'; scene(); };
+wide.onchange = scene;
+
+// ---- what the drawing does on each screen ----
+// a screen is a few looks, one after the other. shows: the parts that are there. press: what the pointer goes to, and clicks if there's another
+// look after it. see: something to notice, without a pointer
+const ADDRESS = 'chrome://extensions', LOOKS = {
+  download: [{ shows: 'ours', press: '#ourButton' }, { shows: 'ours saved', see: '#file' }],
+  unzip: computer === 'mac'
+    ? [{ shows: 'files', press: '#zip' }, { shows: 'files unzipped' }]
+    : [{ shows: 'files options-next', press: '#zip' }, { shows: 'files options', press: '#extract' }, { shows: 'files options unzipped' }],
+  open: [{ shows: 'newtab', press: '#url' }, { shows: 'newtab', url: ADDRESS }, { shows: 'extensions', url: ADDRESS }],
+  developer: [{ shows: 'ours both', press: '#tabNew' }, { shows: 'extensions', url: ADDRESS, press: '#switch' }, { shows: 'extensions developer', url: ADDRESS }],
+  drop: [
+    { shows: 'ours both', press: '#tabNew' },
+    { shows: 'extensions developer', url: ADDRESS, press: '#downloads' },
+    { shows: 'extensions developer saved', url: ADDRESS, press: '#file' },
+    { shows: 'extensions developer saved dropping', url: ADDRESS, press: '#target' },
+  ],
+  load: [
+    { shows: 'ours both', press: '#tabNew' },
+    { shows: 'extensions developer', url: ADDRESS, press: '#loadUnpacked' },
+    { shows: 'extensions developer picker', url: ADDRESS, press: '#siftFolder' },
+    { shows: 'extensions developer picker picked', url: ADDRESS, press: '#select' },
+  ],
+  pin: [{ shows: 'opened', press: '#puzzle' }, { shows: 'opened menu', press: '#pinIt' }, { shows: 'opened menu pinned' }],
+  phone: [{ shows: 'opened' }],
+  other: [{ shows: 'opened' }],
+};
+const desk = $('#desk'), pointer = $('#pointer'), wait = ms => new Promise(done => setTimeout(done, still ? 0 : ms));
+let playing = 0;
+
+async function play(name) {
+  const me = ++playing, looks = LOOKS[name], presses = looks.map(l => l.press).filter(Boolean), stopped = async ms => { await wait(ms); return me !== playing; };
+  const dark = () => { for (const p of $$('.press')) p.classList.remove('lit'); };
+  dark();
+  for (const p of $$('.press')) delete p.dataset.n;
+  if (presses.length > 1) presses.forEach((p, i) => { $(p).dataset.n = i + 1; });
+  pointer.style.opacity = presses.length ? 1 : 0;
+  for (const [i, l] of looks.entries()) {
+    look(l);
+    if (await stopped(i ? 500 : 700)) return;
+    if (l.see) { dark(); pointer.style.opacity = 0; $(l.see).classList.add('lit'); }
+    if (!l.press) continue;
+    pointTo($(l.press));
+    if (await stopped(620)) return;
+    $(l.press).classList.add('lit');
+    if (await stopped(400)) return;
+    if (i === looks.length - 1) return;
+    pointer.classList.add('tap');
+    await wait(170);
+    pointer.classList.remove('tap');
+    if (me !== playing) return;
+  }
+}
+
+function look({ shows, url = '' }) {
+  const has = part => shows.split(' ').includes(part), tab = has('ours') || has('files') ? 'Ours' : has('opened') ? 'Sift' : 'New';
+  desk.className = shows;
+  $('#url span').textContent = has('ours') ? 'jaydonchua8.github.io/sift' : url || 'Search or type a URL';
+  $('#tabNew span').textContent = has('newtab') ? 'New Tab' : 'Extensions';
+  $('#tabNew').classList.toggle('shut', tab === 'Ours' && !has('both'));
+  $('#tabSift').classList.toggle('shut', tab !== 'Sift');
+  for (const t of ['Ours', 'New', 'Sift']) $('#tab' + t).classList.toggle('front', t === tab);
+}
+
+// to the corner of something, so its words can still be read. offsets, because those already say where it ends up once it stops moving
+function pointTo(thing) {
+  let x = thing.offsetWidth * .9, y = thing.offsetHeight * .8;
+  for (let e = thing; e !== desk; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+  pointer.style.transform = $('#carried').style.transform = `translate(${x - 4}px, ${y - 3}px)`;
+}
+
+// it's easy to forget to go to the other tab first. chrome would only download the zip again, so this says where it goes
+let leaving = 0;
+const wrongPage = ms => { $('#wrong').hidden = false; clearTimeout(leaving); leaving = setTimeout(() => { $('#wrong').hidden = true; }, ms); };
+if (way === 'drop') for (const [type, ms] of [['dragenter', 400], ['dragover', 400], ['drop', 3500]]) addEventListener(type, e => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); wrongPage(ms); } });
+
+show(history.state?.at || 0);
+</script>
+
+<script type="module">
+// sift's own page in the drawing has the same tree that sift draws
+import { layout, path, LEAF, HEX } from './lib/grove.js';
+const BRANCHES = [
+  { id: 'math homework', color: 'blue', leaves: [{ id: 'k', icon: '#14a085' }, { id: 'c', icon: '#d64027' }] },
+  { id: 'make dinner', color: 'orange', leaves: [{ id: 'a', icon: '#e8702a' }, { id: 'i', icon: '#0a8f3c' }] },
+  { id: 'summer job', color: 'green', leaves: [{ id: 'd', icon: '#3b78e7' }, { id: 'l', icon: '#1f62b5' }] },
+];
+const sift = document.querySelector('#sift'), ICONS = new Map(BRANCHES.flatMap(b => b.leaves.map(l => [l.id, l.icon])));
+const color = branch => HEX[BRANCHES.find(b => b.id === branch).color], words = c => c === HEX.orange ? '#141210' : '#fff';   // white on orange is hard to read
+function draw() {
+  const w = sift.clientWidth, h = sift.clientHeight, wide = Math.max(0, Math.min(70, (w - 420) / 6)), tree = layout(BRANCHES, { w, h, most: wide, least: wide });
+  const limbs = tree.limbs.map(l => `<path d="${path(l.p)}" fill="none" stroke="#141210" stroke-width="${l.width}" stroke-linecap="round"/>`);
+  const leaves = tree.leaves.map(l => `<path d="${LEAF}" transform="translate(${l.x} ${l.y}) rotate(${l.turn}) scale(${tree.size})" fill="#fff" stroke="${color(l.branch)}" stroke-width="2.6"/>
+    <rect x="${l.cx - 9}" y="${l.cy - 9}" width="18" height="18" rx="5" fill="${ICONS.get(l.id)}"/><text x="${l.cx}" y="${l.cy + 4}" fill="#fff">${l.id}</text>`);
+  const names = w < 480 ? [] : tree.pills.map(p => `<b style="left:${p.x}px;top:${p.y}px;background:${color(p.id)};color:${words(color(p.id))}">${p.id}</b>`);
+  sift.innerHTML = `<svg width="${tree.w}" height="${tree.h}" font-weight="800" font-size="12" text-anchor="middle">${limbs.join('')}${leaves.join('')}</svg>${names.join('')}`;
+}
+new ResizeObserver(draw).observe(sift);
+</script>
+</body>
+</html>

@@ -1,16 +1,36 @@
+// What sift reads, who gets it, what it keeps and what it changes, in the same words wherever it says so. Nothing gets looked at before you say ok.
 import { PAGES } from './tabs.js';
-// What sift reads, keeps, changes and sends, in the same words wherever it asks. Nothing gets looked at before you say ok, so anything that needs it can ask right there.
-export const READS = [['i read', 'the title, address and text of your open tabs, and what you asked in ai chats, to work out what each one is for. for email, messages, banking, health, sign-in pages and your own network i only use the title and the site\'s name.'], ['i remember', 'your goals and to-dos, the groups you put away for later, and what you closed with me in the last 30 days, on this computer. i never save the text of a page.'], ['i replace', 'your new tab page, with your tree and the sites you open most. you can switch that off in the sift popup.'], ['i send', 'nothing, unless you add your own claude key or connect a chatbot. a key sends what i read to anthropic to be sorted. a chatbot gets your to-dos, group names and tab titles.']];
-// from the chrome store, chrome asks about reading pages when you say ok. this says so first. '' when it was allowed already
-export const asks = async () => await chrome.permissions.contains(PAGES).catch(() => true) ? '' : 'next, chrome asks if i can read your pages. say allow, or i only go by titles and addresses.';
-// it has to be the click itself that asks chrome
-export async function allow() { const asked = chrome.permissions.request(PAGES).catch(() => false); await chrome.storage.local.set({ agreed: 2 }); await asked; }
-export const needed = r => /say ok/.test(r?.error || '');
-const LOOK = `dialog.ok{box-sizing:border-box;width:min(520px,100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;padding:26px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);text-transform:lowercase}dialog.ok::backdrop{background:rgb(0 0 0/.35)}dialog.ok h2{height:auto;margin:0 0 16px;font-size:22px;line-height:1.2;letter-spacing:-.03em;white-space:normal}dialog.ok dl{display:grid;gap:12px;margin:0 0 20px}dialog.ok dt{font-weight:650;font-size:14px}dialog.ok dd{margin:2px 0 0;color:var(--mute);font-size:14px;line-height:1.45}dialog.ok p{margin:0 0 20px;font-size:14px;line-height:1.45}dialog.ok .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}`;
-// resolves to true once they say ok
-export async function askOk() {
-  const next = await asks();
-  const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }, d = make('dialog', '', 'ok'), dl = make('dl'), bar = make('div', '', 'bar'), yes = make('button', 'ok, sounds good', 'btn main'), no = make('button', 'not now', 'link'), h = make('h2', "first, here's what i do.");
-  if (!document.querySelector('#okLook')) document.head.append(Object.assign(make('style', LOOK), { id: 'okLook' })); for (const [t, s] of READS) { const q = make('div'); q.append(make('dt', t), make('dd', s)); dl.append(q); } h.id = 'okTitle'; d.setAttribute('aria-labelledby', 'okTitle'); yes.type = no.type = 'button'; bar.append(yes, no); d.append(h, dl, ...(next ? [make('p', next)] : []), bar); document.body.append(d);
-  return new Promise(done => { let said = false; d.onclose = () => { d.remove(); done(said); }; yes.onclick = async () => { said = true; await allow(); d.close(); }; no.onclick = () => d.close(); d.showModal(); yes.focus(); });
+import { el } from './small.js';
+
+// the one that's always next to the button
+export const SHORT = 'to sort them, i read the title, address and first lines of each tab. next you pick which ai does it, and nobody else gets any of '
+  + 'that. extra copies of a tab get closed, and undo brings them back.';
+
+// and all of it, for anyone who wants to know. this has to stay true: read.js reads, ai.js and connect.js send, done.js and extras.js close tabs.
+// "sites i recognize", because no list knows every bank
+const READS = [
+  ['what i read', 'the title and address of every open tab, and the first lines of each page. in a chat with an ai, i read what you asked it. '
+    + 'on sites i recognize as email, messages, banks, health or sign-in pages, and on your own network, i never read the page.'],
+  ['who gets it', 'only the ai you pick. claude, chatgpt and gemini get the titles of your tabs and the names on your tree. that goes through '
+    + "sift's own server, which doesn't keep it. a claude api key sends the titles, the addresses and the first lines straight to anthropic. "
+    + "chrome's own ai sends nothing. an ai that isn't on your computer never hears about sites i recognize as email, messages, banks, health "
+    + 'or sign-in pages. it only gets the words "private tab".'],
+  ['what i keep', 'your tree, your forest, and the names and addresses of the tabs i closed for you, for 30 days. all of it stays on this '
+    + 'computer, and the text of a page is never saved.'],
+  ['what i change', "your new tab page and your tab groups. while you're on a leaf, distracting sites are blocked. when i sort, extra copies of a "
+    + 'tab and empty new tabs close. when you press done on a leaf, its tabs close. when you come back from a break early, the distracting sites '
+    + "you opened close. you can get them back from the trash can. if you don't want the new tab page, you can turn it off in settings."],
+];
+export const readsList = () => el('dl', 'reads', ...READS.map(([what, how]) => el('div', '', el('dt', '', what), el('dd', '', how))));
+
+// from the chrome store, chrome asks about reading pages when you say ok, and this says so first. '' when it's allowed already
+export async function asks() {
+  const allowed = await chrome.permissions.contains(PAGES).catch(() => true);
+  return allowed ? '' : 'next, chrome asks if i can read your pages. if you say no, i go by titles and addresses.';
+}
+// it has to be the click itself that asks chrome. call this first, before anything you have to wait for
+export async function allow() {
+  const asked = chrome.permissions.request(PAGES).catch(() => false);
+  await chrome.storage.local.set({ agreed: 2 });
+  await asked;
 }

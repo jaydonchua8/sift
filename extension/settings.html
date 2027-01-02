@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>sift settings</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="small.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body hidden>
+<main>
+  <header>
+    <h1>settings</h1>
+    <a class="btn" href="newtab.html?open">back to my tree</a>
+  </header>
+
+  <section aria-labelledby="hAi">
+    <h2 id="hAi">which ai sorts your tabs</h2>
+    <div class="what">
+      <div id="ai" aria-live="polite"></div>
+      <form id="key" hidden>
+        <label for="keyBox">or paste a claude api key</label>
+        <div class="row">
+          <input class="box" id="keyBox" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" aria-describedby="keyNote">
+          <button class="btn">use this key</button>
+        </div>
+        <p class="quiet" id="keyNote">a claude api key sends the titles, the addresses and the first lines of your tabs straight to anthropic.</p>
+      </form>
+    </div>
+  </section>
+
+  <section aria-labelledby="hSites">
+    <h2 id="hSites">what counts as a distraction</h2>
+    <div class="what">
+      <p>these sites wait while you're working on a leaf, and so do unblocked games, free movie sites and porn. press one to take it off the list.</p>
+      <ul id="sites" aria-label="sites that wait"></ul>
+      <form id="add">
+        <label for="addBox">add a site</label>
+        <div class="row">
+          <input class="box" id="addBox" type="text" placeholder="ebay.com" autocomplete="off" autocapitalize="off" spellcheck="false"
+            maxlength="200" aria-describedby="sitesSaid">
+          <button class="btn">add it</button>
+        </div>
+        <p class="quiet" id="sitesSaid" role="status">it can be a part of a site too, like youtube.com/gaming.</p>
+      </form>
+    </div>
+  </section>
+
+  <section aria-labelledby="hBreaks">
+    <h2 id="hBreaks">your breaks</h2>
+    <div class="what">
+      <p>when you press take a break, you pick one of these.</p>
+      <div class="row" id="breaks"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="hSelf">
+    <h2 id="hSelf">what sift does by itself</h2>
+    <div class="what">
+      <label class="switch"><span>show my tree on every new tab</span><input type="checkbox" role="switch" id="newtab"></label>
+      <label class="switch"><span>show the side panel while i'm working on a leaf</span><input type="checkbox" role="switch" id="panel"></label>
+      <label class="switch"><span>close copies of the same tab when it sorts</span><input type="checkbox" role="switch" id="closeCopies"></label>
+    </div>
+  </section>
+
+  <section aria-labelledby="hReads">
+    <h2 id="hReads">what sift reads and where it goes</h2>
+    <div class="what" id="reads">
+      <div class="line" id="pages" hidden>
+        <p>sift isn't allowed to look inside your tabs right now. with that it can tell them apart better,
+          and it can check if you typed something before it closes a tab.</p>
+        <button class="btn" type="button">let sift read your pages</button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="hOver">
+    <h2 id="hOver">start over</h2>
+    <div class="what">
+      <div class="line">
+        <p>sift can walk you through your tree again, like it did the first time.</p>
+        <a class="btn" href="newtab.html?open&amp;tour">show me around again</a>
+      </div>
+      <div class="line" id="forget"></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="settings.js"></script>
+</body>
+</html>

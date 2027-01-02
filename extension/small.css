@@ -1,0 +1,105 @@
+/* What every page of sift has in common: paper, ink, and one orange button. */
+@font-face {
+  font-family: "Host Grotesk";
+  src: url(font.woff) format("woff");
+  font-weight: 300 800;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #0f0e0d);
+  --ink: light-dark(#141210, #f5f2ee);
+  --mute: light-dark(#6f6963, #a8a19a);
+  --line: light-dark(#e3ded8, #2f2c29);
+  --edge: light-dark(#cbc4bc, #57514b);   /* around boxes you can type in */
+  --soft: light-dark(#f5f2ee, #1d1b19);
+  --hot: #ff6a26;
+  --move: cubic-bezier(.3, .8, .25, 1);
+}
+
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+[hidden] { display: none !important; }
+
+body {
+  background: radial-gradient(circle at 12px 12px, var(--line) 1px, transparent 1.4px) 0 0 / 24px 24px var(--bg);
+  color: var(--ink);
+  font: 500 16px/1.4 "Host Grotesk", -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: -.012em;
+  text-transform: lowercase;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, p { overflow-wrap: anywhere; }
+h1 { font-weight: 600; letter-spacing: -.035em; line-height: 1.12; text-wrap: balance; }
+ul { padding: 0; list-style: none; }
+button, input { color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+[tabindex="-1"]:focus-visible { outline: 0; }   /* words, when the button somebody pressed is gone */
+
+.quiet { color: var(--mute); font-size: 15px; }
+/* behind a site's icon that's all white or all black */
+img.pale { background: #262320; box-shadow: 0 0 0 2px #262320; }
+img.inky { background: #fff; box-shadow: 0 0 0 2px #fff; }
+
+/* the orange one is the thing to press. ink is for the main button while you're working, because it shouldn't call for you */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  background: var(--bg);
+  font-size: 16px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: scale .35s var(--move), background-color .2s;
+}
+.btn:hover { background: var(--soft); }
+.btn:active { scale: .97; }
+.btn:disabled { cursor: default; opacity: .5; scale: none; }
+.btn.main { border-color: var(--hot); background: var(--hot); color: #141210; }
+.btn.main:hover:not(:disabled) { border-color: #ff8247; background: #ff8247; }
+.btn.ink { background: var(--ink); color: var(--bg); }
+.btn.ink:hover:not(:disabled) { background: light-dark(#3a3531, #fff); }
+
+.link {
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 15px;
+  text-align: left;
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  transition: color .2s, text-decoration-color .2s;
+}
+.link:hover { color: var(--ink); text-decoration-color: currentcolor; }
+
+/* the buttons, one under the other */
+.acts { display: grid; gap: 8px; }
+.acts .link { justify-self: center; }
+
+/* "take a break", and then how long: the same pill, cut in three */
+.rest { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; }
+.rest .btn { padding-inline: 4px; }
+.rest.open .btn { animation: cut .42s var(--move) both; }
+.rest.open .btn:first-child { animation-name: cut-first; }
+.rest.open .btn:last-child { animation-name: cut-last; }
+@keyframes cut { from { margin-inline: -5px; border-radius: 0; color: transparent; } }
+@keyframes cut-first { from { margin-right: -5px; border-radius: 99px 0 0 99px; color: transparent; } }
+@keyframes cut-last { from { margin-left: -5px; border-radius: 0 99px 99px 0; color: transparent; } }
+
+/* tabs that stayed open, and why */
+.stayed { color: var(--ink); font-size: 15px; }
+.btn.little { display: flex; min-height: 34px; margin-top: 10px; padding: 0 14px; font-size: 14px; }
+
+/* something went wrong, in words */
+.wrong { padding: 10px 14px; border: 1.5px solid var(--hot); border-radius: 14px; background: var(--bg); color: var(--ink); font-size: 15px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}

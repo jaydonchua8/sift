@@ -1,0 +1,41 @@
+/* The block page. The whole window is sift's own picture: night on top, and the face coming up from the bottom to look at you. */
+:root { color-scheme: dark; --size: min(430px, 64vw, 62vh); }
+
+/* the face starts under the window. it's cut off there, so no scrollbar shows up for it */
+html { overflow: auto; }
+body { display: grid; grid-template-rows: 1fr auto; min-height: 100vh; min-height: 100dvh; overflow: clip; font-size: 20px; }
+
+#talk {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 32px 24px;
+  text-align: center;
+  animation: talk .6s .15s var(--move) both;
+}
+@keyframes talk { from { opacity: 0; translate: 0 18px; } }
+h1 { max-width: 100%; font-size: clamp(38px, 7.4vw, 88px); font-weight: 500; letter-spacing: -.045em; line-height: 1.02; }
+h1.long { font-size: clamp(32px, 5.4vw, 64px); }
+#talk p { max-width: 34em; margin-top: 14px; color: var(--mute); text-wrap: balance; }
+#talk p b { color: var(--ink); font-weight: 500; }
+.acts { width: min(320px, 100%); margin-top: clamp(20px, 4.4vh, 36px); }
+.acts .btn { min-height: 52px; font-size: 17px; }
+.acts .link { margin-top: 2px; color: #b9b3ac; font-size: 17px; text-align: center; text-wrap: balance; }
+.acts .link:hover { color: var(--ink); }
+#talk .wrong { margin-top: 20px; color: var(--ink); font-size: 16px; }
+
+/* the face, and the ground it's part of */
+#face { display: grid; justify-items: center; animation: rise .8s cubic-bezier(.3, 1.25, .5, 1) both; }
+#face::after { content: ""; width: 100%; height: clamp(44px, 9vh, 90px); margin-top: -1px; background: #fff; box-shadow: 0 60px #fff; }
+#face svg { display: block; width: var(--size); overflow: visible; }
+@keyframes rise { from { translate: 0 100%; } }
+#face.duck { translate: 0 100%; animation: none; transition: translate .26s ease-in; }
+
+.eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.8s 1.4s infinite;
+  transition: scale .25s var(--move);
+}
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.08); } }
+#face.doubt .eye { scale: 1.12 .36; animation: none; }   /* they say they need instagram */
